@@ -21,5 +21,10 @@ Vad jag använde AI till, och vad jag ändrade.
 
 ## Arbetsflöde och mallar (#8)
 
-- **AI gjorde:** PR-mallen, CONTRIBUTING.md med arbetsflödet och id-systemet, id KF-1–KF-10 på kundfrågorna i docs/02, och en tydligare missbruksmall där nekande kan vara 401, 403 eller 404.
+- **AI gjorde:** PR-mallen, en beskrivning av arbetsflödet och id-systemet, id på kundfrågorna i docs/02, och en tydligare missbruksmall där nekande kan vara 401, 403 eller 404.
 - **Jag gjorde:** bad om samma struktur som i ett bra exempel från kursen, och granskade resultatet.
+
+## Egna id och egen struktur (#15)
+
+- **Jag bestämde:** att strukturen inte skulle likna någon annans. Egna förkortningar för kundfrågor (F), skärmar (S), epics (EP) och mätvärden (MV), acceptanskriterier numrerade K1, K2 inom varje story, arbetssättet som ett kort avsnitt i README, och egna namn på epics.
+- **AI gjorde:** ändringarna i filerna och i issues.
