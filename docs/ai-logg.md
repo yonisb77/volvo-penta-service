@@ -8,6 +8,7 @@ Vad jag använde AI till, och vad jag ändrade.
 - **AI gjorde också:** de fyra vyerna i GitHub Project (Board, Per epic, Must med filtret `priority:Must`, och Roadmap), med namn, layout och synliga fält.
 - **Jag gjorde:** gruppering och sortering per epic, datumfältet i Roadmap och automatiseringarna. De går inte att ställa in via GitHubs API.
 - **AI gjorde också:** sju uppgifts-issues för Del A (#1–#7), en per dokument plus inlämningen, med checklistor från instruktionen och fälten ifyllda i GitHub Project.
+- **AI gjorde också:** strukturen i README (leveranser, plan, id-systemet för spårbarhet) och issue-mallar för epic, user story, missbruksberättelse och task.
 - **AI skrev inget innehåll** i analysen, kundfrågorna, use cases eller user stories.
 
 ## Kundfrågor
