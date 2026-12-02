@@ -31,17 +31,21 @@ Analytiker följer motordata och ser när något är på väg att gå fel. De sk
 
 Arbetet planeras och följs upp i [GitHub Project](https://github.com/users/yonisb77/projects/3). Skärmdumpar av projektets vyer finns i [docs/board](docs/board/README.md).
 
-Kraven spåras med id genom hela dokumentationen:
+## Arbetssätt
 
-| Id | Avser |
-|---|---|
-| KF | Kundfråga |
-| UC | Use case |
-| US | User story |
-| AK | Acceptanskriterium |
-| MB | Missbruksberättelse |
-| V | Vy i design och prototyp |
-| M | Mätvärde |
+Varje del av arbetet är en issue i Project. Arbetet görs på en egen branch och kommer in i `main` genom en pull request som stänger sin issue.
+
+## Id i dokumenten
+
+Varje krav får ett id, så att det går att följa från kundens svar till skärmen i prototypen:
+
+- **F-1** kundfråga
+- **UC-1** use case
+- **EP-1** epic
+- **US-1.2** user story; dess acceptanskriterier numreras **K1, K2** inom storyn
+- **MB-1** missbruksberättelse
+- **S-1** skärm i wireframes och prototyp
+- **MV-1** mätvärde
 
 ## AI-stöd
 
