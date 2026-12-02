@@ -1,7 +1,7 @@
 ---
 name: Epic
 about: Ett större område som user stories hör till
-title: "E-n: "
+title: "EP-n: "
 labels: story
 ---
 

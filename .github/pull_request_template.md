@@ -6,7 +6,7 @@ Closes #
 
 ## Spårbarhet
 
-<!-- Id som berörs, till exempel KF-3, UC-2, US-1.2, MB-1, V-3 -->
+<!-- Id som berörs, till exempel F-3, UC-2, US-1.2, MB-1, S-3 -->
 
 ## Kontroll
 
