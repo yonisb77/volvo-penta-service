@@ -12,3 +12,8 @@ Vad jag använde AI till, och vad jag ändrade.
 - **AI skrev inget innehåll** i analysen, kundfrågorna, use cases eller user stories.
 
 ## Kundfrågor
+
+## Företaget (docs/01)
+
+- **AI gjorde:** hjälpte till att hitta och sammanfatta källor om Volvo Penta. Städade sedan min text: tog bort råd som inte hörde till dokumentet, numrerade källorna och samlade dem i en lista.
+- **Jag gjorde:** läste källorna, kontrollerade påståendena och rättade källhänvisningen för Uptime Center till rätt artikel. Kontrollerade i PDF:en om Active Monitoring att återförsäljaren ska ge återkoppling på reparationsarbetet.
