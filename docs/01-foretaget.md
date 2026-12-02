@@ -19,7 +19,7 @@ I Volvo Pentas egen beskrivning av tjänsten Active Monitoring står det att åt
 ## Källor
 
 1. Volvokoncernen, About us: https://www.volvogroup.com/en-en/about-us.html
-2. African Review, Volvo Penta strengthens dealer network strategy: https://africanreview.com/construction/volvo-penta-strengthens-dealer-network-strategy
+2. Volvo Penta, Volvo Penta strengthens dealer and OEM partnerships (pressmeddelande, mars 2025): https://volvopenta.com/about-us/news-page/2025/mar/volvo-penta-strengthens-dealer-and-oem-partnerships
 3. Power Progress, Volvo Penta strengthens dealer and OEM partnerships: https://www.powerprogress.com/news/volvo-penta-strengthens-dealer-oem-partnerships/8055064.article
 4. Volvo Penta, How connected engines benefit port operations (2022): https://volvopenta.com/about-us/news-page/2022/may/how-connected-engines-benefit-port-operations
 5. Volvo Penta, Connectivity: https://volvopenta.com/industrial/services-and-solutions/performance-and-uptime/connectivity
