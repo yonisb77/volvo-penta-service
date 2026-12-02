@@ -4,15 +4,15 @@
 
 ### Om företaget
 
-Volvo Penta är ett av Volvokoncernens varumärken. Huvudkontoret ligger i Göteborg, och koncernen grundades 1927. Koncernen gör bland annat kraftlösningar för marina och industriella tillämpningar. [1]
+Volvo Penta är ett av Volvokoncernens varumärken. Koncernens huvudkontor ligger i Göteborg. Koncernen gör bland annat kraftlösningar för marina och industriella tillämpningar. [1]
 
-Volvo Penta vill att kunderna ska ha en långsiktig servicepartner som förstår deras bransch, inte bara en motorleverantör. De har därför gjort sitt återförsäljarnät smalare, med färre men starkare och mer specialiserade partner. [2] [3]
+Volvo Penta vill att kunderna ska ha en långsiktig servicepartner som förstår deras bransch, inte bara en motorleverantör. De har därför förfinat sitt återförsäljarnät, med fokus på starkare och mer specialiserade partner. [2] [3]
 
 ### Om uppkopplade motorer
 
 Volvo Pentas Uptime Center kan övervaka uppkopplade motorer på distans och med diagnostik upptäcka fel, risker och till exempel låga vätskenivåer. [4]
 
-Fördelarna de själva lyfter fram är bland annat att fel upptäcks tidigt, att oplanerade stopp blir färre och att drifttiden blir så lång som möjligt. [5]
+Fördelarna de själva lyfter fram är bland annat att fel upptäcks tidigt, att oplanerade stopp hålls till ett minimum och att drifttiden blir så lång som möjligt. [4] [6] Med uppkopplingen går det också att planera underhållet och förlänga motorns livslängd. [5]
 
 I Volvo Pentas egen beskrivning av tjänsten Active Monitoring står det att återförsäljaren också ska ge återkoppling på reparationsarbetet. [6]
 
