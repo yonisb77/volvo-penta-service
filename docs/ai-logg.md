@@ -1,23 +1,33 @@
-# AI-logg
+# 🤖 AI-logg — Del A
 
-Kort sammanfattning av hur jag använde AI som hjälpmedel under Del A, och vad jag själv styrde, granskade och ändrade.
+> [!NOTE]
+> **Kort översikt:** Jag har själv gjort kundanalysen, formulerat kundfrågorna och antagandena, bestämt struktur/ID-system och källgranskat allt underlag. AI har använts som bollplank och verktyg för uppsättning via GitHub API, faktagranskning, utkast till specifikationer samt kodning av den klickbara HTML-prototypen.
 
-## Uppsättning av GitHub & projektstruktur
-- **Jag gjorde:** Bestämde upplägg utifrån uppgiftens krav, införde min egen ID-struktur (`F`, `S`, `EP`, `MV` samt `K1`/`K2` för acceptanskriterier), namngav mina epics, skrev sammanfattningen av arbetssättet i `README.md` och ställde in gruppering, sortering, datumfält i Roadmap och automatiseringar manuellt i GitHub Project.
-- **AI användes till:** Att skapa mappstruktur, etiketter, milestones, uppgifts-issues (#1–#7) och mallar (PR-mall och issue-mallar) via GitHub API, samt uppdatera befintliga filer och issues med mina egna ID:n.
-- **Vad jag ändrade:** Kortade ner AI:s första utkast till `README.md` till ett mer rakt format och anpassade missbruksmallen för 401/403/404.
+| Område | Mitt fokus | AI:s roll |
+| :--- | :--- | :--- |
+| **GitHub & struktur** | Upplägg, ID-system (`F`, `S`, `EP`, `MV`, `K1`), vyer & automatiseringar | Skapa mappar, etiketter, issues (#1–#7) & mallar via API |
+| **Företag & kundfrågor** | Kundanalys, 10 frågor, antaganden (`F-1`–`F-10`) & källkontroll | Söka fram källor, språkgranska & faktagranska meningar |
+| **Krav & teknisk plan** | Ramar, spårbarhet, scope & granskning av samtliga utkast | Utkast till use cases, stories (#19–#44), diagram & matris |
+| **Design & prototyp** | Val av vyer, flöde, wireframes i gråskala & board-skärmdumpar | Flödesskiss & statisk HTML-prototyp (GitHub Pages) |
 
-## Företaget, kundanalys och kundfrågor (`docs/01-foretaget.md`, `docs/02-kundfragor.md`)
-- **Jag gjorde:** Analyserade caset och Volvo Penta, definierade intressenter, användarroller/personas, problemformulering och scope, samt formulerade mina tio kundfrågor och egna antaganden (`F-1`–`F-10`).
-- **AI användes till:** Att söka fram och sammanfatta källor om Volvo Penta, språkgranska mina texter och faktagranska påståenden mot källunderlaget.
-- **Vad jag ändrade:** Läste alla källor själv, bytte en tidningsartikel mot Volvo Pentas eget pressmeddelande, rättade källhänvisningen för Uptime Center och skrev om tre meningar där AI dragit för stora slutsatser (bl.a. gällde huvudkontoret hela koncernen och det saknades stöd för "färre" partner).
+---
 
-## Use cases, user stories och teknisk plan (`docs/03-use-cases.md`, `docs/04-user-stories.md`, `docs/06-teknisk-plan.md`)
-- **Jag gjorde:** Satte ramarna utifrån caset och mina antaganden, verifierade spårbarheten mellan use cases, stories, behörighetsmatris och mätvärden, samt kontrollerade att Must-stories räcker för att lösa huvudproblemet på en vecka.
-- **AI användes till:** Att ta fram utkast till sex use cases med Mermaid-diagram, fyra epics, 18 user stories och fyra missbruksberättelser med motsvarande GitHub-issues (#19–#44), samt utkast till domänmodell, API-endpoints och behörighetsmatris.
-- **Vad jag granskade:** Gick igenom och godkände samtliga utkast efter att ha kontrollerat att de höll sig inom casets scope, stämde överens med mina antaganden och följde min ID-struktur fullt ut.
+## 🛠️ GitHub och projektstruktur
+Jag bestämde upplägg utifrån uppgiften, skapade min egen ID-struktur (`F`, `S`, `EP`, `MV` samt `K1`/`K2` för acceptanskriterier), namngav mina epics och skrev avsnittet om arbetssätt i `README.md`. Gruppering, sortering, datumfält i Roadmap och automatiseringar ställde jag in manuellt i GitHub Project.
 
-## Design och prototyp (`docs/05-design/`)
-- **Jag gjorde:** Ritade en handritad skiss av huvudflödet och bestämde vilka vyer som behövdes utifrån mina use cases och roller, tog skärmdumpar i gråskala av prototypen till wireframes samt tog skärmdumpar av vyerna i GitHub Project till `docs/board/`.
-- **AI användes till:** Att skapa den digitala flödesskissen och koda en enkel, statisk HTML-prototyp med påhittad testdata (publicerad via GitHub Pages) så att huvudflödena gick att klicka igenom utan Figma.
-- **Vad jag granskade:** Gick igenom flödet och texterna i prototypen så att samtliga nio skärmar (`S-1`–`S-9`) matchade mina user stories och roller.
+AI användes för att sätta upp mappar, etiketter, milestones, uppgifts-issues (`#1`–`#7`) och mallar via GitHub API, samt uppdatera filer och issues med mina ID:n. Jag kortade ner AI:s utkast till `README.md` och anpassade missbruksmallen för `401`/`403`/`404`.
+
+## 🏢 Företaget, kundanalys och kundfrågor (`docs/01`–`docs/02`)
+Kundanalysen (intressenter, roller/personas, problemformulering och scope), mina tio kundfrågor och mina antaganden (`F-1`–`F-10`) skrev jag själv utifrån caset.
+
+AI hjälpte till att leta fram källor om Volvo Penta, språkgranska texten och dubbelkolla påståenden mot källorna. Efter att ha läst källorna själv bytte jag ut en tidningsartikel mot Volvo Pentas eget pressmeddelande, rättade källhänvisningen för Uptime Center och skrev om tre meningar där AI dragit för stora slutsatser (bl.a. gällde huvudkontoret hela koncernen, och det saknades stöd för "färre" partner).
+
+## 📋 Use cases, user stories och teknisk plan (`docs/03`–`docs/04`, `docs/06`)
+Jag satte ramarna utifrån caset och mina antaganden, kontrollerade att allt hängde ihop spårbart och såg till att Must-stories räcker för att lösa huvudproblemet på en vecka.
+
+AI tog fram utkast till sex use cases med Mermaid-diagram, fyra epics, 18 user stories och fyra missbruksberättelser med tillhörande issues (`#19`–`#44`), samt utkast till domänmodell, API-endpoints och behörighetsmatris. Jag gick igenom alla utkast och godkände dem efter att ha kontrollerat att de höll sig inom scope och följde min ID-struktur.
+
+## 🎨 Design och prototyp (`docs/05-design/`)
+Jag bestämde vilka vyer och flöden som behövdes utifrån mina use cases och roller. Jag tog också skärmdumpar i gråskala av prototypen till wireframes, samt skärmdumpar av vyerna i GitHub Project till `docs/board/`.
+
+AI tog fram flödesskissen och kodade en enkel, statisk HTML-prototyp med påhittad testdata på GitHub Pages så att flödena gick att klicka igenom utan Figma. Jag granskade flödet och texterna i prototypen så att alla nio skärmar (`S-1`–`S-9`) stämde med mina user stories och roller.
