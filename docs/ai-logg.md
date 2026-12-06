@@ -30,4 +30,4 @@ AI tog fram utkast till sex use cases med Mermaid-diagram, fyra epics, 18 user s
 ## 🎨 Design och prototyp (`docs/05-design/`)
 Jag bestämde vilka vyer och flöden som behövdes utifrån mina use cases och roller. Jag tog också skärmdumpar i gråskala av prototypen till wireframes, samt skärmdumpar av vyerna i GitHub Project till `docs/board/`.
 
-AI tog fram flödesskissen och kodade en enkel, statisk HTML-prototyp med påhittad testdata på GitHub Pages så att flödena gick att klicka igenom utan Figma. Jag granskade flödet och texterna i prototypen så att alla nio skärmar (`S-1`–`S-9`) stämde med mina user stories och roller.
+AI tog fram flödesskissen och kodade en enkel, statisk HTML-prototyp med påhittad testdata på GitHub Pages så att flödena gick att klicka igenom utan Figma. Varför HTML ersätter Figma står i [05-design](05-design/README.md#klickbar-prototyp). Jag granskade flödet och texterna i prototypen så att alla nio skärmar (`S-1`–`S-9`) stämde med mina user stories och roller.
