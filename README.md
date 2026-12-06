@@ -83,6 +83,29 @@ flowchart LR
 
 ---
 
+## 💻 Kör lokalt (Del B)
+
+Koden ligger i [`backend/`](backend) (ASP.NET Core Web API, .NET 8, SQL Server) och [`frontend/`](frontend) (React, TypeScript, Vite).
+
+**Krav:** .NET 8 SDK, Node 24 och SQL Server LocalDB (följer med Visual Studio och SQL Server Express).
+
+1. **Starta backend** i en terminal. Databasen skapas och fylls med påhittad testdata första gången.
+   ```sh
+   cd backend
+   dotnet run --project src/ServiceRad.Api --launch-profile http
+   ```
+   API:t svarar på http://localhost:5080.
+2. **Starta frontend** i en annan terminal.
+   ```sh
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Öppna http://localhost:5173. Knapparna under inloggningen fyller i ett testkonto per roll. Lösenordet är `Demo123!`.
+3. **Kör testerna** med `dotnet test` i `backend/`. GitHub Actions kör samma tester och bygger frontend för varje pull request.
+
+---
+
 ## 🔄 Projektstyrning & Arbetssätt
 
 * **GitHub Project:** Planering, prioritering (`MoSCoW`), estimering (`XS`–`XL`) och iterationer hanteras i [GitHub Project](https://github.com/users/yonisb77/projects/3) med vyer för *Board*, *Per epic*, *Must* och *Roadmap*. Skärmdumpar av samtliga vyer sparas vid varje inlämning i [docs/board](docs/board/README.md).

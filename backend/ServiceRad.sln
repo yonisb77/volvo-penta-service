@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D55FA5A6-203C-4F47-BBE2-86CD89319508}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServiceRad.Api", "src\ServiceRad.Api\ServiceRad.Api.csproj", "{14B290DB-4A91-4306-B2A1-83F51FFD6319}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{7F1FF5CD-6DE5-4761-8243-3CA918DD0E48}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServiceRad.Api.Tests", "tests\ServiceRad.Api.Tests\ServiceRad.Api.Tests.csproj", "{1348411F-8276-4D46-B4E6-A687D6BC9F4E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{14B290DB-4A91-4306-B2A1-83F51FFD6319}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14B290DB-4A91-4306-B2A1-83F51FFD6319}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14B290DB-4A91-4306-B2A1-83F51FFD6319}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14B290DB-4A91-4306-B2A1-83F51FFD6319}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1348411F-8276-4D46-B4E6-A687D6BC9F4E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1348411F-8276-4D46-B4E6-A687D6BC9F4E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1348411F-8276-4D46-B4E6-A687D6BC9F4E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1348411F-8276-4D46-B4E6-A687D6BC9F4E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{14B290DB-4A91-4306-B2A1-83F51FFD6319} = {D55FA5A6-203C-4F47-BBE2-86CD89319508}
+		{1348411F-8276-4D46-B4E6-A687D6BC9F4E} = {7F1FF5CD-6DE5-4761-8243-3CA918DD0E48}
+	EndGlobalSection
+EndGlobal
