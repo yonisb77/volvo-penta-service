@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serviceråd – klickbar prototyp</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #fff; --ink: #1d2433; --muted: #5d6677; --line: #dde1e8;
+    --accent: #1f4e8c; --accent-ink: #fff; --ok: #1e7a46; --warn: #a15c00; --bad: #b42318;
+    --chip: #eef1f6; --radius: 8px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.45; }
+  header { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 20px; padding: 0 20px; height: 56px; }
+  header .brand { font-weight: 650; letter-spacing: .2px; }
+  header nav { display: flex; gap: 4px; flex: 1; }
+  header nav a { color: #c9d1de; text-decoration: none; padding: 8px 12px; border-radius: 6px; }
+  header nav a.on, header nav a:hover { background: #2f3a50; color: #fff; }
+  header .who { font-size: 13px; color: #c9d1de; text-align: right; }
+  header button { background: none; border: 1px solid #4a5670; color: #fff; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+  main.narrow { max-width: 460px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .col { flex: 1 1 320px; min-width: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .tile .v { font-size: 26px; font-weight: 650; }
+  .tile .l { color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 600; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f8f9fb; }
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--chip); white-space: nowrap; }
+  .chip.Skickat { background: #e6eefb; color: #1f4e8c; }
+  .chip.Tilldelat { background: #efe8fb; color: #5b2fa6; }
+  .chip.Pågår { background: #fff3dd; color: var(--warn); }
+  .chip.Rapporterat { background: #e3f4ea; color: var(--ok); }
+  .chip.Stängt { background: #eceef2; color: #444; }
+  .chip.Avvisat { background: #fde8e6; color: var(--bad); }
+  .chip.late { background: var(--bad); color: #fff; }
+  .chip.Hög { border: 1px solid var(--bad); color: var(--bad); background: #fff; }
+  .chip.Normal { border: 1px solid #8a93a3; color: #444; background: #fff; }
+  .chip.Låg { border: 1px solid #c3c8d1; color: #777; background: #fff; }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 9px 10px; border: 1px solid #c3c9d4; border-radius: 6px; background: #fff; }
+  textarea { min-height: 80px; resize: vertical; }
+  .err input, .err textarea, .err select { border-color: var(--bad); }
+  .errmsg { color: var(--bad); font-size: 13px; margin-top: 4px; }
+  .btn { display: inline-block; font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: #fff; color: var(--accent); }
+  .btn.danger { background: #fff; color: var(--bad); border-color: var(--bad); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg label { margin: 0; font-weight: 500; border: 1px solid #c3c9d4; border-radius: 6px; padding: 8px 12px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  .seg input { width: auto; }
+  dl { display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; margin: 0; }
+  dt { color: var(--muted); font-size: 13px; }
+  dd { margin: 0; }
+  .hist { border-left: 3px solid var(--line); padding-left: 12px; margin: 8px 0; }
+  .hist small { color: var(--muted); }
+  .note { background: #fff8e6; border: 1px solid #f1d9a6; padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; }
+  .notice { background: #e8f3ec; border: 1px solid #b7dcc4; padding: 10px 12px; border-radius: 6px; margin-bottom: 16px; }
+  .filters { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filters select { width: auto; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; cursor: pointer; display: block; color: inherit; text-decoration: none; }
+  .card .t { font-weight: 600; margin: 4px 0; }
+  .card .m { color: var(--muted); font-size: 13px; }
+  .empty { color: var(--muted); padding: 20px 0; text-align: center; }
+  .sid { position: fixed; right: 10px; bottom: 10px; font: 12px ui-monospace, monospace; background: var(--ink); color: #fff; padding: 4px 8px; border-radius: 4px; opacity: .8; }
+  .roles { display: grid; gap: 8px; margin-top: 16px; }
+  .roles button { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; font: inherit; }
+  .roles button:hover { border-color: var(--accent); }
+  .roles small { color: var(--muted); display: block; }
+  .proto-bar { background: #fff8e6; border-bottom: 1px solid #f1d9a6; font-size: 13px; padding: 6px 20px; color: #6b4b00; }
+  @media (max-width: 640px) {
+    header { flex-wrap: wrap; height: auto; padding: 10px 14px; gap: 8px; }
+    header nav { order: 3; flex-basis: 100%; overflow-x: auto; }
+    main { padding: 16px 12px 60px; }
+    dl { grid-template-columns: 110px 1fr; }
+    .hide-m { display: none; }
+  }
+  /* Wireframe-läge: ?wf */
+  body.wf { --accent: #555; --ok: #555; --warn: #555; --bad: #333; --bg: #fff; --chip: #eee; font-family: "Segoe Print", "Comic Sans MS", system-ui, sans-serif; }
+  body.wf .chip, body.wf .btn, body.wf .panel, body.wf .tile, body.wf .card, body.wf input, body.wf select, body.wf textarea { background: #fff !important; color: #333 !important; border: 1.5px dashed #777 !important; }
+  body.wf .btn { border-style: solid !important; }
+  body.wf header { background: #fff; color: #333; border-bottom: 2px solid #333; }
+  body.wf header nav a, body.wf header .who, body.wf header button { color: #333; border-color: #333; }
+  body.wf header nav a.on { background: #eee; }
+  body.wf .note, body.wf .notice, body.wf .proto-bar { background: #f3f3f3; border: 1.5px dashed #777; color: #333; }
+  body.wf .chip.late { background: #333 !important; color: #fff !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Påhittad demodata. Inga riktiga personer, motorer eller kunder.
+const TODAY = "2026-12-06";
+const params = new URLSearchParams(location.search);
+if (params.has("wf")) document.body.classList.add("wf");
+
+const dealers = [
+  { id: 1, name: "Västkust Marin & Industri", city: "Uddevalla" },
+  { id: 2, name: "Norrkust Motor & Båt", city: "Sundsvall" },
+  { id: 3, name: "Mälardalens Industrimotor", city: "Västerås" },
+];
+const users = [
+  { id: 1, name: "Sara Lindqvist", email: "sara.lindqvist@exempel.se", role: "Analytiker", dealer: null, active: true },
+  { id: 2, name: "Jonas Berg", email: "jonas.berg@exempel.se", role: "Chef", dealer: 1, active: true },
+  { id: 3, name: "Amir Haddad", email: "amir.haddad@exempel.se", role: "Tekniker", dealer: 1, active: true },
+  { id: 4, name: "Lina Ek", email: "lina.ek@exempel.se", role: "Tekniker", dealer: 1, active: true },
+  { id: 5, name: "Peter Holm", email: "peter.holm@exempel.se", role: "Tekniker", dealer: 1, active: false },
+  { id: 6, name: "Maria Sund", email: "maria.sund@exempel.se", role: "Chef", dealer: 2, active: true },
+];
+const engines = [
+  { serial: "D13-2041187", model: "D13 800", use: "Marin", hours: 6420, place: "Lysekil, arbetsbåt Tärnan", customer: "Lysekils Hamnservice (påhittad)", dealer: 1 },
+  { serial: "TAD1385-55102", model: "TAD1385VE", use: "Industri", hours: 11870, place: "Uddevalla hamn, kran 4", customer: "Uddevalla Terminal (påhittad)", dealer: 1 },
+  { serial: "D8-3307719", model: "D8 IPS800", use: "Marin", hours: 2310, place: "Strömstad, passagerarbåt", customer: "Kosterfärjor (påhittad)", dealer: 1 },
+  { serial: "D16-1188420", model: "D16 MH", use: "Marin", hours: 9050, place: "Sundsvall, bogserbåt", customer: "Norrhamn Bogsering (påhittad)", dealer: 2 },
+  { serial: "D4-6120934", model: "D4 300", use: "Marin", hours: 1890, place: "Marstrand, sjöräddningsbåt", customer: "Marstrands Båtklubb (påhittad)", dealer: 1 },
+  { serial: "TAD883-77016", model: "TAD883VE", use: "Industri", hours: 4380, place: "Trollhättan, reservkraft", customer: "Älvkraft Reserv (påhittad)", dealer: 1 },
+];
+let advice = [
+  { id: 101, serial: "TAD1385-55102", dealer: 1, title: "Stigande kylvätsketemperatur under last", desc: "Kylvätsketemperaturen har legat 6–8 °C högre än normalt vid hög last de senaste tre veckorna.", check: "Kontrollera kylvätskenivå, termostat och att kylaren inte är igensatt.", urgency: "Hög", due: "2026-12-04", status: "Tilldelat", tech: 3, created: "2026-12-02", report: null, assessment: null, rejection: null,
+    events: [["2026-12-02", "Sara Lindqvist", "Skickat"], ["2026-12-02", "Jonas Berg", "Tilldelat till Amir Haddad"]] },
+  { id: 102, serial: "D13-2041187", dealer: 1, title: "Sjunkande oljetryck vid tomgång", desc: "Oljetrycket vid tomgång har sjunkit från 2,1 till 1,6 bar på en månad.", check: "Kontrollera oljenivå och oljefilter. Mät oljetrycket med manometer.", urgency: "Normal", due: "2026-12-14", status: "Skickat", tech: null, created: "2026-12-04", report: null, assessment: null, rejection: null,
+    events: [["2026-12-04", "Sara Lindqvist", "Skickat"]] },
+  { id: 103, serial: "D8-3307719", dealer: 1, title: "Felkod för laddluftstemperatur", desc: "Återkommande varning för hög laddluftstemperatur, främst vid varmt väder.", check: "Kontrollera laddluftkylaren och slangar för läckage.", urgency: "Normal", due: "2026-12-10", status: "Pågår", tech: 4, created: "2026-11-30", report: null, assessment: null, rejection: null,
+    events: [["2026-11-30", "Sara Lindqvist", "Skickat"], ["2026-12-01", "Jonas Berg", "Tilldelat till Lina Ek"], ["2026-12-03", "Lina Ek", "Pågår"]] },
+  { id: 104, serial: "TAD1385-55102", dealer: 1, title: "Låg kylvätskenivå", desc: "Nivågivaren har larmat för låg kylvätskenivå två gånger.", check: "Kontrollera nivå och leta efter läckage.", urgency: "Hög", due: "2026-09-12", status: "Stängt", tech: 3, created: "2026-09-10", rejection: null,
+    report: { date: "2026-09-11", findings: "Läckande slangklämma vid kylaren. Nivån var 2 liter under min.", action: "Bytte slangklämma och fyllde på kylvätska.", hours: 10900, correct: "Ja", by: "Amir Haddad", at: "2026-09-11" },
+    assessment: { verdict: "Rätt", comment: "Läckaget förklarar larmen.", by: "Sara Lindqvist", at: "2026-09-12" },
+    events: [["2026-09-10", "Sara Lindqvist", "Skickat"], ["2026-09-10", "Jonas Berg", "Tilldelat till Amir Haddad"], ["2026-09-11", "Amir Haddad", "Rapporterat"], ["2026-09-12", "Sara Lindqvist", "Stängt: Rätt"]] },
+  { id: 105, serial: "TAD883-77016", dealer: 1, title: "Ojämn varvtalsreglering vid provkörning", desc: "Varvtalet pendlar ±40 varv vid de veckovisa provkörningarna.", check: "Kontrollera bränslefilter och givare för varvtal.", urgency: "Låg", due: "2026-12-30", status: "Rapporterat", tech: 4, created: "2026-11-20", rejection: null,
+    report: { date: "2026-12-01", findings: "Delvis igensatt bränslefilter. Givaren mätte rätt.", action: "Bytte bränslefilter. Provkörde 30 minuter utan pendling.", hours: 4380, correct: "Delvis", by: "Lina Ek", at: "2026-12-01" },
+    assessment: null,
+    events: [["2026-11-20", "Sara Lindqvist", "Skickat"], ["2026-11-21", "Jonas Berg", "Tilldelat till Lina Ek"], ["2026-12-01", "Lina Ek", "Rapporterat"]] },
+  { id: 106, serial: "D16-1188420", dealer: 1, title: "Vibrationer i drivlinan", desc: "Vibrationsnivån har ökat stegvis sedan oktober.", check: "Kontrollera motorfästen och axelinriktning.", urgency: "Normal", due: "2026-12-12", status: "Avvisat", tech: null, created: "2026-12-01", report: null, assessment: null,
+    rejection: { reason: "Motorn sitter i en bogserbåt i Sundsvall och servas inte av oss.", by: "Jonas Berg", at: "2026-12-02" },
+    events: [["2026-12-01", "Sara Lindqvist", "Skickat till Västkust Marin & Industri"], ["2026-12-02", "Jonas Berg", "Avvisat"]] },
+  { id: 107, serial: "D4-6120934", dealer: 1, title: "Hög avgastemperatur på cylinder 3", desc: "Avgastemperaturen på cylinder 3 ligger cirka 60 °C över de andra vid marschfart.", check: "Kontrollera insprutaren på cylinder 3 och ventilspelet.", urgency: "Normal", due: "2026-12-09", status: "Pågår", tech: 3, created: "2026-12-01", report: null, assessment: null, rejection: null,
+    events: [["2026-12-01", "Sara Lindqvist", "Skickat"], ["2026-12-01", "Jonas Berg", "Tilldelat till Amir Haddad"], ["2026-12-05", "Amir Haddad", "Pågår"]] },
+];
+let me = null;
+let flash = "";
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const engine = s => engines.find(e => e.serial === s);
+const dealer = id => dealers.find(d => d.id === id);
+const user = id => users.find(u => u.id === id);
+const isLate = a => a.due < TODAY && !["Rapporterat", "Stängt", "Avvisat"].includes(a.status);
+const addDays = n => { const d = new Date(TODAY); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const statusChip = a => `<span class="chip ${esc(a.status)}">${esc(a.status)}</span>${isLate(a) ? ' <span class="chip late">Försenat</span>' : ""}`;
+const urgChip = u => `<span class="chip ${esc(u)}">${esc(u)}</span>`;
+const go = h => { location.hash = h; };
+
+const NAV = {
+  Analytiker: [["#/radslista", "Rådslista"], ["#/nytt", "Nytt råd"]],
+  Chef: [["#/inkorg", "Inkorg"], ["#/tekniker", "Tekniker"]],
+  Tekniker: [["#/uppdrag", "Mina uppdrag"]],
+};
+const HOME = { Analytiker: "#/radslista", Chef: "#/inkorg", Tekniker: "#/uppdrag" };
+
+function layout(sid, body, narrow) {
+  const nav = me ? NAV[me.role].map(([h, t]) => `<a href="${h}" class="${location.hash.startsWith(h) ? "on" : ""}">${t}</a>`).join("") : "";
+  const d = me && me.dealer ? ` · ${esc(dealer(me.dealer).name)}` : me ? " · Volvo Penta Uptime Center" : "";
+  $("#app").innerHTML = `
+    <div class="proto-bar">Klickbar prototyp med påhittad data. Inget sparas. Dagens datum i prototypen: ${TODAY}.</div>
+    <header><span class="brand">Serviceråd</span><nav>${nav}</nav>
+      ${me ? `<span class="who hide-m">${esc(me.name)}<br>${esc(me.role)}${d}</span><button id="logout">Logga ut</button>` : ""}
+    </header>
+    <main class="${narrow ? "narrow" : ""}">${flash ? `<div class="notice">${esc(flash)}</div>` : ""}${body}</main>
+    <div class="sid">${sid}</div>`;
+  flash = "";
+  const lo = $("#logout"); if (lo) lo.onclick = () => { me = null; go("#/login"); };
+}
+
+function engineDl(e) {
+  return `<dl><dt>Serienummer</dt><dd>${esc(e.serial)}</dd><dt>Modell</dt><dd>${esc(e.model)}</dd><dt>Användning</dt><dd>${esc(e.use)}</dd>
+    <dt>Drifttimmar</dt><dd>${e.hours.toLocaleString("sv-SE")}</dd><dt>Plats</dt><dd>${esc(e.place)}</dd><dt>Kund</dt><dd>${esc(e.customer)}</dd>
+    <dt>Återförsäljare</dt><dd>${esc(dealer(e.dealer).name)}, ${esc(dealer(e.dealer).city)}</dd></dl>`;
+}
+function history(serial, exceptId) {
+  const h = advice.filter(a => a.serial === serial && a.id !== exceptId).sort((a, b) => b.created.localeCompare(a.created));
+  if (!h.length) return `<p class="empty">Inga tidigare råd</p>`;
+  return h.map(a => `<div class="hist"><b>${esc(a.title)}</b> ${statusChip(a)}<br><small>${a.created}</small>
+    ${a.report ? `<br>Fynd: ${esc(a.report.findings)}` : ""}${a.assessment ? `<br><small>Bedömning: ${esc(a.assessment.verdict)}</small>` : ""}</div>`).join("");
+}
+function reportView(r) {
+  return `<dl><dt>Utförd</dt><dd>${r.date}</dd><dt>Fynd</dt><dd>${esc(r.findings)}</dd><dt>Åtgärd</dt><dd>${esc(r.action)}</dd>
+    <dt>Drifttimmar</dt><dd>${Number(r.hours).toLocaleString("sv-SE")}</dd><dt>Stämde rådet?</dt><dd>${esc(r.correct)}</dd>
+    <dt>Skickad av</dt><dd>${esc(r.by)}, ${r.at}</dd></dl>`;
+}
+function events(a) { return a.events.map(([d, who, what]) => `<div class="hist"><small>${d} · ${esc(who)}</small><br>${esc(what)}</div>`).join(""); }
+function adviceText(a) {
+  return `<dl><dt>Brådska</dt><dd>${urgChip(a.urgency)}</dd><dt>Svarsdatum</dt><dd>${a.due}</dd><dt>Status</dt><dd>${statusChip(a)}</dd>
+    <dt>Vad som setts</dt><dd>${esc(a.desc)}</dd><dt>Rekommenderad kontroll</dt><dd>${esc(a.check)}</dd></dl>`;
+}
+function validate(form, names) {
+  let ok = true;
+  form.querySelectorAll(".errmsg").forEach(e => e.remove());
+  form.querySelectorAll(".err").forEach(e => e.classList.remove("err"));
+  for (const n of names) {
+    const el = form.elements[n];
+    const v = el instanceof RadioNodeList ? el.value : el.value.trim();
+    if (!v) { ok = false; const w = (el instanceof RadioNodeList ? el[0] : el).closest(".f"); w.classList.add("err"); w.insertAdjacentHTML("beforeend", `<div class="errmsg">Fyll i fältet.</div>`); }
+  }
+  return ok;
+}
+
+// S-1 Inloggning
+function sLogin() {
+  layout("S-1 Inloggning", `
+    <div class="panel"><h1>Logga in</h1><p class="sub">Serviceråd från Volvo Pentas Uptime Center</p>
+    <form id="f"><div class="f"><label for="e">E-post</label><input id="e" name="e" type="email" autocomplete="username"></div>
+    <div class="f"><label for="p">Lösenord</label><input id="p" name="p" type="password" autocomplete="current-password"></div>
+    <div id="msg"></div><div class="actions"><button class="btn">Logga in</button></div></form></div>
+    <div class="panel"><h2>Prototyp: välj roll</h2><div class="roles">
+      <button data-u="1"><b>Sara Lindqvist</b><small>Analytiker</small></button>
+      <button data-u="2"><b>Jonas Berg</b><small>Chef hos Västkust Marin & Industri</small></button>
+      <button data-u="3"><b>Amir Haddad</b><small>Tekniker hos Västkust Marin & Industri</small></button>
+    </div><p class="sub" style="margin:12px 0 0">Alla lösenord i prototypen är <code>demo</code>.</p></div>`, true);
+  document.querySelectorAll("[data-u]").forEach(b => b.onclick = () => { $("#e").value = user(+b.dataset.u).email; $("#p").value = "demo"; });
+  $("#f").onsubmit = ev => {
+    ev.preventDefault();
+    const u = users.find(u => u.email === $("#e").value.trim() && u.active);
+    if (!u || $("#p").value !== "demo") { $("#msg").innerHTML = `<div class="errmsg">Fel e-post eller lösenord</div>`; return; }
+    me = u; go(HOME[u.role]);
+  };
+}
+
+// S-2 Rådslista
+function sList() {
+  const f = { status: sessionStorage.getItem("fs") || "", dealer: sessionStorage.getItem("fd") || "" };
+  let rows = advice.slice().sort((a, b) => (isLate(b) - isLate(a)) || a.due.localeCompare(b.due));
+  if (f.status === "Försenat") rows = rows.filter(isLate); else if (f.status) rows = rows.filter(a => a.status === f.status);
+  if (f.dealer) rows = rows.filter(a => a.dealer === +f.dealer);
+  const past = advice.filter(a => a.due < TODAY && a.status !== "Avvisat");
+  const inTime = past.filter(a => a.report && a.report.at <= a.due).length;
+  const reported = advice.filter(a => a.report), assessed = reported.filter(a => a.assessment), right = assessed.filter(a => a.assessment.verdict === "Rätt");
+  const pct = (a, b) => b ? Math.round(100 * a / b) + " %" : "–";
+  layout("S-2 Rådslista", `
+    <div class="row" style="justify-content:space-between;align-items:center"><div><h1>Rådslista</h1><p class="sub">Alla råd du har skickat och var de står</p></div>
+      <a class="btn" href="#/nytt">Nytt råd</a></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${advice.filter(a => !["Stängt", "Avvisat"].includes(a.status)).length}</div><div class="l">Öppna råd</div></div>
+      <div class="tile"><div class="v">${advice.filter(isLate).length}</div><div class="l">Försenade</div></div>
+      <div class="tile"><div class="v">${pct(inTime, past.length)}</div><div class="l">Svar inom svarsdatum, 90 dagar (MV-1)</div></div>
+      <div class="tile"><div class="v">${pct(assessed.length, reported.length)}</div><div class="l">Rapporterade råd som är bedömda (MV-2)</div></div>
+      <div class="tile"><div class="v">${pct(right.length, assessed.length)}</div><div class="l">Bedömda råd som var rätt</div></div>
+    </div>
+    <div class="panel"><div class="filters">
+      <select id="fs" aria-label="Status"><option value="">Alla statusar</option>${["Försenat", "Skickat", "Tilldelat", "Pågår", "Rapporterat", "Stängt", "Avvisat"].map(s => `<option ${s === f.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+      <select id="fd" aria-label="Återförsäljare"><option value="">Alla återförsäljare</option>${dealers.map(d => `<option value="${d.id}" ${String(d.id) === f.dealer ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
+    </div>
+    <table><thead><tr><th>Råd</th><th class="hide-m">Motor</th><th class="hide-m">Återförsäljare</th><th>Brådska</th><th>Svarsdatum</th><th>Status</th></tr></thead>
+    <tbody>${rows.map(a => `<tr data-id="${a.id}"><td><b>${esc(a.title)}</b></td><td class="hide-m">${esc(a.serial)}<br><small>${esc(engine(a.serial).model)}</small></td>
+      <td class="hide-m">${esc(dealer(a.dealer).name)}</td><td>${urgChip(a.urgency)}</td><td>${a.due}</td><td>${statusChip(a)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Inga råd matchar filtret</td></tr>`}</tbody></table></div>`);
+  $("#fs").onchange = e => { sessionStorage.setItem("fs", e.target.value); sList(); };
+  $("#fd").onchange = e => { sessionStorage.setItem("fd", e.target.value); sList(); };
+  document.querySelectorAll("tbody tr[data-id]").forEach(r => r.onclick = () => go("#/rad/" + r.dataset.id));
+}
+
+// S-3 Nytt råd
+function sNew() {
+  layout("S-3 Nytt råd", `
+    <h1>Nytt råd</h1><p class="sub">Sök motorn, skriv vad du har sett och hur bråttom det är</p>
+    <div class="row"><div class="col">
+      <div class="panel"><h2>1. Motor</h2><form id="sf" class="row" style="gap:8px;align-items:flex-end">
+        <div class="f" style="flex:1"><label for="serial">Serienummer</label><input id="serial" placeholder="t.ex. D13-2041187" value="${esc(params.get("s") || "")}"></div>
+        <button class="btn ghost">Sök</button></form><div id="eng"></div></div>
+      <div class="panel" id="histp" style="display:none"><h2>Tidigare råd för motorn</h2><div id="hist"></div></div>
+    </div><div class="col">
+      <form id="af" class="panel"><h2>2. Rådet</h2>
+        <div class="f"><label for="title">Rubrik</label><input id="title" name="title" placeholder="Kort, t.ex. Sjunkande oljetryck"></div>
+        <div class="f"><label for="desc">Vad du har sett i motordata</label><textarea id="desc" name="desc"></textarea></div>
+        <div class="f"><label for="check">Rekommenderad kontroll</label><textarea id="check" name="check"></textarea></div>
+        <div class="f"><label>Brådska</label><div class="seg">
+          <label><input type="radio" name="urg" value="Hög"> Hög</label><label><input type="radio" name="urg" value="Normal" checked> Normal</label><label><input type="radio" name="urg" value="Låg"> Låg</label></div></div>
+        <div class="f"><label for="due">Svarsdatum</label><input id="due" name="due" type="date" value="${addDays(10)}"><small class="sub">Föreslås utifrån brådskan: Hög 2 dagar, Normal 10, Låg 30.</small></div>
+        <div class="actions"><button class="btn" id="send" disabled>Skicka råd</button><a class="btn ghost" href="#/radslista">Avbryt</a></div>
+      </form></div></div>`);
+  let chosen = null;
+  const search = () => {
+    const v = $("#serial").value.trim().toUpperCase();
+    chosen = engines.find(e => e.serial.toUpperCase() === v) || null;
+    $("#eng").innerHTML = !v ? "" : chosen ? `<div style="margin-top:14px">${engineDl(chosen)}</div>` : `<div class="errmsg" style="margin-top:10px">Ingen motor hittades</div>`;
+    $("#histp").style.display = chosen ? "" : "none";
+    if (chosen) $("#hist").innerHTML = history(chosen.serial);
+    $("#send").disabled = !chosen;
+  };
+  $("#sf").onsubmit = e => { e.preventDefault(); search(); };
+  if ($("#serial").value) search();
+  document.querySelectorAll("input[name=urg]").forEach(r => r.onchange = () => { $("#due").value = addDays({ Hög: 2, Normal: 10, Låg: 30 }[r.value]); });
+  $("#af").onsubmit = e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!validate(f, ["title", "desc", "check", "due"])) return;
+    if (f.due.value < TODAY) { const w = f.due.closest(".f"); w.classList.add("err"); w.insertAdjacentHTML("beforeend", `<div class="errmsg">Svarsdatumet har redan passerat.</div>`); return; }
+    const id = Math.max(...advice.map(a => a.id)) + 1;
+    advice.push({ id, serial: chosen.serial, dealer: chosen.dealer, title: f.title.value.trim(), desc: f.desc.value.trim(), check: f.check.value.trim(), urgency: f.urg.value, due: f.due.value, status: "Skickat", tech: null, created: TODAY, report: null, assessment: null, rejection: null, events: [[TODAY, me.name, "Skickat"]] });
+    flash = `Rådet är skickat till ${dealer(chosen.dealer).name}.`;
+    go("#/rad/" + id);
+  };
+}
+
+// S-4 Rådsdetalj och bedömning
+function sDetail(id) {
+  const a = advice.find(x => x.id === id); if (!a) return notFound();
+  const e = engine(a.serial);
+  const assess = a.assessment ? `<dl><dt>Bedömning</dt><dd><b>${esc(a.assessment.verdict)}</b></dd><dt>Kommentar</dt><dd>${esc(a.assessment.comment)}</dd><dt>Av</dt><dd>${esc(a.assessment.by)}, ${a.assessment.at}</dd></dl>`
+    : a.report ? `<form id="asf"><div class="f"><label>Var rådet rätt?</label><div class="seg">
+        <label><input type="radio" name="v" value="Rätt"> Rätt</label><label><input type="radio" name="v" value="Delvis rätt"> Delvis rätt</label><label><input type="radio" name="v" value="Fel"> Fel</label></div></div>
+        <div class="f"><label for="c">Kommentar</label><textarea id="c" name="c" placeholder="Vad lär vi oss av utfallet?"></textarea></div>
+        <div class="actions"><button class="btn">Spara bedömning och stäng rådet</button></div></form>`
+    : `<p class="empty">Rådet kan bedömas när återrapporten har kommit.</p>`;
+  const rej = a.status === "Avvisat" ? `<div class="panel"><h2>Avvisat av återförsäljaren</h2>
+      <div class="note"><b>Orsak:</b> ${esc(a.rejection.reason)}<br><small>${esc(a.rejection.by)}, ${a.rejection.at}</small></div>
+      <form id="rsf" class="row" style="gap:8px;align-items:flex-end"><div class="f" style="flex:1"><label for="nd">Skicka om till</label>
+      <select id="nd" name="nd">${dealers.map(d => `<option value="${d.id}" ${d.id === e.dealer && d.id !== a.dealer ? "selected" : ""}>${esc(d.name)}, ${esc(d.city)}</option>`).join("")}</select></div>
+      <button class="btn">Skicka om</button></form></div>` : "";
+  layout("S-4 Rådsdetalj och bedömning", `
+    <a href="#/radslista">← Rådslista</a>
+    <h1 style="margin-top:8px">${esc(a.title)}</h1><p class="sub">Råd ${a.id} · skickat ${a.created} till ${esc(dealer(a.dealer).name)}${a.tech ? ` · tekniker ${esc(user(a.tech).name)}` : ""}</p>
+    ${rej}
+    <div class="row"><div class="col">
+      <div class="panel"><h2>Rådet</h2>${adviceText(a)}</div>
+      <div class="panel"><h2>Motor</h2>${engineDl(e)}</div>
+    </div><div class="col">
+      <div class="panel"><h2>Återrapport</h2>${a.report ? reportView(a.report) : `<p class="empty">Ingen återrapport än</p>`}</div>
+      <div class="panel"><h2>Bedömning</h2>${assess}</div>
+      <div class="panel"><h2>Händelser</h2>${events(a)}</div>
+    </div></div>`);
+  const asf = $("#asf");
+  if (asf) asf.onsubmit = ev => {
+    ev.preventDefault();
+    const need = ["v"]; if (asf.v.value && asf.v.value !== "Rätt") need.push("c");
+    if (!validate(asf, need)) return;
+    a.assessment = { verdict: asf.v.value, comment: asf.c.value.trim(), by: me.name, at: TODAY };
+    a.status = "Stängt"; a.events.push([TODAY, me.name, "Stängt: " + asf.v.value]);
+    flash = "Bedömningen är sparad och rådet är stängt."; sDetail(id);
+  };
+  const rsf = $("#rsf");
+  if (rsf) rsf.onsubmit = ev => {
+    ev.preventDefault();
+    const nd = +rsf.nd.value;
+    if (nd === a.dealer && !confirm("Det här är samma återförsäljare som avvisade rådet. Skicka ändå?")) return;
+    a.dealer = nd; a.status = "Skickat"; a.events.push([TODAY, me.name, "Skickat om till " + dealer(nd).name]);
+    flash = `Rådet är skickat till ${dealer(nd).name}.`; sDetail(id);
+  };
+}
+
+// S-5 Inkorg
+function sInbox() {
+  const mine = advice.filter(a => a.dealer === me.dealer && a.status !== "Avvisat");
+  const sort = l => l.sort((a, b) => (isLate(b) - isLate(a)) || a.due.localeCompare(b.due));
+  const nyy = sort(mine.filter(a => a.status === "Skickat"));
+  const ong = sort(mine.filter(a => ["Tilldelat", "Pågår"].includes(a.status)));
+  const done = mine.filter(a => ["Rapporterat", "Stängt"].includes(a.status));
+  const tbl = (l, empty) => l.length ? `<table><thead><tr><th>Råd</th><th class="hide-m">Motor och plats</th><th>Brådska</th><th>Svarsdatum</th><th>Tekniker</th><th>Status</th></tr></thead><tbody>
+    ${l.map(a => `<tr data-id="${a.id}"><td><b>${esc(a.title)}</b></td><td class="hide-m">${esc(engine(a.serial).model)}<br><small>${esc(engine(a.serial).place)}</small></td>
+    <td>${urgChip(a.urgency)}</td><td>${a.due}</td><td>${a.tech ? esc(user(a.tech).name) : "–"}</td><td>${statusChip(a)}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">${empty}</p>`;
+  layout("S-5 Inkorg", `
+    <h1>Inkorg</h1><p class="sub">Råd från Volvo Penta till ${esc(dealer(me.dealer).name)}. Försenade råd visas först.</p>
+    ${mine.some(isLate) ? `<div class="note"><b>${mine.filter(isLate).length} råd har passerat svarsdatum.</b> Du får också en påminnelse via mejl.</div>` : ""}
+    <div class="panel"><h2>Nya råd att fördela (${nyy.length})</h2>${tbl(nyy, "Inga nya råd")}</div>
+    <div class="panel"><h2>Hos tekniker (${ong.length})</h2>${tbl(ong, "Inga råd hos tekniker")}</div>
+    <div class="panel"><h2>Rapporterade (${done.length})</h2>${tbl(done, "Inga rapporterade råd")}</div>`);
+  document.querySelectorAll("tbody tr[data-id]").forEach(r => r.onclick = () => go("#/fordela/" + r.dataset.id));
+}
+
+// S-6 Fördela råd
+function sAssign(id) {
+  const a = advice.find(x => x.id === id && x.dealer === me.dealer && x.status !== "Avvisat"); if (!a) return notFound();
+  const techs = users.filter(u => u.role === "Tekniker" && u.dealer === me.dealer && u.active);
+  const canChange = ["Skickat", "Tilldelat"].includes(a.status);
+  layout("S-6 Fördela råd", `
+    <a href="#/inkorg">← Inkorg</a>
+    <h1 style="margin-top:8px">${esc(a.title)}</h1><p class="sub">Råd ${a.id} från Sara Lindqvist, Volvo Penta · ${a.created}</p>
+    <div class="row"><div class="col">
+      <div class="panel"><h2>Rådet</h2>${adviceText(a)}</div>
+      <div class="panel"><h2>Motor</h2>${engineDl(engine(a.serial))}</div>
+    </div><div class="col">
+      ${canChange ? `<form id="tf" class="panel"><h2>${a.tech ? "Byt tekniker" : "Tilldela tekniker"}</h2>
+        ${techs.length ? `<div class="f"><label for="t">Tekniker</label><select id="t" name="t"><option value="">Välj tekniker</option>
+        ${techs.map(t => `<option value="${t.id}" ${t.id === a.tech ? "selected" : ""}>${esc(t.name)} (${advice.filter(x => x.tech === t.id && ["Tilldelat", "Pågår"].includes(x.status)).length} pågående)</option>`).join("")}</select></div>
+        <div class="actions"><button class="btn">${a.tech ? "Byt tekniker" : "Tilldela"}</button></div>`
+        : `<p class="empty">Det finns inga aktiva tekniker. <a href="#/tekniker">Lägg till en tekniker</a></p>`}</form>
+      <form id="rf" class="panel"><h2>Hör motorn inte till er?</h2><p class="sub" style="margin:0">Avvisa rådet så att analytikern kan skicka det till rätt återförsäljare.</p>
+        <div class="f"><label for="r">Orsak</label><textarea id="r" name="r" placeholder="t.ex. Motorn har sålts till en kund i en annan region"></textarea></div>
+        <div class="actions"><button class="btn danger">Avvisa rådet</button></div></form>`
+      : `<div class="panel"><h2>Återrapport</h2>${a.report ? reportView(a.report) : `<p class="empty">${esc(user(a.tech).name)} arbetar med rådet.</p>`}</div>`}
+      <div class="panel"><h2>Händelser</h2>${events(a)}</div>
+    </div></div>`);
+  const tf = $("#tf");
+  if (tf && tf.t) tf.onsubmit = ev => {
+    ev.preventDefault(); if (!validate(tf, ["t"])) return;
+    const t = user(+tf.t.value); a.tech = t.id; a.status = "Tilldelat"; a.events.push([TODAY, me.name, "Tilldelat till " + t.name]);
+    flash = `Rådet är tilldelat till ${t.name}.`; go("#/inkorg");
+  };
+  const rf = $("#rf");
+  if (rf) rf.onsubmit = ev => {
+    ev.preventDefault(); if (!validate(rf, ["r"])) return;
+    a.status = "Avvisat"; a.tech = null; a.rejection = { reason: rf.r.value.trim(), by: me.name, at: TODAY }; a.events.push([TODAY, me.name, "Avvisat"]);
+    flash = "Rådet är avvisat. Analytikern ser orsaken."; go("#/inkorg");
+  };
+}
+
+// S-7 Mina uppdrag
+function sTasks() {
+  const mine = advice.filter(a => a.tech === me.id && a.status !== "Avvisat");
+  const open = mine.filter(a => ["Tilldelat", "Pågår"].includes(a.status)).sort((a, b) => (isLate(b) - isLate(a)) || a.due.localeCompare(b.due));
+  const done = mine.filter(a => ["Rapporterat", "Stängt"].includes(a.status));
+  const card = a => { const e = engine(a.serial); return `<a class="card" href="#/uppdrag/${a.id}">${statusChip(a)} ${urgChip(a.urgency)}
+    <div class="t">${esc(a.title)}</div><div class="m">${esc(e.model)} · ${esc(e.place)}<br>Svar senast ${a.due}</div></a>`; };
+  layout("S-7 Mina uppdrag", `
+    <h1>Mina uppdrag</h1><p class="sub">Råd som ${esc(me.name)} har fått av sin chef</p>
+    <h2>Att göra (${open.length})</h2>${open.map(card).join("") || `<p class="empty">Inga uppdrag just nu</p>`}
+    <h2 style="margin-top:24px">Rapporterade (${done.length})</h2>${done.map(card).join("") || `<p class="empty">Inga rapporterade uppdrag</p>`}`, true);
+}
+
+// S-8 Uppdrag och återrapport
+function sTask(id) {
+  const a = advice.find(x => x.id === id && x.tech === me.id && x.status !== "Avvisat"); if (!a) return notFound();
+  const e = engine(a.serial);
+  const form = a.report ? `<div class="panel"><h2>Återrapport (skickad, kan inte ändras)</h2>${reportView(a.report)}</div>`
+    : a.status === "Tilldelat" ? `<div class="panel"><h2>Återrapport</h2><p class="sub">Tryck Påbörja när du börjar med kontrollen.</p><button class="btn" id="start">Påbörja</button></div>`
+    : `<form id="rp" class="panel"><h2>Återrapport</h2>
+      <div class="f"><label for="d">Datum för kontrollen</label><input id="d" name="d" type="date" value="${TODAY}"></div>
+      <div class="f"><label for="fi">Vad hittade du?</label><textarea id="fi" name="fi" placeholder="Skriv också om du inte hittade något, eller om kontrollen inte gick att göra"></textarea></div>
+      <div class="f"><label for="ac">Vad gjorde du?</label><textarea id="ac" name="ac"></textarea></div>
+      <div class="f"><label for="h">Drifttimmar vid kontrollen</label><input id="h" name="h" type="number" inputmode="numeric" value="${e.hours}"></div>
+      <div class="f"><label>Stämde rådet?</label><div class="seg"><label><input type="radio" name="ok" value="Ja"> Ja</label><label><input type="radio" name="ok" value="Delvis"> Delvis</label><label><input type="radio" name="ok" value="Nej"> Nej</label></div></div>
+      <div class="actions"><button class="btn">Skicka återrapport</button></div></form>`;
+  layout("S-8 Uppdrag och återrapport", `
+    <a href="#/uppdrag">← Mina uppdrag</a>
+    <h1 style="margin-top:8px">${esc(a.title)}</h1><p class="sub">${statusChip(a)} ${urgChip(a.urgency)} · svar senast ${a.due}</p>
+    <div class="panel"><h2>Motor</h2>${engineDl(e)}</div>
+    <div class="panel"><h2>Analytikerns råd</h2><dl><dt>Vad som setts</dt><dd>${esc(a.desc)}</dd><dt>Kontrollera</dt><dd>${esc(a.check)}</dd></dl></div>
+    ${form}
+    <div class="panel"><h2>Tidigare råd för motorn</h2>${history(a.serial, a.id)}</div>`, true);
+  const s = $("#start"); if (s) s.onclick = () => { a.status = "Pågår"; a.events.push([TODAY, me.name, "Pågår"]); sTask(id); };
+  const rp = $("#rp");
+  if (rp) rp.onsubmit = ev => {
+    ev.preventDefault(); if (!validate(rp, ["d", "fi", "ac", "h", "ok"])) return;
+    a.report = { date: rp.d.value, findings: rp.fi.value.trim(), action: rp.ac.value.trim(), hours: +rp.h.value, correct: rp.ok.value, by: me.name, at: TODAY };
+    a.status = "Rapporterat"; a.events.push([TODAY, me.name, "Rapporterat"]);
+    flash = "Återrapporten är skickad till analytikern."; sTask(id);
+  };
+}
+
+// S-9 Tekniker
+function sTechs() {
+  const list = users.filter(u => u.role === "Tekniker" && u.dealer === me.dealer);
+  layout("S-9 Tekniker", `
+    <h1>Tekniker</h1><p class="sub">Konton för teknikerna hos ${esc(dealer(me.dealer).name)}</p>
+    <div class="row"><div class="col"><div class="panel"><table><thead><tr><th>Namn</th><th class="hide-m">E-post</th><th>Pågående råd</th><th>Konto</th><th></th></tr></thead><tbody>
+      ${list.map(u => `<tr><td>${esc(u.name)}</td><td class="hide-m">${esc(u.email)}</td><td>${advice.filter(a => a.tech === u.id && ["Tilldelat", "Pågår"].includes(a.status)).length}</td>
+      <td>${u.active ? '<span class="chip Rapporterat">Aktivt</span>' : '<span class="chip">Inaktivt</span>'}</td>
+      <td><button class="btn ${u.active ? "danger" : "ghost"}" data-t="${u.id}">${u.active ? "Inaktivera" : "Aktivera"}</button></td></tr>`).join("")}</tbody></table></div></div>
+    <div class="col" style="flex:0 1 340px"><form id="nf" class="panel"><h2>Lägg till tekniker</h2>
+      <div class="f"><label for="n">Namn</label><input id="n" name="n"></div>
+      <div class="f"><label for="m">E-post</label><input id="m" name="m" type="email"></div>
+      <p class="sub" style="margin:8px 0 0">Teknikern får ett mejl för att välja lösenord.</p>
+      <div class="actions"><button class="btn">Lägg till</button></div></form></div></div>`);
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+    const u = user(+b.dataset.t);
+    if (u.active) {
+      const back = advice.filter(a => a.tech === u.id && ["Tilldelat", "Pågår"].includes(a.status));
+      if (!confirm(`Inaktivera ${u.name}? ${back.length} pågående råd går tillbaka till inkorgen.`)) return;
+      back.forEach(a => { a.tech = null; a.status = "Skickat"; a.events.push([TODAY, me.name, `Tillbaka till inkorgen (${u.name} inaktiverad)`]); });
+      flash = `${u.name} är inaktiverad.`;
+    } else flash = `${u.name} är aktiverad.`;
+    u.active = !u.active; sTechs();
+  });
+  $("#nf").onsubmit = ev => {
+    ev.preventDefault(); const f = ev.target; if (!validate(f, ["n", "m"])) return;
+    users.push({ id: Math.max(...users.map(u => u.id)) + 1, name: f.n.value.trim(), email: f.m.value.trim(), role: "Tekniker", dealer: me.dealer, active: true });
+    flash = `${f.n.value.trim()} är tillagd.`; sTechs();
+  };
+}
+
+function notFound() {
+  layout("404", `<div class="panel"><h1>Rådet finns inte</h1><p class="sub">Det kan ha flyttats till någon annan, eller så har du inte tillgång till det.</p>
+    <a class="btn ghost" href="${HOME[me.role]}">Till startsidan</a></div>`, true);
+}
+
+const ROUTES = [
+  [/^#\/radslista$/, "Analytiker", sList], [/^#\/nytt$/, "Analytiker", sNew], [/^#\/rad\/(\d+)$/, "Analytiker", m => sDetail(+m[1])],
+  [/^#\/inkorg$/, "Chef", sInbox], [/^#\/fordela\/(\d+)$/, "Chef", m => sAssign(+m[1])], [/^#\/tekniker$/, "Chef", sTechs],
+  [/^#\/uppdrag$/, "Tekniker", sTasks], [/^#\/uppdrag\/(\d+)$/, "Tekniker", m => sTask(+m[1])],
+];
+function route() {
+  const h = location.hash || "#/login";
+  // ?as=1|2|3 loggar in direkt, används för skärmdumpar av wireframes
+  if (!me && params.has("as")) me = user(+params.get("as"));
+  if (h === "#/login" || !me) { if (h !== "#/login") me = null; return sLogin(); }
+  for (const [re, role, fn] of ROUTES) {
+    const m = h.match(re);
+    if (m) return role === me.role ? fn(m) : notFound();
+  }
+  go(HOME[me.role]);
+}
+window.addEventListener("hashchange", () => { window.scrollTo(0, 0); route(); });
+route();
+</script>
+</body>
+</html>
