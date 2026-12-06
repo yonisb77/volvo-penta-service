@@ -27,18 +27,75 @@ I Volvo Pentas egen beskrivning av tjänsten Active Monitoring står det att åt
 
 ## Intressenter
 
+| Intressent | Vad de vill | Påverkan på systemet |
+|---|---|---|
+| Analytiker på Volvo Penta | Få veta om råden följs och om de var rätt, för att bli bättre på att förutse fel | Hög. Skickar råden och är den som mest behöver återrapporten |
+| Chef hos återförsäljare | Ha koll på vilka råd som kommit in och vem som gör vad, utan extra administration | Hög. Fördelar arbetet och ansvarar för att svaren kommer |
+| Tekniker hos återförsäljare | Ha motorns uppgifter och rådet på ett ställe och kunna rapportera snabbt | Hög. Gör kontrollen och skriver återrapporten |
+| Motorägare (till exempel hamnar, rederier och industrikunder) | Färre oplanerade stopp och längre drifttid | Indirekt. Använder inte systemet, men det är deras motorer och deras drifttid det gäller |
+| Volvo Pentas ledning för eftermarknad och service | Att Active Monitoring håller vad det lovar och att återförsäljarnätet levererar | Medel. Beslutar om systemet och följer mätvärdena |
+| Produktutveckling och kvalitet på Volvo Penta | Data om vilka fel som faktiskt uppstår | Låg. Kan få nytta av återrapporterna senare |
+| IT och säkerhet på Volvo Penta | Att kund- och motordata skyddas och att bara rätt personer ser rätt data | Medel. Ställer krav på inloggning, behörigheter och drift |
+
 ## Personas
+
+Personerna är påhittade.
 
 ### Analytiker
 
+**Sara Lindqvist, 38 år, analytiker på Uptime Center i Göteborg**
+
+Sara följer data från några hundra uppkopplade motorer i hamnar och industrier. När hon ser till exempel en temperatur som stiger eller en vätskenivå som sjunker skickar hon ett serviceråd till återförsäljaren. I dag går råden ut via mejl och telefon. Hon vet sällan om någon har gjort kontrollen, och om hon får svar står det oftast bara "åtgärdat".
+
+- **Mål:** veta vad teknikern hittade, så att hon kan se om hennes bedömning var rätt.
+- **Frustration:** måste jaga svar och kan inte visa hur träffsäkra råden är.
+- **Teknikvana:** hög. Arbetar vid dator med flera skärmar.
+
 ### Chef hos återförsäljare
+
+**Jonas Berg, 51 år, servicechef på den påhittade återförsäljaren Västkust Marin & Industri i Uddevalla**
+
+Jonas leder sju tekniker som servar både båtmotorer och industrimotorer. Råden från Volvo Penta kommer till hans mejl blandat med allt annat. Han skickar dem vidare till en tekniker, men har ingen samlad bild av vad som är gjort.
+
+- **Mål:** se direkt vilka råd som väntar och vem som har dem, och kunna visa Volvo Penta att verkstaden levererar.
+- **Frustration:** råd som blir liggande när en tekniker är sjuk eller borta, och råd som gäller motorer som de inte ens ansvarar för.
+- **Teknikvana:** medel. Använder dator på kontoret och mobilen ute i verkstaden.
 
 ### Tekniker
 
+**Amir Haddad, 29 år, servicetekniker hos samma återförsäljare**
+
+Amir är ute hos kunder större delen av dagen. Han får uppdrag från Jonas muntligt eller via sms och behöver ofta ringa in för att få serienummer, drifttimmar eller vad analytikern faktiskt såg. Att skriva rapporter är det han tycker minst om i jobbet.
+
+- **Mål:** ha allt om motorn och rådet i mobilen och kunna rapportera på några minuter.
+- **Frustration:** dubbelarbete och formulär med fält som inte rör honom.
+- **Teknikvana:** medel. Använder mest mobilen, ofta med smutsiga händer och dålig täckning.
+
 ## Problemet i en mening
+
+Analytikerna skickar serviceråd till återförsäljarna men får sällan veta om rådet följdes och vad teknikern hittade, så de kan inte se om råden var rätt och kan inte bli bättre på att förutse fel.
 
 ## Scope
 
+Kunden har inte svarat på frågorna i [02](02-kundfragor.md). Gränserna nedan bygger på casets text och mina antaganden.
+
 ### Med
 
+- Analytikern skickar ett råd om en motor till den återförsäljare som ansvarar för den, med brådska och svarsdatum.
+- Chefen hos återförsäljaren ser nya råd, tilldelar dem till tekniker och kan avvisa råd som hamnat fel.
+- Teknikern ser motorns uppgifter och rådet, och skickar en återrapport med fynd, åtgärd och om rådet stämde.
+- Analytikern följer varje råds status, läser återrapporten och bedömer om rådet var rätt.
+- Försenade råd markeras, och chefen får en påminnelse.
+- Tidigare råd och svar för samma motor syns när ett nytt råd skapas.
+- Inloggning med tre roller, där varje roll bara ser sin egen data. Chefen hanterar konton för sina tekniker.
+
 ### Inte med
+
+- Automatisk hämtning av data från uppkopplade motorer. Motorer och återförsäljare läggs in som grunddata.
+- Att systemet själv upptäcker fel. Det är analytikern som bedömer motordata och skriver rådet.
+- Bokning av verkstadstid, reservdelar, fakturor och garantiärenden.
+- Inloggning för motorägare.
+- Foton och bilagor i återrapporten (US-3.5, Won't i den här versionen).
+- Inloggning via Volvos befintliga konton (single sign-on).
+- Andra språk än svenska.
+- En egen mobilapp. Webbsidan ska fungera i mobilen.
