@@ -1,57 +1,89 @@
-# Serviceråd: från analys till återrapport
+# ⚙️ Serviceråd: Från analys till återrapport
 
-Ett system där analytiker skickar serviceråd om motorer till återförsäljare, där råden fördelas till tekniker, och där resultatet av varje kontroll rapporteras tillbaka.
+> **Ett system för sluten återkoppling mellan motoranalys och fältservice** — där analytiker skickar serviceråd till återförsäljare, verkstadschefer fördelar uppdrag till tekniker och utfallet av varje kontroll rapporteras tillbaka för att förbättra framtida felprognoser.
 
-> Fiktivt case inspirerat av Volvo Penta och byggt på offentlig information. Företaget står inte bakom projektet. Alla personer och all data är påhittade.
+> [!IMPORTANT]
+> **Ansvarsfriskrivning:** Detta är ett fiktivt utbildningsprojekt inspirerat av Volvo Penta och baserat på offentlig information. Företaget står inte bakom projektet, och samtliga personer, motorer och data i lösningen är påhittade.
 
-## Bakgrund
+---
 
-Analytiker följer motordata och ser när något är på väg att gå fel. De skickar då ett serviceråd till den återförsäljare som ansvarar för motorn. I dag får de sällan veta om rådet följdes, vad teknikern hittade eller om rådet var rätt. Utan den återkopplingen går det inte att bli bättre på att förutse fel.
+### 🔗 Snabblänkar
+* 🖥️ **[Öppna klickbar prototyp (GitHub Pages)](https://yonisb77.github.io/volvo-penta-service/05-design/prototyp/)**
+* 📋 **[Öppna GitHub Project (Planering & Board)](https://github.com/users/yonisb77/projects/3)**
+* 📸 **[Se skärmdumpar av projektvyer](docs/board/README.md)**
+* 🤖 **[Läs AI-loggen](docs/ai-logg.md)**
 
-## Användare
+---
 
-| Roll | Arbete i systemet |
-|---|---|
-| Analytiker | Skickar serviceråd och följer upp resultatet |
-| Chef hos återförsäljare | Tar emot råd och fördelar dem till tekniker |
-| Tekniker | Utför kontrollen och rapporterar vad som hittades |
+## 🎯 Bakgrund & Problemställning
 
-## Dokumentation
+Analytiker övervakar motordata och identifierar tidiga tecken på avvikelser innan ett driftstopp inträffar. När en risk upptäcks skickas ett **serviceråd** till den återförsäljare som ansvarar för motorn. 
 
-| Dokument | Innehåll |
-|---|---|
-| [Verksamheten](docs/01-foretaget.md) | Företaget, intressenter, personas, problemet och avgränsning |
-| [Kundfrågor](docs/02-kundfragor.md) | Frågor till kunden, svaren och hur de påverkade lösningen |
-| [Use cases](docs/03-use-cases.md) | Aktörer, flöden, alternativa flöden och felflöden |
-| [User stories](docs/04-user-stories.md) | Krav med acceptanskriterier, prioritering och missbruksberättelser |
-| [Design](docs/05-design/README.md) | Skisser, wireframes och klickbar prototyp |
-| [Teknisk plan](docs/06-teknisk-plan.md) | Domänmodell, arkitektur, API, behörigheter och mätvärden |
-| [AI-logg](docs/ai-logg.md) | Vad AI har använts till och vad jag har ändrat |
+**Problemet i dag:** Återkopplingen bryts efter att rådet skickats. Analytikern får sällan veta om rådet åtgärdades, vad teknikern faktiskt hittade vid kontrollen eller om analysen träffade rätt. Utan denna återrapport saknas underlag för att kalibrera och förbättra framtida prediktioner.
 
-**Klickbar prototyp:** https://yonisb77.github.io/volvo-penta-service/05-design/prototyp/
+```mermaid
+flowchart LR
+    A[📊 Analytiker<br/>Upptäcker avvikelse & skickar råd] --> B[🏢 Chef hos återförsäljare<br/>Tar emot & tilldelar uppdrag]
+    B --> C[🔧 Tekniker<br/>Utför kontroll & loggar utfall]
+    C -.->|Återrapport & träffsäkerhet| A
+```
 
-Kunden har inte svarat på frågorna, och enligt läraren lämnas Del A in utan svaren. Lösningen bygger därför på antaganden, som står i [Kundfrågor](docs/02-kundfragor.md).
+---
 
-## Projektstyrning
+## 👥 Användarroller
 
-Arbetet planeras och följs upp i [GitHub Project](https://github.com/users/yonisb77/projects/3). Skärmdumpar av projektets vyer finns i [docs/board](docs/board/README.md).
+| Roll | Ansvar i systemet | Primärt fokus |
+| :--- | :--- | :--- |
+| **Analytiker** | Skapar och skickar serviceråd baserat på motordata samt följer upp inkomna återrapporter. | Träffsäkerhet, historik och analysunderlag |
+| **Chef hos återförsäljare** | Tar emot inkommande serviceråd för sin anläggning och fördelar dem vidare till tillgängliga tekniker. | Resursplanering, statusöverblick och beläggning |
+| **Tekniker** | Utför den fysiska kontrollen på motorn och dokumenterar fynd, åtgärder och utfall. | Snabb fältrapportering och tydliga instruktioner |
 
-## Arbetssätt
+---
 
-Varje del av arbetet är en issue i Project. Arbetet görs på en egen branch och kommer in i `main` genom en pull request som stänger sin issue.
+## 📚 Dokumentation (Del A)
 
-## Id i dokumenten
+> [!NOTE]
+> **Status på kundfrågor:** Enligt besked från läraren (kunden) lämnas Del A in utan kundsvar. Lösningen bygger därför på dokumenterade antaganden i `docs/02-kundfragor.md` som enkelt kan stämmas av inför Del B.
 
-Varje krav får ett id, så att det går att följa från kundens svar till skärmen i prototypen:
+| Dokument | Beskrivning | Nyckelinnehåll |
+| :--- | :--- | :--- |
+| **[01. Verksamheten](docs/01-foretaget.md)** | Företagsanalys & ramar | Företagsbeskrivning med källor, intressenter, personas, problemformulering och scope |
+| **[02. Kundfrågor](docs/02-kundfragor.md)** | Frågor & antaganden | 10 numrerade kundfrågor (`F-1`–`F-10`), antaganden och deras påverkan på lösningen |
+| **[03. Use cases](docs/03-use-cases.md)** | Användningsfall & flöden | Use case-diagram, aktörer, förvillkor, huvudflöden, alternativa flöden och felflöden |
+| **[04. User stories](docs/04-user-stories.md)** | Kravspecifikation & säkerhet | Epics, 18 prioriterade user stories (MoSCoW) med Givet/När/Så samt 4 missbruksberättelser |
+| **[05. Design](docs/05-design/README.md)** | UX, wireframes & prototyp | Skisser, wireframes i gråskala för 9 vyer samt länk till klickbar HTML-prototyp |
+| **[06. Teknisk plan](docs/06-teknisk-plan.md)** | Arkitektur & datamodell | Domänmodell, systemarkitektur, API-endpoints, behörighetsmatris och mätvärden |
+| **[AI-logg](docs/ai-logg.md)** | Transparens kring AI-stöd | Redovisning av vad AI använts till och vad jag själv skrivit, granskat och ändrat |
 
-- **F-1** kundfråga
-- **UC-1** use case
-- **EP-1** epic
-- **US-1.2** user story; dess acceptanskriterier numreras **K1, K2** inom storyn
-- **MB-1** missbruksberättelse
-- **S-1** skärm i wireframes och prototyp; id:t står i hörnet av varje skärm i prototypen
-- **MV-1** mätvärde
+---
 
-## AI-stöd
+## 🔗 Spårbarhet & ID-system
 
-Hur AI har använts i arbetet beskrivs i [AI-loggen](docs/ai-logg.md).
+För att varje krav ska gå att följa hela vägen från kundantagande till färdig vy och testfall används ett enhetligt ID-system genom hela repot:
+
+```mermaid
+flowchart LR
+    F["F-1<br/>Kundfråga"] --> UC["UC-1<br/>Use Case"]
+    UC --> EP["EP-1<br/>Epic"]
+    EP --> US["US-1.2 (K1, K2)<br/>User Story & Kriterier"]
+    US --> S["S-1<br/>Skärm i prototyp"]
+    US --> MV["MV-1<br/>Mätvärde"]
+    MB["MB-1<br/>Missbruksberättelse"] -.->|Säkerhetskrav| US
+```
+
+| Prefix | Betydelse | Exempel & användning |
+| :--- | :--- | :--- |
+| **`F-x`** | Kundfråga / Antagande | `F-1` — Kopplar antaganden till påverkade krav |
+| **`UC-x`** | Use Case | `UC-1` — Beskriver systemflöden och felfall |
+| **`EP-x`** | Epic | `EP-1` — Övergripande funktionsområde i GitHub Project |
+| **`US-x.y`** | User Story | `US-1.2` — Acceptanskriterier numreras **`K1`**, **`K2`** osv. inne i storyn |
+| **`MB-x`** | Missbruksberättelse | `MB-1` — Säkerhetskrav och behörighetsnekande (`401`/`403`/`404`) |
+| **`S-x`** | Skärm / Vy | `S-1` — Visas i hörnet av varje vy i wireframes och prototypen |
+| **`MV-x`** | Mätvärde | `MV-1` — KPI som mäter om lösningen skapar värde för kunden |
+
+---
+
+## 🔄 Projektstyrning & Arbetssätt
+
+* **GitHub Project:** Planering, prioritering (`MoSCoW`), estimering (`XS`–`XL`) och iterationer hanteras i [GitHub Project](https://github.com/users/yonisb77/projects/3) med vyer för *Board*, *Per epic*, *Must* och *Roadmap*. Skärmdumpar av samtliga vyer sparas vid varje inlämning i [docs/board](docs/board/README.md).
+* **Branch- & PR-flöde:** Varje uppgift och user story motsvarar en issue. Allt arbete sker på en separat branch och mergas in i `main` via en pull request som automatiskt stänger sin kopplade issue (`Closes #<nr>`).
