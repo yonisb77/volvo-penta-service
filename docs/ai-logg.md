@@ -31,3 +31,12 @@ AI tog fram utkast till sex use cases med Mermaid-diagram, fyra epics, 18 user s
 Jag bestämde vilka vyer och flöden som behövdes utifrån mina use cases och roller. Jag tog också skärmdumpar i gråskala av prototypen till wireframes, samt skärmdumpar av vyerna i GitHub Project till `docs/board/`.
 
 AI tog fram flödesskissen och kodade en enkel, statisk HTML-prototyp med påhittad testdata på GitHub Pages så att flödena gick att klicka igenom utan Figma. Varför HTML ersätter Figma står i [05-design](05-design/README.md#klickbar-prototyp). Jag granskade flödet och texterna i prototypen så att alla nio skärmar (`S-1`–`S-9`) stämde med mina user stories och roller.
+
+---
+
+# 🤖 AI-logg — Del B
+
+## 🧱 Grund för backend, frontend och databas (#54)
+Jag bestämde att databasen blir SQL Server i stället för PostgreSQL, eftersom SQL Server redan fanns på min dator, och att grunden ska följa den tekniska planen i `docs/06`.
+
+AI satte upp projekten i `backend/` och `frontend/`, databasmodellen för återförsäljare, användare och motorer med samma påhittade testdata som i prototypen, inloggningen med JWT och de tre rollerna (US-4.1), tester för inloggningen och GitHub Actions. AI uppdaterade också `docs/06` och README med hur man startar allt.

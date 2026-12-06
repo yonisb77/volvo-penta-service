@@ -130,7 +130,7 @@ flowchart LR
         API[ASP.NET Core Web API<br/>.NET 8]
         JOB[Bakgrundsjobb<br/>försenade råd, varje natt]
     end
-    DB[(PostgreSQL)]
+    DB[(SQL Server)]
     MAIL[E-posttjänst]
 
     FE -- "HTTPS, JSON<br/>JWT i Authorization-header" --> API
@@ -143,7 +143,7 @@ flowchart LR
 |---|---|---|
 | Frontend | React med TypeScript och Vite | En webbsida som fungerar både på dator och i mobil, så att teknikern inte behöver en egen app. Rollen styr vilka vyer som visas. |
 | Backend | ASP.NET Core Web API | Inbyggt stöd för inloggning med JWT och rollbaserade policyer. All behörighetskontroll görs här, aldrig bara i frontend. |
-| Databas | PostgreSQL via Entity Framework Core | Relationsdata med tydliga kopplingar mellan motor, återförsäljare och råd. Migreringar versionshanteras. |
+| Databas | SQL Server via Entity Framework Core. Lokalt används SQL Server LocalDB. | Relationsdata med tydliga kopplingar mellan motor, återförsäljare och råd. Migreringar versionshanteras. Planen sa först PostgreSQL. Bytet gjordes i Del B eftersom SQL Server redan fanns i utvecklingsmiljön och fungerar direkt med .NET. |
 | Bakgrundsjobb | Hosted service i API:t | Markerar inget i databasen men skickar påminnelse om försenade råd (US-2.6). |
 | Drift | Docker-container, GitHub Actions för bygge och test | Samma miljö lokalt och i molnet. Varje pull request byggs och testas. |
 
