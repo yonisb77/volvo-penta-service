@@ -4,6 +4,8 @@ Designen bygger på user stories i [04](../04-user-stories.md). Varje skärm har
 
 ## Skisser
 
+Skissen är flödesdiagrammet nedan. Det gjordes före wireframes och prototyp, för att bestämma vilka skärmar som behövs och hur rollerna hänger ihop.
+
 Första skissen var flödet mellan rollerna och vilka skärmar varje roll behöver. Teknikern är oftast ute hos kunder, så teknikerns skärmar är skissade för mobilen först. Analytikern och chefen arbetar mest vid dator.
 
 ```mermaid
@@ -94,7 +96,9 @@ Nio vyer. Wireframes är tagna från prototypen i ett gråskaleläge (lägg till
 
 Länk: https://yonisb77.github.io/volvo-penta-service/05-design/prototyp/
 
-Prototypen är en HTML-sida med påhittad data: [prototyp/index.html](prototyp/index.html). Den går också att öppna direkt i webbläsaren från en klon av repot. Inget sparas, och allt återställs när sidan laddas om. På inloggningssidan finns en knapp per roll som fyller i e-post och lösenord.
+Prototypen är en HTML-sida med påhittad data: [prototyp/index.html](prototyp/index.html). Den går också att öppna direkt i webbläsaren från en klon av repot. Inget sparas, och allt återställs när sidan laddas om.
+
+Prototypen är gjord i HTML i stället för Figma. Den går att klicka igenom på riktigt i mobilen, vilket behövs för teknikerns vyer. Varje roll loggar in och ser bara sin egen data, så att behörigheterna och MB-1 går att visa. Samma sida ger också wireframes i gråskala via `?wf`. På inloggningssidan finns en knapp per roll som fyller i e-post och lösenord.
 
 Huvudflöde per roll:
 - **Analytiker** (Sara Lindqvist): Logga in → S-2 Rådslista → Nytt råd → S-3, sök `D13-2041187`, fyll i och skicka → S-4 rådet med status Skickat. Gå sedan tillbaka till rådslistan och öppna *Ojämn varvtalsreglering vid provkörning* → läs återrapporten och bedöm rådet → status Stängt. Öppna *Vibrationer i drivlinan* för att se ett avvisat råd och skicka om det.
