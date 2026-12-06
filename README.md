@@ -26,6 +26,11 @@ Analytiker följer motordata och ser när något är på väg att gå fel. De sk
 | [User stories](docs/04-user-stories.md) | Krav med acceptanskriterier, prioritering och missbruksberättelser |
 | [Design](docs/05-design/README.md) | Skisser, wireframes och klickbar prototyp |
 | [Teknisk plan](docs/06-teknisk-plan.md) | Domänmodell, arkitektur, API, behörigheter och mätvärden |
+| [AI-logg](docs/ai-logg.md) | Vad AI har använts till och vad jag har ändrat |
+
+**Klickbar prototyp:** https://yonisb77.github.io/volvo-penta-service/05-design/prototyp/
+
+Kunden har inte svarat på frågorna, och enligt läraren lämnas Del A in utan svaren. Lösningen bygger därför på antaganden, som står i [Kundfrågor](docs/02-kundfragor.md).
 
 ## Projektstyrning
 
@@ -44,7 +49,7 @@ Varje krav får ett id, så att det går att följa från kundens svar till skä
 - **EP-1** epic
 - **US-1.2** user story; dess acceptanskriterier numreras **K1, K2** inom storyn
 - **MB-1** missbruksberättelse
-- **S-1** skärm i wireframes och prototyp
+- **S-1** skärm i wireframes och prototyp; id:t står i hörnet av varje skärm i prototypen
 - **MV-1** mätvärde
 
 ## AI-stöd
