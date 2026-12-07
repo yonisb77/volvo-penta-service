@@ -125,7 +125,7 @@ flowchart LR
         FE[React-app<br/>TypeScript, Vite]
     end
     subgraph Server[Container i molnet]
-        API[ASP.NET Core Web API<br/>.NET 8]
+        API[ASP.NET Core Web API<br/>.NET 10]
     end
     DB[(SQL Server)]
 

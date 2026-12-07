@@ -85,9 +85,9 @@ flowchart LR
 
 ## 💻 Kör lokalt (Del B)
 
-Koden ligger i [`backend/`](backend) (ASP.NET Core Web API, .NET 8, SQL Server) och [`frontend/`](frontend) (React, TypeScript, Vite).
+Koden ligger i [`backend/`](backend) (ASP.NET Core Web API, .NET 10, SQL Server) och [`frontend/`](frontend) (React, TypeScript, Vite).
 
-**Krav:** .NET 8 SDK, Node 24 och SQL Server LocalDB (följer med Visual Studio och SQL Server Express).
+**Krav:** .NET 10 SDK, Node 24 och SQL Server LocalDB (följer med Visual Studio och SQL Server Express).
 
 1. **Starta backend** i en terminal. Databasen skapas och fylls med påhittad testdata första gången.
    ```sh
