@@ -43,12 +43,12 @@ flowchart LR
 ## 📚 Dokumentation (Del A)
 
 > [!NOTE]
-> **Status på kundfrågor:** Enligt besked från läraren (kunden) lämnas Del A in utan kundsvar. Lösningen bygger därför på dokumenterade antaganden i `docs/02-kundfragor.md` som enkelt kan stämmas av inför Del B.
+> **Status på kundfrågor:** Del A lämnades in utan kundsvar, enligt besked från läraren. Kunden svarade 2026-12-07. Svaren, antagandena jag hade innan och vad svaren ändrade står i `docs/02-kundfragor.md`.
 
 | Dokument | Beskrivning | Nyckelinnehåll |
 | :--- | :--- | :--- |
 | **[01. Verksamheten](docs/01-foretaget.md)** | Företagsanalys & ramar | Företagsbeskrivning med källor, intressenter, personas, problemformulering och scope |
-| **[02. Kundfrågor](docs/02-kundfragor.md)** | Frågor & antaganden | 10 numrerade kundfrågor (`F-1`–`F-10`), antaganden och deras påverkan på lösningen |
+| **[02. Kundfrågor](docs/02-kundfragor.md)** | Frågor & svar | 10 numrerade kundfrågor (`F-1`–`F-10`), kundens svar och vad varje svar ändrade i lösningen |
 | **[03. Use cases](docs/03-use-cases.md)** | Användningsfall & flöden | Use case-diagram, aktörer, förvillkor, huvudflöden, alternativa flöden och felflöden |
 | **[04. User stories](docs/04-user-stories.md)** | Kravspecifikation & säkerhet | Epics, 18 prioriterade user stories (MoSCoW) med Givet/När/Så samt 4 missbruksberättelser |
 | **[05. Design](docs/05-design/README.md)** | UX, wireframes & prototyp | Skisser, wireframes i gråskala för 9 vyer samt länk till klickbar HTML-prototyp |

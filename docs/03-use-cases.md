@@ -1,6 +1,6 @@
 # 03 Use cases
 
-Kunden har inte svarat på frågorna. Där ett flöde bygger på ett antagande står kundfrågans id, och antagandet finns i [02](02-kundfragor.md).
+Där ett flöde bygger på kundens svar står kundfrågans id. Svaren och vad de ändrade finns i [02](02-kundfragor.md).
 
 ## Aktörer
 
@@ -9,7 +9,7 @@ Kunden har inte svarat på frågorna. Där ett flöde bygger på ett antagande s
 | Analytiker | Arbetar på Volvo Pentas Uptime Center, skickar råd och följer upp dem |
 | Chef hos återförsäljare | Tar emot råd till sin återförsäljare och fördelar dem till tekniker |
 | Tekniker | Gör kontrollen på motorn och skriver återrapporten |
-| Systemet (klocka) | Markerar försenade råd och skickar påminnelser när svarsdatumet passerat |
+| Systemet (klocka) | Markerar råd som försenade när svarsdatumet har passerat utan återrapport |
 
 ## Use case-diagram
 
@@ -53,7 +53,7 @@ Alla use cases utom UC-6 kräver att användaren är inloggad (UC-6).
   1. Analytikern väljer Nytt råd.
   2. Analytikern söker på motorns serienummer.
   3. Systemet visar motorns modell, drifttimmar, plats och ansvarig återförsäljare, och tidigare råd för motorn (F-10).
-  4. Analytikern skriver rubrik, vad som setts i motordata och vilken kontroll som rekommenderas.
+  4. Analytikern väljer typ av råd och skriver rubrik, vad som setts i motordata och vilken kontroll som rekommenderas (F-9).
   5. Analytikern väljer brådska. Systemet föreslår ett svarsdatum utifrån brådskan (F-6).
   6. Analytikern skickar rådet.
   7. Systemet sparar rådet med status Skickat och visar det i återförsäljarens inkorg.
@@ -81,7 +81,7 @@ Alla use cases utom UC-6 kräver att användaren är inloggad (UC-6).
   5. Systemet sparar tilldelningen, ger rådet status Tilldelat och visar det i teknikerns lista.
 - **Alternativa flöden:**
   - 1a. Det finns inga nya råd. Systemet visar "Inga nya råd".
-  - 1b. Ett råd har passerat svarsdatum. Systemet visar det först, markerat Försenat, och skickar ett mejl till chefen (F-6).
+  - 1b. Ett råd har passerat svarsdatum utan återrapport. Systemet visar det först och tydligt markerat Försenat (F-6).
   - 4a. Rådet är redan tilldelat. Chefen väljer en annan tekniker. Systemet flyttar rådet, och den första teknikern ser det inte längre.
   - 3a. Rådet gäller en motor som återförsäljaren inte ansvarar för. Fortsätter i UC-5.
 - **Felflöden:**
@@ -100,19 +100,18 @@ Alla use cases utom UC-6 kräver att användaren är inloggad (UC-6).
   2. Systemet visar råden som är tilldelade teknikern.
   3. Teknikern öppnar ett råd.
   4. Systemet visar motorns uppgifter, analytikerns beskrivning, rekommenderad kontroll och tidigare råd för motorn (F-2, F-10).
-  5. Teknikern trycker Påbörja. Systemet ger rådet status Pågår.
-  6. Teknikern gör kontrollen på plats.
-  7. Teknikern fyller i datum, vad som hittades, vilken åtgärd som gjordes, drifttimmar och om rådet stämde (Ja, Delvis, Nej) (F-5).
-  8. Teknikern skickar återrapporten.
-  9. Systemet sparar rapporten, låser den och ger rådet status Rapporterat.
+  5. Teknikern gör kontrollen på plats.
+  6. Teknikern väljer utfall (Fel bekräftat, Inget fel hittat eller Kunde inte utföra) och fyller i vad som gjordes och hur lång tid det tog (F-5).
+  7. Teknikern skickar återrapporten.
+  8. Systemet sparar rapporten, låser den och ger rådet status Rapporterat (F-4).
 - **Alternativa flöden:**
-  - 5a. Teknikern kan inte göra kontrollen (till exempel för att motorn inte är tillgänglig). Teknikern skickar ändå en återrapport där fyndet säger varför, och svarar Nej eller Delvis på om rådet stämde.
-  - 7a. Teknikern hittade inget fel. Rapporten skickas med fyndet "Inget fel hittades" och svaret Nej.
+  - 5a. Teknikern kan inte göra kontrollen (till exempel för att motorn inte är tillgänglig). Teknikern väljer utfallet Kunde inte utföra och skriver varför (F-7).
+  - 6a. Teknikern hittade inget fel. Teknikern väljer utfallet Inget fel hittat och skriver vad som kontrollerades.
 - **Felflöden:**
   - 3a. Rådet har flyttats till en annan tekniker. Systemet visar att rådet inte finns (404) och tar bort det ur listan.
-  - 8a. Ett obligatoriskt fält saknas. Systemet markerar fältet och sparar inget.
-  - 8b. Uppkopplingen bryts när teknikern skickar. Systemet visar att rapporten inte är skickad och behåller det som är ifyllt så att teknikern kan försöka igen.
-  - 8c. Det finns redan en återrapport. Systemet nekar och visar den befintliga rapporten.
+  - 7a. Ett obligatoriskt fält saknas. Systemet markerar fältet och sparar inget.
+  - 7b. Uppkopplingen bryts när teknikern skickar. Systemet visar att rapporten inte är skickad och behåller det som är ifyllt så att teknikern kan försöka igen.
+  - 7c. Det finns redan en återrapport. Systemet nekar och visar den befintliga rapporten.
 - **Slutvillkor:** Rådet har status Rapporterat och en låst återrapport.
 - **User stories:** US-2.4, US-2.5, US-3.1
 
@@ -123,14 +122,15 @@ Alla use cases utom UC-6 kräver att användaren är inloggad (UC-6).
 - **Förvillkor:** Analytikern är inloggad och har skickat minst ett råd.
 - **Huvudflöde:**
   1. Analytikern öppnar rådslistan.
-  2. Systemet visar råden med motor, återförsäljare, brådska, svarsdatum och status (F-4).
+  2. Systemet visar råden med motor, typ av råd, återförsäljare, brådska, svarsdatum och status (F-4).
   3. Analytikern filtrerar på status Rapporterat.
-  4. Analytikern öppnar ett råd och läser återrapporten.
+  4. Analytikern öppnar ett råd och läser återrapporten och tidigare råd för motorn (F-10).
   5. Analytikern bedömer rådet som Rätt, Delvis rätt eller Fel och skriver en kommentar (F-5).
   6. Systemet sparar bedömningen och ger rådet status Stängt.
 - **Alternativa flöden:**
-  - 2a. Ett råd har passerat svarsdatum utan återrapport. Systemet markerar det Försenat.
-  - 2b. Analytikern ser svarsgrad och träffsäkerhet för de senaste 90 dagarna (F-9).
+  - 2a. Ett råd har passerat svarsdatum utan återrapport. Systemet markerar det tydligt Försenat (F-6).
+  - 2b. Analytikern ser svarsgrad och träffsäkerhet per typ av råd för de senaste 90 dagarna (F-9).
+  - 4b. Utfallet är Kunde inte utföra. Rådet räknas inte som åtgärdat. Analytikern bedömer det och kan skicka ett nytt råd för motorn (F-7).
   - 4a. Rådet har inte fått någon återrapport än. Analytikern ser status och vem som har rådet, men kan inte bedöma.
 - **Felflöden:**
   - 5a. Kommentaren saknas när bedömningen är Delvis rätt eller Fel. Systemet markerar fältet och sparar inget.

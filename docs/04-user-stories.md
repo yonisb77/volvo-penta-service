@@ -1,6 +1,6 @@
 # 04 User stories
 
-Prioritet enligt MoSCoW: Must, Should, Could, Won't. Must är det som behövs för att kedjan från råd till återrapport ska fungera (F-8). Kunden har inte svarat, så prioriteringen bygger på antagandena i [02](02-kundfragor.md).
+Prioritet enligt MoSCoW: Must, Should, Could, Won't. Must är det som behövs för att kedjan från råd till återrapport ska fungera (F-8). Kunden bekräftade i svaret på F-8 att det viktigaste är att få tillbaka utfallet (se [02](02-kundfragor.md)).
 
 Varje story, epic och missbruksberättelse är en issue i [GitHub Project](https://github.com/users/yonisb77/projects/3). Storyn är en sub-issue till sin epic, och acceptanskriterierna är en checklista i issuen.
 
@@ -21,12 +21,12 @@ Use cases: UC-1, UC-5. Issue: [#19](https://github.com/yonisb77/volvo-penta-serv
 
 ### US-1.1 Skapa ett råd för en motor
 
-**Prioritet:** Must · **Storlek:** M · **Use case:** UC-1 · **Skärm:** S-3 · **Kundfråga:** F-2, F-3 · **Issue:** [#23](https://github.com/yonisb77/volvo-penta-service/issues/23)
+**Prioritet:** Must · **Storlek:** M · **Use case:** UC-1 · **Skärm:** S-3 · **Kundfråga:** F-2, F-3, F-9 · **Issue:** [#23](https://github.com/yonisb77/volvo-penta-service/issues/23)
 
 Som analytiker vill jag skapa ett serviceråd för en motor genom att söka på serienumret, så att rådet går till den återförsäljare som ansvarar för motorn.
 
 - **K1** Givet att jag är inloggad som analytiker, när jag söker på ett serienummer som finns, så visas motorns modell, drifttimmar och ansvarig återförsäljare.
-- **K2** Givet att motorn är vald, när jag fyller i rubrik, beskrivning och rekommenderad kontroll och skickar, så får rådet status Skickat och syns i återförsäljarens inkorg.
+- **K2** Givet att motorn är vald, när jag väljer typ av råd, fyller i rubrik, beskrivning och rekommenderad kontroll och skickar, så får rådet status Skickat och syns i återförsäljarens inkorg.
 - **K3** Givet att ett obligatoriskt fält saknas, när jag skickar, så sparas inget och fältet markeras.
 - **K4** Givet ett serienummer som inte finns, när jag söker, så visas "Ingen motor hittades" och rådet går inte att skicka.
 
@@ -43,9 +43,9 @@ Som analytiker vill jag ange hur bråttom ett råd är och när svaret senast sk
 
 **Prioritet:** Should · **Storlek:** S · **Use case:** UC-1 · **Skärm:** S-3 · **Kundfråga:** F-10 · **Issue:** [#25](https://github.com/yonisb77/volvo-penta-service/issues/25)
 
-Som analytiker vill jag se tidigare råd och återrapporter för motorn när jag skapar ett nytt råd, så att jag inte skickar samma råd igen utan att veta vad som hittades förra gången.
+Som analytiker vill jag se tidigare råd och återrapporter för motorn när jag skapar eller öppnar ett råd, så att jag inte skickar samma råd igen utan att veta vad som hittades förra gången.
 
-- **K1** Givet att motorn har tidigare råd, när jag väljer motorn, så visas de med datum, status och teknikerns fynd.
+- **K1** Givet att motorn har tidigare råd, när jag väljer motorn eller öppnar ett råd för den, så visas de med datum, status och utfall.
 - **K2** Givet att motorn saknar tidigare råd, när jag väljer den, så visas "Inga tidigare råd".
 
 ### US-1.4 Lista över skickade råd
@@ -54,7 +54,7 @@ Som analytiker vill jag se tidigare råd och återrapporter för motorn när jag
 
 Som analytiker vill jag se alla råd jag har skickat och var de står, så att jag vet vilka som väntar på svar.
 
-- **K1** Givet att jag har skickat råd, när jag öppnar rådslistan, så visas varje råd med motor, återförsäljare, brådska, svarsdatum och status.
+- **K1** Givet att jag har skickat råd, när jag öppnar rådslistan, så visas varje råd med motor, typ av råd, återförsäljare, brådska, svarsdatum och status.
 - **K2** Givet rådslistan, när jag filtrerar på status eller återförsäljare, så visas bara de råd som matchar.
 - **K3** Givet ett råd vars svarsdatum har passerat utan återrapport, när listan visas, så är rådet markerat Försenat.
 
@@ -112,12 +112,12 @@ Som tekniker vill jag se de råd som är tilldelade mig, så att jag vet vilka k
 
 ### US-2.5 Motordata och rådet på ett ställe
 
-**Prioritet:** Must · **Storlek:** S · **Use case:** UC-3 · **Skärm:** S-8 · **Kundfråga:** F-2 · **Issue:** [#32](https://github.com/yonisb77/volvo-penta-service/issues/32)
+**Prioritet:** Must · **Storlek:** S · **Use case:** UC-3 · **Skärm:** S-8 · **Kundfråga:** F-2, F-10 · **Issue:** [#32](https://github.com/yonisb77/volvo-penta-service/issues/32)
 
 Som tekniker vill jag se motorns uppgifter och analytikerns råd när jag öppnar ett uppdrag, så att jag kan göra kontrollen utan att leta i andra system.
 
 - **K1** Givet ett råd som är tilldelat mig, när jag öppnar det, så ser jag serienummer, modell, drifttimmar, plats, analytikerns beskrivning och rekommenderad kontroll.
-- **K2** Givet ett tilldelat råd, när jag trycker Påbörja, så får rådet status Pågår.
+- **K2** Givet att motorn har tidigare råd, när jag öppnar ett råd som är tilldelat mig, så ser jag de tidigare råden med datum och utfall.
 
 ### US-2.6 Försenade råd syns först
 
@@ -126,7 +126,7 @@ Som tekniker vill jag se motorns uppgifter och analytikerns råd när jag öppna
 Som chef hos en återförsäljare vill jag se vilka råd som har passerat svarsdatum, så att jag kan ta tag i dem innan analytikern behöver fråga.
 
 - **K1** Givet råd hos min återförsäljare vars svarsdatum har passerat, när jag öppnar inkorgen, så visas de först och markerade Försenat.
-- **K2** Givet att ett råd passerar svarsdatum utan återrapport, när dagen är slut, så får jag ett mejl med rådet och den tilldelade teknikern.
+- **K2** Givet att det finns försenade råd hos min återförsäljare, när jag öppnar inkorgen, så visas hur många de är överst på sidan.
 
 ## EP-3 Återrapport och lärande
 
@@ -138,9 +138,9 @@ Use cases: UC-3, UC-4. Issue: [#21](https://github.com/yonisb77/volvo-penta-serv
 
 **Prioritet:** Must · **Storlek:** M · **Use case:** UC-3 · **Skärm:** S-8 · **Kundfråga:** F-5 · **Issue:** [#34](https://github.com/yonisb77/volvo-penta-service/issues/34)
 
-Som tekniker vill jag rapportera vad kontrollen visade, så att analytikern får veta om rådet stämde.
+Som tekniker vill jag rapportera utfallet av kontrollen, så att analytikern får veta vad som hände med rådet.
 
-- **K1** Givet ett råd med status Pågår, när jag fyller i datum för kontrollen, vad jag hittade, vilken åtgärd jag gjorde, aktuella drifttimmar och om rådet stämde (Ja, Delvis, Nej) och skickar, så får rådet status Rapporterat.
+- **K1** Givet ett råd med status Tilldelat, när jag väljer utfall (Fel bekräftat, Inget fel hittat eller Kunde inte utföra), fyller i vad jag gjorde och hur lång tid det tog och skickar, så får rådet status Rapporterat.
 - **K2** Givet att ett obligatoriskt fält saknas, när jag skickar, så sparas inget och fältet markeras.
 - **K3** Givet en skickad återrapport, när jag öppnar rådet igen, så kan jag läsa rapporten men inte ändra den.
 
@@ -150,7 +150,7 @@ Som tekniker vill jag rapportera vad kontrollen visade, så att analytikern får
 
 Som analytiker vill jag läsa teknikerns återrapport, så att jag vet vad som hittades och vad som gjordes.
 
-- **K1** Givet ett rapporterat råd, när jag öppnar det, så ser jag återrapporten, vem som skrev den och när.
+- **K1** Givet ett rapporterat råd, när jag öppnar det, så ser jag utfallet, vad som gjordes, tidsåtgången, vem som skrev rapporten och när.
 - **K2** Givet att en tekniker skickar en återrapport, när jag öppnar rådslistan, så har rådet status Rapporterat.
 
 ### US-3.3 Bedöma om rådet var rätt
@@ -166,9 +166,9 @@ Som analytiker vill jag bedöma om rådet var rätt utifrån återrapporten, så
 
 **Prioritet:** Could · **Storlek:** M · **Use case:** UC-4 · **Skärm:** S-2 · **Kundfråga:** F-9 · **Issue:** [#37](https://github.com/yonisb77/volvo-penta-service/issues/37)
 
-Som analytiker vill jag se hur stor andel av råden som får svar i tid och hur många som var rätt, så att jag kan visa om arbetssättet fungerar.
+Som analytiker vill jag se hur stor andel av råden som får svar i tid och hur träffsäkra råden är per typ av råd, så att jag kan visa om arbetssättet fungerar.
 
-- **K1** Givet råd från de senaste 90 dagarna, när jag öppnar rådslistan, så visas andelen som fick återrapport inom svarsdatum och andelen bedömda råd som var Rätt.
+- **K1** Givet råd från de senaste 90 dagarna, när jag öppnar rådslistan, så visas andelen som fick återrapport inom svarsdatum och, för varje typ av råd, andelen rapporterade råd med utfallet Fel bekräftat.
 
 ### US-3.5 Foton i återrapporten
 
@@ -248,7 +248,7 @@ Som tekniker vill jag ändra en återrapport efter att den är skickad, så att 
 
 | Story | Use case | Vy i prototypen | Kundfråga | Issue |
 |---|---|---|---|---|
-| US-1.1 Skapa ett råd för en motor | UC-1 | S-3 Nytt råd | F-2, F-3 | [#23](https://github.com/yonisb77/volvo-penta-service/issues/23) |
+| US-1.1 Skapa ett råd för en motor | UC-1 | S-3 Nytt råd | F-2, F-3, F-9 | [#23](https://github.com/yonisb77/volvo-penta-service/issues/23) |
 | US-1.2 Brådska och svarsdatum | UC-1 | S-3 Nytt råd | F-6 | [#24](https://github.com/yonisb77/volvo-penta-service/issues/24) |
 | US-1.3 Tidigare råd för samma motor | UC-1 | S-3 Nytt råd | F-10 | [#25](https://github.com/yonisb77/volvo-penta-service/issues/25) |
 | US-1.4 Lista över skickade råd | UC-4 | S-2 Rådslista | F-4 | [#26](https://github.com/yonisb77/volvo-penta-service/issues/26) |
@@ -257,7 +257,7 @@ Som tekniker vill jag ändra en återrapport efter att den är skickad, så att 
 | US-2.2 Tilldela ett råd till en tekniker | UC-2 | S-6 Fördela råd | F-1 | [#29](https://github.com/yonisb77/volvo-penta-service/issues/29) |
 | US-2.3 Avvisa ett råd som hamnat fel | UC-5 | S-6 Fördela råd | F-3 | [#30](https://github.com/yonisb77/volvo-penta-service/issues/30) |
 | US-2.4 Mina uppdrag | UC-3 | S-7 Mina uppdrag | F-1 | [#31](https://github.com/yonisb77/volvo-penta-service/issues/31) |
-| US-2.5 Motordata och rådet på ett ställe | UC-3 | S-8 Uppdrag och återrapport | F-2 | [#32](https://github.com/yonisb77/volvo-penta-service/issues/32) |
+| US-2.5 Motordata och rådet på ett ställe | UC-3 | S-8 Uppdrag och återrapport | F-2, F-10 | [#32](https://github.com/yonisb77/volvo-penta-service/issues/32) |
 | US-2.6 Försenade råd syns först | UC-2 | S-5 Inkorg | F-6 | [#33](https://github.com/yonisb77/volvo-penta-service/issues/33) |
 | US-3.1 Skicka återrapport | UC-3 | S-8 Uppdrag och återrapport | F-5 | [#34](https://github.com/yonisb77/volvo-penta-service/issues/34) |
 | US-3.2 Läsa återrapporten | UC-4 | S-4 Rådsdetalj och bedömning | F-5 | [#35](https://github.com/yonisb77/volvo-penta-service/issues/35) |

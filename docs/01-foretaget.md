@@ -77,16 +77,16 @@ Analytikerna skickar serviceråd till återförsäljarna men får sällan veta o
 
 ## Scope
 
-Kunden har inte svarat på frågorna i [02](02-kundfragor.md). Gränserna nedan bygger på casets text och mina antaganden.
+Gränserna nedan bygger på casets text och kundens svar i [02](02-kundfragor.md). Svaren kom 2026-12-07. Följdfrågan om vad som inte ska vara med fick inget svar, så listan Inte med är fortfarande ett antagande.
 
 ### Med
 
 - Analytikern skickar ett råd om en motor till den återförsäljare som ansvarar för den, med brådska och svarsdatum.
 - Chefen hos återförsäljaren ser nya råd, tilldelar dem till tekniker och kan avvisa råd som hamnat fel.
-- Teknikern ser motorns uppgifter och rådet, och skickar en återrapport med fynd, åtgärd och om rådet stämde.
-- Analytikern följer varje råds status, läser återrapporten och bedömer om rådet var rätt.
-- Försenade råd markeras, och chefen får en påminnelse.
-- Tidigare råd och svar för samma motor syns när ett nytt råd skapas.
+- Teknikern ser motorns uppgifter och rådet, och skickar en återrapport med utfall, vad som gjordes och hur lång tid det tog.
+- Analytikern följer varje råds status, läser återrapporten, bedömer om rådet var rätt och ser träffsäkerheten per typ av råd.
+- Försenade råd markeras tydligt för analytikern och chefen.
+- Tidigare råd och svar för samma motor syns när ett råd skapas eller öppnas.
 - Inloggning med tre roller, där varje roll bara ser sin egen data. Chefen hanterar konton för sina tekniker.
 
 ### Inte med

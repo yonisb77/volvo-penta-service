@@ -40,3 +40,8 @@ AI tog fram flödesskissen och kodade en enkel, statisk HTML-prototyp med påhit
 Jag bestämde att databasen blir SQL Server i stället för PostgreSQL, eftersom SQL Server redan fanns på min dator, och att grunden ska följa den tekniska planen i `docs/06`.
 
 AI satte upp projekten i `backend/` och `frontend/`, databasmodellen för återförsäljare, användare och motorer med samma påhittade testdata som i prototypen, inloggningen med JWT och de tre rollerna (US-4.1), tester för inloggningen och GitHub Actions. AI uppdaterade också `docs/06` och README med hur man startar allt.
+
+## 💬 Kundens svar förs in (#59)
+Kunden svarade på mina tio frågor 2026-12-07, efter inlämningen av Del A. Jag jämförde svaren med mina antaganden och bestämde vad som skulle ändras: statusen Pågår och mejlet om försenade råd tas bort, återrapporten får kundens tre utfall och tidsåtgång, och rådet får en typ så att träffsäkerheten kan mätas per typ.
+
+AI hjälpte till att hitta alla ställen i dokumenten, prototypen och issues som påverkades, skrev om texterna och tog nya wireframes från prototypen. Jag granskade att varje ändring går att spåra till ett svar i `docs/02`.
