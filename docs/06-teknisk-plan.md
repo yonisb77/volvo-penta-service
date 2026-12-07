@@ -47,6 +47,7 @@ erDiagram
         string motor_serienummer FK
         int aterforsaljare_id FK
         int analytiker_id FK
+        string typ "Kylsystem, Smorjsystem, Bransle, ..."
         string rubrik
         string beskrivning
         string rekommenderad_kontroll
@@ -75,18 +76,16 @@ erDiagram
         int id PK
         int rad_id FK "unik"
         int tekniker_id FK
-        date utford
-        string fynd
+        string utfall "FelBekraftat, IngetFel, KundeInteUtfora"
         string atgard
-        int drifttimmar
-        string stamde "Ja, Delvis, Nej"
+        decimal tidsatgang_timmar
         datetime skickad
     }
     BEDOMNING {
         int id PK
         int rad_id FK "unik"
         int analytiker_id FK
-        string utfall "Ratt, Delvis, Fel"
+        string bedomning "Ratt, Delvis, Fel"
         string kommentar
         datetime bedomd
     }
@@ -107,8 +106,7 @@ stateDiagram-v2
     [*] --> Skickat: analytikern skickar (UC-1)
     Skickat --> Tilldelat: chefen tilldelar (UC-2)
     Tilldelat --> Tilldelat: chefen byter tekniker
-    Tilldelat --> Pagar: teknikern påbörjar (UC-3)
-    Pagar --> Rapporterat: teknikern skickar återrapport
+    Tilldelat --> Rapporterat: teknikern skickar återrapport (UC-3)
     Rapporterat --> Stangt: analytikern bedömer (UC-4)
     Skickat --> Avvisat: chefen avvisar (UC-5)
     Tilldelat --> Avvisat: chefen avvisar
@@ -117,7 +115,7 @@ stateDiagram-v2
     Stangt --> [*]
 ```
 
-Försenat är ingen egen status. Ett råd räknas som försenat när svarsdatumet har passerat och rådet inte har nått Rapporterat. Det räknas fram vid varje hämtning, så att statusen inte kan bli fel.
+Statusarna Skickat, Tilldelat och Rapporterat kommer från kundens svar på F-4. Avvisat följer av F-3 och Stängt av F-5. Försenat är ingen egen status. Ett råd räknas som försenat när svarsdatumet har passerat och rådet inte har nått Rapporterat. Det räknas fram vid varje hämtning, så att statusen inte kan bli fel.
 
 ## Arkitektur
 
@@ -128,15 +126,11 @@ flowchart LR
     end
     subgraph Server[Container i molnet]
         API[ASP.NET Core Web API<br/>.NET 8]
-        JOB[Bakgrundsjobb<br/>försenade råd, varje natt]
     end
     DB[(SQL Server)]
-    MAIL[E-posttjänst]
 
     FE -- "HTTPS, JSON<br/>JWT i Authorization-header" --> API
     API -- "Entity Framework Core" --> DB
-    JOB --> DB
-    JOB -- "påminnelse till chefen" --> MAIL
 ```
 
 | Del | Val | Varför |
@@ -144,7 +138,6 @@ flowchart LR
 | Frontend | React med TypeScript och Vite | En webbsida som fungerar både på dator och i mobil, så att teknikern inte behöver en egen app. Rollen styr vilka vyer som visas. |
 | Backend | ASP.NET Core Web API | Inbyggt stöd för inloggning med JWT och rollbaserade policyer. All behörighetskontroll görs här, aldrig bara i frontend. |
 | Databas | SQL Server via Entity Framework Core. Lokalt används SQL Server LocalDB. | Relationsdata med tydliga kopplingar mellan motor, återförsäljare och råd. Migreringar versionshanteras. Planen sa först PostgreSQL. Bytet gjordes i Del B eftersom SQL Server redan fanns i utvecklingsmiljön och fungerar direkt med .NET. |
-| Bakgrundsjobb | Hosted service i API:t | Markerar inget i databasen men skickar påminnelse om försenade råd (US-2.6). |
 | Drift | Docker-container, GitHub Actions för bygge och test | Samma miljö lokalt och i molnet. Varje pull request byggs och testas. |
 
 ### Säkerhet
@@ -167,16 +160,15 @@ Alla endpoints utom inloggningen kräver en giltig token. Utan token är svaret 
 | GET | /api/engines/{serienummer}/advice | Analytiker, Tekniker | 200 med tidigare råd och återrapporter för motorn. Teknikern bara för motorer i egna uppdrag, annars 404 |
 | GET | /api/dealers | Analytiker | 200 med återförsäljare, för att skicka om ett råd |
 | GET | /api/advice | Alla | 200 med råd filtrerade på roll: alla för analytikern, egen återförsäljare för chefen, egna uppdrag för teknikern. Filter: status, återförsäljare, försenat |
-| POST | /api/advice | Analytiker | 201 med rådet. 400 om fält saknas eller svarsdatumet har passerat |
+| POST | /api/advice | Analytiker | 201 med rådet. 400 om fält saknas, typen av råd är okänd eller svarsdatumet har passerat |
 | GET | /api/advice/{id} | Alla | 200 med rådet, motorn, återrapport och bedömning. 404 om rådet inte hör till användaren |
 | PUT | /api/advice/{id} | Analytiker | 200. Ändrar rubrik, beskrivning, brådska och svarsdatum innan rådet är rapporterat. 403 för andra roller |
 | PUT | /api/advice/{id}/assignment | Chef | 200 och status Tilldelat. 404 om rådet eller teknikern hör till en annan återförsäljare |
 | POST | /api/advice/{id}/rejection | Chef | 200 och status Avvisat. 400 om orsaken saknas |
 | POST | /api/advice/{id}/resend | Analytiker | 200 och status Skickat hos den nya återförsäljaren. 409 om rådet inte är avvisat |
-| POST | /api/advice/{id}/start | Tekniker | 200 och status Pågår. 404 om rådet inte är tilldelat teknikern |
-| POST | /api/advice/{id}/report | Tekniker | 201 och status Rapporterat. 400 om fält saknas. 403 om det redan finns en rapport |
+| POST | /api/advice/{id}/report | Tekniker | 201 och status Rapporterat. Utfall, vad som gjordes och tidsåtgång. 400 om fält saknas. 403 om det redan finns en rapport. 404 om rådet inte är tilldelat teknikern |
 | POST | /api/advice/{id}/assessment | Analytiker | 201 och status Stängt. 409 om rådet saknar återrapport. 403 för andra roller |
-| GET | /api/stats | Analytiker | 200 med svarsgrad och träffsäkerhet för de senaste 90 dagarna |
+| GET | /api/stats | Analytiker | 200 med svarsgrad och träffsäkerhet per typ av råd för de senaste 90 dagarna |
 | GET | /api/technicians | Chef | 200 med teknikerna hos chefens återförsäljare |
 | POST | /api/technicians | Chef | 201. Kontot kopplas till chefens återförsäljare |
 | PATCH | /api/technicians/{id} | Chef | 200. Aktiverar eller inaktiverar kontot. 404 om teknikern hör till en annan återförsäljare |
@@ -197,21 +189,20 @@ Ja betyder att rollen får, med den begränsning som står. Nej ger svaret 403. 
 | Tilldela eller byta tekniker | Nej | Ja, egna tekniker och egna råd | Nej |
 | Avvisa ett råd | Nej | Ja, egna råd | Nej |
 | Skicka om ett avvisat råd | Ja | Nej | Nej |
-| Påbörja ett råd | Nej | Nej | Ja, egna uppdrag |
 | Skicka återrapport | Nej | Nej | Ja, egna uppdrag, en gång |
 | Läsa återrapport | Ja, alla | Ja, egen återförsäljare | Ja, egna uppdrag |
 | Bedöma ett råd | Ja | Nej | Nej |
 | Se statistik | Ja | Nej | Nej |
 | Hantera teknikerkonton | Nej | Ja, egen återförsäljare | Nej |
-| Få påminnelse om försenade råd | Nej | Ja, egen återförsäljare | Nej |
+| Se att ett råd är försenat | Ja, alla | Ja, egen återförsäljare | Ja, egna uppdrag |
 
 ## Mätvärden
 
-Kunden har inte svarat på F-9, så nuläget är inte känt. Under den första månaden mäts nuläget med systemet, och det blir baslinjen som målen jämförs med.
+Båda mätvärdena kommer från kundens svar på F-9. Kunden vill veta hur träffsäkra råden är per typ av råd, och säger att de i dag får svar på ungefär vart tredje råd.
 
 | Id | Mätvärde | Nuläge | Mål | Hur det mäts |
 |---|---|---|---|---|
-| MV-1 | Andel råd som får en återrapport senast på svarsdatumet | Okänt. Svar följs inte upp i dag, och casets text säger att analytikerna sällan får veta resultatet. Mäts den första månaden. | Minst 80 % sex månader efter start | Antal råd med en återrapport skickad senast på svarsdatumet, delat med antal råd vars svarsdatum har passerat. Räknas löpande för de senaste 90 dagarna från Servicerad och Aterrapport, och visas för analytikern (US-3.4). |
-| MV-2 | Andel råd som analytikern har bedömt | Okänt. Det finns inget sätt att bedöma råd i dag, så i praktiken 0 %. | Minst 70 % av de rapporterade råden bedöms inom 14 dagar | Antal råd med en bedömning, delat med antal råd med en återrapport, för de senaste 90 dagarna. Räknas från Aterrapport och Bedomning. |
+| MV-1 | Svarsgrad: andel råd som får en återrapport senast på svarsdatumet | Ungefär 33 %. Kunden får svar på "kanske vart tredje råd" (F-9). Siffran gäller svar över huvud taget, så andelen svar i tid är troligen lägre. | Minst 80 % sex månader efter start | Antal råd med en återrapport skickad senast på svarsdatumet, delat med antal råd vars svarsdatum har passerat. Avvisade råd räknas inte. Räknas löpande för de senaste 90 dagarna från Servicerad och Aterrapport, och visas för analytikern (US-3.4). |
+| MV-2 | Träffsäkerhet: andel rapporterade råd med utfallet Fel bekräftat, per typ av råd | Okänt. Kunden vet inte i dag, eftersom de flesta råd inte får något svar (F-9). | Att siffran finns för varje typ av råd som har minst tio rapporterade råd, tre månader efter start. Sedan sätter kunden ett mål per typ. | Antal råd med utfallet Fel bekräftat, delat med antal råd med en återrapport, per typ av råd och för de senaste 90 dagarna. Råd med utfallet Kunde inte utföra räknas inte, eftersom kontrollen inte gjordes (F-7). Räknas från Servicerad och Aterrapport (US-3.4). |
 
-Andelen bedömda råd som var Rätt visas också (US-3.4). Den har inget mål, eftersom den ska visa hur träffsäkra råden är och inte styra hur analytikern bedömer.
+MV-2 har inget mål från början, eftersom kunden inte vet var siffran ligger i dag. Målet att siffran ska finnas går att uppnå först när MV-1 har gått upp, eftersom träffsäkerheten bara kan räknas på råd som får svar.

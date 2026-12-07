@@ -41,8 +41,8 @@ Beslut från skisserna:
 
 - En startsida per roll, så att varje roll direkt ser det den ska göra: rådslistan, inkorgen eller Mina uppdrag.
 - Status och Försenat visas likadant på alla skärmar, så att alla tre roller talar om samma sak.
-- Tidigare råd för motorn visas där de behövs: när analytikern skriver ett nytt råd och när teknikern gör kontrollen (F-10).
-- Återrapporten har få fält och stora knappar för Ja, Delvis och Nej, så att den går att fylla i på mobilen.
+- Tidigare råd för motorn visas där de behövs: när analytikern skriver eller öppnar ett råd och när teknikern gör kontrollen (F-10).
+- Återrapporten har få fält och stora knappar för de tre utfallen Fel bekräftat, Inget fel hittat och Kunde inte utföra, så att den går att fylla i på mobilen (F-5).
 
 ## Wireframes
 
