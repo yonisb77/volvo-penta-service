@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } 
 import type { Role } from './api'
 import { AuthProvider, startPage, useAuth } from './auth'
 import { Login } from './pages/Login'
+import { NewAdvice } from './pages/NewAdvice'
 import { Placeholder } from './pages/Placeholder'
 
 /** Skickar den som inte är inloggad till inloggningen (US-4.1 K3) och fel roll till sin egen startsida. */
@@ -76,7 +77,7 @@ export default function App() {
           <Route element={<RequireRole role="Analytiker" />}>
             <Route element={<Layout />}>
               <Route path="/rad" element={<Placeholder id="S-2 Rådslista" story="US-1.4" />} />
-              <Route path="/rad/nytt" element={<Placeholder id="S-3 Nytt råd" story="US-1.1" />} />
+              <Route path="/rad/nytt" element={<NewAdvice />} />
             </Route>
           </Route>
           <Route element={<RequireRole role="Chef" />}>

@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Identity;
 
 namespace ServiceRad.Api.Data;
 
-// Domänmodellen i docs/06-teknisk-plan.md. Här finns grunddatan:
-// återförsäljare, användare och motorer. Råd, tilldelningar och
+// Domänmodellen i docs/06-teknisk-plan.md. Grunddatan är återförsäljare,
+// användare och motorer. Råden kommer från US-1.1. Tilldelningar och
 // återrapporter läggs till med sina stories.
 
 public static class Roles
@@ -57,4 +57,48 @@ public class Engine
 
     public int DealerId { get; set; }
     public Dealer? Dealer { get; set; }
+}
+
+/// <summary>Typ av råd (F-9). Listan är ett antagande, se docs/02.</summary>
+public enum AdviceType
+{
+    Kylsystem,
+    Smorjsystem,
+    Branslesystem,
+    LaddluftOchAvgas,
+    Drivlina,
+    Elsystem,
+    Ovrigt,
+}
+
+/// <summary>Rådets status (F-4). Se statusdiagrammet i docs/06.</summary>
+public enum AdviceStatus
+{
+    Skickat,
+    Tilldelat,
+    Rapporterat,
+    Avvisat,
+    Stangt,
+}
+
+public class Advice
+{
+    public int Id { get; set; }
+
+    public required string EngineSerialNumber { get; set; }
+    public Engine? Engine { get; set; }
+
+    /// <summary>Återförsäljaren som tar emot rådet. Hämtas från motorn när rådet skapas (F-3).</summary>
+    public int DealerId { get; set; }
+    public Dealer? Dealer { get; set; }
+
+    public int AnalystId { get; set; }
+    public AppUser? Analyst { get; set; }
+
+    public AdviceType Type { get; set; }
+    public required string Title { get; set; }
+    public required string Description { get; set; }
+    public required string RecommendedCheck { get; set; }
+    public AdviceStatus Status { get; set; } = AdviceStatus.Skickat;
+    public DateTimeOffset CreatedAt { get; set; }
 }

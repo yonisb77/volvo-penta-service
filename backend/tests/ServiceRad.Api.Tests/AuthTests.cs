@@ -57,6 +57,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     [Theory]
     [InlineData("/api/me")]
+    [InlineData("/api/engines/D13-2041187")]
     public async Task MB_4_K2_utan_token_ar_svaret_401(string url)
     {
         var client = factory.CreateClient();

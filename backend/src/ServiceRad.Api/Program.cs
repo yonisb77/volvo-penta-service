@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ServiceRad.Api.Auth;
 using ServiceRad.Api.Data;
+using ServiceRad.Api.Engines;
+using ServiceRad.Api.ServiceAdvice;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,10 +56,17 @@ builder.Services
 builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+    options.AddRolePolicies();
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TokenService>();
+builder.Services.AddScoped<EngineService>();
+builder.Services.AddScoped<AdviceService>();
+
+// Typer och statusar skickas som text, till exempel "Kylsystem", inte som siffror.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
@@ -68,6 +78,8 @@ app.UseAuthorization();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapAuthEndpoints();
+app.MapEngineEndpoints();
+app.MapAdviceEndpoints();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {

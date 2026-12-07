@@ -73,8 +73,11 @@ label {
   margin: 12px 0 4px;
 }
 
-input {
+input,
+select,
+textarea {
   font: inherit;
+  background: #fff;
   width: 100%;
   padding: 10px;
   border: 1px solid var(--line);
@@ -90,6 +93,103 @@ input {
   color: var(--muted);
   text-align: center;
   padding: 24px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+}
+
+/* Formulärfält med fel (US-1.1 K3) */
+.err input,
+.err select,
+.err textarea {
+  border-color: var(--danger);
+}
+
+.errmsg {
+  color: var(--danger);
+  font-size: 0.875rem;
+  margin: 4px 0 0;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.actions .btn.primary {
+  width: auto;
+  margin-top: 0;
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+.chip {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0;
+}
+
+/* S-3 */
+.cols {
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.col {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.search .grow {
+  flex: 1;
+}
+
+.search label {
+  margin-top: 0;
+}
+
+.found {
+  margin-top: 16px;
+}
+
+.hint {
+  margin: 12px 0 0;
 }
 
 /* S-1 */

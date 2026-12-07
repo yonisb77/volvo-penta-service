@@ -45,3 +45,9 @@ AI satte upp projekten i `backend/` och `frontend/`, databasmodellen för återf
 Kunden svarade på mina tio frågor 2026-12-07, efter inlämningen av Del A. Jag jämförde svaren med mina antaganden och bestämde vad som skulle ändras: statusen Pågår och mejlet om försenade råd tas bort, återrapporten får kundens tre utfall och tidsåtgång, och rådet får en typ så att träffsäkerheten kan mätas per typ.
 
 AI hjälpte till att hitta alla ställen i dokumenten, prototypen och issues som påverkades, skrev om texterna och tog nya wireframes från prototypen. Jag granskade att varje ändring går att spåra till ett svar i `docs/02`.
+
+## ⬆️ Uppgradering till .NET 10 (#61)
+Del B kräver .NET 10. AI uppgraderade backend, tester och GitHub Actions från .NET 8, och lagade testerna som slutade fungera efter uppgraderingen. Jag granskade och mergade pull requesten när GitHub Actions var grönt.
+
+## 📝 US-1.1 Skapa ett råd för en motor (#23)
+AI byggde sökningen på serienummer, endpoint för att skapa ett råd, databastabellen med migrering, skärmen S-3 och tester för alla fyra acceptanskriterier och för att bara analytikern får skapa råd. Jag testade flödet i webbläsaren och kontrollerade det mot kriterierna i issue #23 innan jag mergade.
