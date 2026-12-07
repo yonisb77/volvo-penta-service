@@ -1,0 +1,27 @@
+using ServiceRad.Api.Data;
+using ServiceRad.Api.Engines;
+
+namespace ServiceRad.Api.ServiceAdvice;
+
+/// <summary>
+/// Det analytikern skickar in. Alla fält är text och kan saknas, så att valideringen
+/// kan svara med ett tydligt fel per fält i stället för ett allmänt JSON-fel.
+/// </summary>
+public record CreateAdviceRequest(
+    string? EngineSerialNumber,
+    string? Type,
+    string? Title,
+    string? Description,
+    string? RecommendedCheck);
+
+public record AdviceResponse(
+    int Id,
+    EngineResponse Engine,
+    AdviceType Type,
+    string TypeLabel,
+    string Title,
+    string Description,
+    string RecommendedCheck,
+    AdviceStatus Status,
+    DateTimeOffset CreatedAt,
+    string AnalystName);

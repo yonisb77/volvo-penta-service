@@ -1,0 +1,249 @@
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { ApiError, adviceTypes, api, type Advice, type Engine, type NewAdvice as NewAdviceForm } from '../api'
+
+type Search =
+  | { state: 'idle' }
+  | { state: 'loading' }
+  | { state: 'found'; engine: Engine }
+  | { state: 'error'; message: string }
+
+const emptyForm = { type: '', title: '', description: '', recommendedCheck: '' }
+type Field = keyof typeof emptyForm
+
+/** Fel per fält, med samma namn som API:t använder. */
+type FieldErrors = Partial<Record<Field | 'engineSerialNumber', string>>
+
+/** Kontrolleras i webbläsaren först, så att analytikern slipper vänta på servern. Servern kontrollerar samma sak. */
+function validate(form: typeof emptyForm): FieldErrors {
+  const errors: FieldErrors = {}
+  if (!form.type) errors.type = 'Välj typ av råd.'
+  if (!form.title.trim()) errors.title = 'Skriv en rubrik.'
+  if (!form.description.trim()) errors.description = 'Skriv vad du har sett i motordata.'
+  if (!form.recommendedCheck.trim()) errors.recommendedCheck = 'Skriv vilken kontroll som rekommenderas.'
+  return errors
+}
+
+function EngineDetails({ engine }: { engine: Engine }) {
+  return (
+    <dl>
+      <dt>Serienummer</dt>
+      <dd>{engine.serialNumber}</dd>
+      <dt>Modell</dt>
+      <dd>{engine.model}</dd>
+      <dt>Användning</dt>
+      <dd>{engine.use}</dd>
+      <dt>Drifttimmar</dt>
+      <dd>{engine.operatingHours.toLocaleString('sv-SE')}</dd>
+      <dt>Plats</dt>
+      <dd>{engine.location}</dd>
+      <dt>Kund</dt>
+      <dd>{engine.customer}</dd>
+      <dt>Återförsäljare</dt>
+      <dd>
+        {engine.dealer.name}, {engine.dealer.city}
+      </dd>
+    </dl>
+  )
+}
+
+/** S-3 Nytt råd (US-1.1, UC-1). Brådska och svarsdatum kommer i US-1.2, tidigare råd i US-1.3. */
+export function NewAdvice() {
+  const [serial, setSerial] = useState('')
+  const [search, setSearch] = useState<Search>({ state: 'idle' })
+  const [form, setForm] = useState(emptyForm)
+  const [errors, setErrors] = useState<FieldErrors>({})
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
+  const [sent, setSent] = useState<Advice | null>(null)
+
+  const engine = search.state === 'found' ? search.engine : null
+
+  async function handleSearch(event: FormEvent) {
+    event.preventDefault()
+    const value = serial.trim()
+    if (!value) {
+      setSearch({ state: 'error', message: 'Skriv ett serienummer.' })
+      return
+    }
+    setSearch({ state: 'loading' })
+    try {
+      setSearch({ state: 'found', engine: await api.engine(value) })
+    } catch (err) {
+      const message =
+        err instanceof ApiError && err.status === 404 ? 'Ingen motor hittades' : 'Kunde inte söka just nu. Försök igen.'
+      setSearch({ state: 'error', message })
+    }
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setSendError(null)
+    if (!engine) return
+
+    const found = validate(form)
+    setErrors(found)
+    if (Object.keys(found).length > 0) return
+
+    const advice: NewAdviceForm = { engineSerialNumber: engine.serialNumber, ...form }
+    setSending(true)
+    try {
+      setSent(await api.createAdvice(advice))
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 400) {
+        const fromServer: FieldErrors = {}
+        for (const [field, messages] of Object.entries(err.errors)) {
+          fromServer[field as Field] = messages[0]
+        }
+        setErrors(fromServer)
+        setSendError(fromServer.engineSerialNumber ?? null)
+      } else {
+        // Det ifyllda ligger kvar, så att analytikern kan försöka igen.
+        setSendError(err instanceof ApiError ? err.message : 'Kunde inte nå servern. Rådet är inte skickat.')
+      }
+    } finally {
+      setSending(false)
+    }
+  }
+
+  function startOver() {
+    setSerial('')
+    setSearch({ state: 'idle' })
+    setForm(emptyForm)
+    setErrors({})
+    setSent(null)
+  }
+
+  if (sent) {
+    return (
+      <>
+        <h1>Nytt råd</h1>
+        <div className="panel" role="status">
+          <h2>Rådet är skickat till {sent.engine.dealer.name}</h2>
+          <dl>
+            <dt>Motor</dt>
+            <dd>
+              {sent.engine.serialNumber}, {sent.engine.model}
+            </dd>
+            <dt>Typ av råd</dt>
+            <dd>{sent.typeLabel}</dd>
+            <dt>Rubrik</dt>
+            <dd>{sent.title}</dd>
+            <dt>Status</dt>
+            <dd>
+              <span className="chip">{sent.status}</span>
+            </dd>
+          </dl>
+          <div className="actions">
+            <button className="btn" onClick={startOver}>
+              Skapa ett nytt råd
+            </button>
+          </div>
+        </div>
+        <span className="screen-id">S-3 Nytt råd</span>
+      </>
+    )
+  }
+
+  const field = (name: Field) => ({
+    id: name,
+    value: form[name],
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? `${name}-error` : undefined,
+    onChange: (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value }),
+  })
+  const fieldError = (name: Field) =>
+    errors[name] && (
+      <p className="errmsg" id={`${name}-error`}>
+        {errors[name]}
+      </p>
+    )
+
+  return (
+    <>
+      <h1>Nytt råd</h1>
+      <p className="sub">Sök motorn och skriv vad du har sett</p>
+      <div className="row cols">
+        <div className="col">
+          <div className="panel">
+            <h2>1. Motor</h2>
+            <form className="search" onSubmit={handleSearch} noValidate>
+              <div className="f grow">
+                <label htmlFor="serial">Serienummer</label>
+                <input
+                  id="serial"
+                  placeholder="t.ex. D13-2041187"
+                  value={serial}
+                  onChange={(e) => setSerial(e.target.value)}
+                />
+              </div>
+              <button className="btn" disabled={search.state === 'loading'}>
+                {search.state === 'loading' ? 'Söker…' : 'Sök'}
+              </button>
+            </form>
+            {search.state === 'error' && (
+              <p className="errmsg" role="alert">
+                {search.message}
+              </p>
+            )}
+            {engine && (
+              <div className="found">
+                <EngineDetails engine={engine} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="col">
+          <form className="panel" onSubmit={handleSubmit} noValidate>
+            <h2>2. Rådet</h2>
+            <div className={errors.type ? 'f err' : 'f'}>
+              <label htmlFor="type">Typ av råd</label>
+              <select {...field('type')}>
+                <option value="">Välj typ</option>
+                {adviceTypes.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              {fieldError('type')}
+            </div>
+            <div className={errors.title ? 'f err' : 'f'}>
+              <label htmlFor="title">Rubrik</label>
+              <input placeholder="Kort, t.ex. Sjunkande oljetryck" maxLength={200} {...field('title')} />
+              {fieldError('title')}
+            </div>
+            <div className={errors.description ? 'f err' : 'f'}>
+              <label htmlFor="description">Vad du har sett i motordata</label>
+              <textarea maxLength={4000} {...field('description')} />
+              {fieldError('description')}
+            </div>
+            <div className={errors.recommendedCheck ? 'f err' : 'f'}>
+              <label htmlFor="recommendedCheck">Rekommenderad kontroll</label>
+              <textarea maxLength={4000} {...field('recommendedCheck')} />
+              {fieldError('recommendedCheck')}
+            </div>
+
+            {!engine && <p className="sub hint">Sök fram motorn innan du kan skicka rådet.</p>}
+            {sendError && (
+              <p className="error" role="alert">
+                {sendError}
+              </p>
+            )}
+
+            <div className="actions">
+              <button className="btn primary" disabled={!engine || sending}>
+                {sending ? 'Skickar…' : 'Skicka råd'}
+              </button>
+              <Link className="btn" to="/rad">
+                Avbryt
+              </Link>
+            </div>
+          </form>
+        </div>
+      </div>
+      <span className="screen-id">S-3 Nytt råd</span>
+    </>
+  )
+}

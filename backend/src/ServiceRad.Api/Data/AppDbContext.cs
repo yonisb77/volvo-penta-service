@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using ServiceRad.Api.ServiceAdvice;
 
 namespace ServiceRad.Api.Data;
 
@@ -9,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Dealer> Dealers => Set<Dealer>();
     public DbSet<Engine> Engines => Set<Engine>();
+    public DbSet<Advice> Advice => Set<Advice>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -43,6 +45,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .WithMany(d => d.Engines)
                 .HasForeignKey(m => m.DealerId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Advice>(e =>
+        {
+            e.Property(a => a.EngineSerialNumber).HasMaxLength(50);
+            e.Property(a => a.Type).HasConversion<string>().HasMaxLength(30);
+            e.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(a => a.Title).HasMaxLength(AdviceRules.TitleMaxLength);
+            e.Property(a => a.Description).HasMaxLength(AdviceRules.TextMaxLength);
+            e.Property(a => a.RecommendedCheck).HasMaxLength(AdviceRules.TextMaxLength);
+            e.HasIndex(a => a.Status);
+            e.HasOne(a => a.Engine).WithMany().HasForeignKey(a => a.EngineSerialNumber).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(a => a.Dealer).WithMany().HasForeignKey(a => a.DealerId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(a => a.Analyst).WithMany().HasForeignKey(a => a.AnalystId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }
