@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } 
 import type { Role } from './api'
 import { AuthProvider, startPage, useAuth } from './auth'
 import { AdviceList } from './pages/AdviceList'
+import { Inbox } from './pages/Inbox'
 import { Login } from './pages/Login'
 import { NewAdvice } from './pages/NewAdvice'
 import { Placeholder } from './pages/Placeholder'
@@ -83,7 +84,7 @@ export default function App() {
           </Route>
           <Route element={<RequireRole role="Chef" />}>
             <Route element={<Layout />}>
-              <Route path="/inkorg" element={<Placeholder id="S-5 Inkorg" story="US-2.1" />} />
+              <Route path="/inkorg" element={<Inbox />} />
               <Route path="/tekniker" element={<Placeholder id="S-9 Tekniker" story="US-4.2" />} />
             </Route>
           </Route>
