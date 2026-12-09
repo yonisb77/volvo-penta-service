@@ -240,6 +240,33 @@ small.block {
   color: #7a1a10;
 }
 
+tr.link {
+  cursor: pointer;
+}
+
+tr.link:hover td {
+  background: var(--bg);
+}
+
+tr.link a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.note.ok {
+  background: #e3f4ea;
+  border-color: #a9d9bb;
+  color: #14532d;
+}
+
+.pre {
+  white-space: pre-wrap;
+}
+
+h1.spaced {
+  margin-top: 8px;
+}
+
 /* S-2 */
 .head {
   display: flex;

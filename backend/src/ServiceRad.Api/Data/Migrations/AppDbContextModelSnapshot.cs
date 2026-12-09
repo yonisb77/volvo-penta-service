@@ -223,6 +223,46 @@ namespace ServiceRad.Api.Data.Migrations
                     b.ToTable("Advice");
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.AdviceEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdviceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdviceId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AdviceEvents");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.AppUser", b =>
                 {
                     b.Property<int>("Id")
@@ -307,6 +347,40 @@ namespace ServiceRad.Api.Data.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("ServiceRad.Api.Data.Assignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("AdviceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("AssignedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("AssignedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TechnicianId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdviceId");
+
+                    b.HasIndex("AssignedById");
+
+                    b.HasIndex("TechnicianId", "Active");
+
+                    b.ToTable("Assignments");
                 });
 
             modelBuilder.Entity("ServiceRad.Api.Data.Dealer", b =>
@@ -454,6 +528,25 @@ namespace ServiceRad.Api.Data.Migrations
                     b.Navigation("Engine");
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.AdviceEvent", b =>
+                {
+                    b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
+                        .WithMany("Events")
+                        .HasForeignKey("AdviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ServiceRad.Api.Data.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Advice");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.AppUser", b =>
                 {
                     b.HasOne("ServiceRad.Api.Data.Dealer", "Dealer")
@@ -462,6 +555,33 @@ namespace ServiceRad.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Dealer");
+                });
+
+            modelBuilder.Entity("ServiceRad.Api.Data.Assignment", b =>
+                {
+                    b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
+                        .WithMany("Assignments")
+                        .HasForeignKey("AdviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ServiceRad.Api.Data.AppUser", "AssignedBy")
+                        .WithMany()
+                        .HasForeignKey("AssignedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ServiceRad.Api.Data.AppUser", "Technician")
+                        .WithMany()
+                        .HasForeignKey("TechnicianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Advice");
+
+                    b.Navigation("AssignedBy");
+
+                    b.Navigation("Technician");
                 });
 
             modelBuilder.Entity("ServiceRad.Api.Data.Engine", b =>
@@ -473,6 +593,13 @@ namespace ServiceRad.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Dealer");
+                });
+
+            modelBuilder.Entity("ServiceRad.Api.Data.Advice", b =>
+                {
+                    b.Navigation("Assignments");
+
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("ServiceRad.Api.Data.Dealer", b =>

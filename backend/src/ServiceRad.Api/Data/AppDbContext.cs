@@ -11,6 +11,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Dealer> Dealers => Set<Dealer>();
     public DbSet<Engine> Engines => Set<Engine>();
     public DbSet<Advice> Advice => Set<Advice>();
+    public DbSet<Assignment> Assignments => Set<Assignment>();
+    public DbSet<AdviceEvent> AdviceEvents => Set<AdviceEvent>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -60,6 +62,23 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.HasOne(a => a.Engine).WithMany().HasForeignKey(a => a.EngineSerialNumber).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(a => a.Dealer).WithMany().HasForeignKey(a => a.DealerId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(a => a.Analyst).WithMany().HasForeignKey(a => a.AnalystId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Assignment>(e =>
+        {
+            e.HasOne(x => x.Advice).WithMany(a => a.Assignments).HasForeignKey(x => x.AdviceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Technician).WithMany().HasForeignKey(x => x.TechnicianId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.AssignedBy).WithMany().HasForeignKey(x => x.AssignedById).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.TechnicianId, x.Active });
+        });
+
+        builder.Entity<AdviceEvent>(e =>
+        {
+            e.Property(x => x.FromStatus).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.ToStatus).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Text).HasMaxLength(300);
+            e.HasOne(x => x.Advice).WithMany(a => a.Events).HasForeignKey(x => x.AdviceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { api, type AdviceListItem } from '../api'
 import { useAuth } from '../auth'
 import { StatusChip, UrgencyChip } from '../components/Chips'
-
-type Load = { state: 'loading' } | { state: 'error' } | { state: 'done'; rows: AdviceListItem[] }
+import { useLoad } from '../hooks/useLoad'
 
 function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string }) {
+  const navigate = useNavigate()
   if (rows.length === 0) return <p className="empty">{empty}</p>
   return (
     <table>
@@ -15,14 +15,21 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
           <th className="hide-m">Motor</th>
           <th>Brådska</th>
           <th>Svarsdatum</th>
+          <th className="hide-m">Tekniker</th>
           <th>Status</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((a) => (
-          <tr key={a.id} className={a.overdue ? 'late' : undefined}>
+          <tr
+            key={a.id}
+            className={a.overdue ? 'late link' : 'link'}
+            onClick={() => navigate(`/inkorg/${a.id}`)}
+          >
             <td>
-              <b>{a.title}</b>
+              <Link to={`/inkorg/${a.id}`}>
+                <b>{a.title}</b>
+              </Link>
               <small className="block">{a.typeLabel}</small>
             </td>
             <td className="hide-m">
@@ -34,6 +41,7 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
               <UrgencyChip urgency={a.urgency} label={a.urgencyLabel} />
             </td>
             <td>{a.dueDate}</td>
+            <td className="hide-m">{a.technicianName ?? '–'}</td>
             <td>
               <StatusChip status={a.status} overdue={a.overdue} />
             </td>
@@ -54,22 +62,9 @@ function inboxOrder(list: AdviceListItem[]): AdviceListItem[] {
 /** S-5 Inkorg (US-2.1, US-2.6, UC-2). API:t ger bara råd till chefens egen återförsäljare. */
 export function Inbox() {
   const { user } = useAuth()
-  const [load, setLoad] = useState<Load>({ state: 'loading' })
-  const [retry, setRetry] = useState(0)
+  const [load, retry] = useLoad(() => api.advice(), 'inbox')
 
-  useEffect(() => {
-    let current = true
-    setLoad({ state: 'loading' })
-    api.advice().then(
-      (rows) => current && setLoad({ state: 'done', rows }),
-      () => current && setLoad({ state: 'error' }),
-    )
-    return () => {
-      current = false
-    }
-  }, [retry])
-
-  const rows = load.state === 'done' ? load.rows : []
+  const rows = load.state === 'done' ? load.data : []
   const unassigned = inboxOrder(rows.filter((a) => a.status === 'Skickat'))
   const withTechnician = inboxOrder(rows.filter((a) => a.status === 'Tilldelat'))
   const overdue = rows.filter((a) => a.overdue).length
@@ -93,7 +88,7 @@ export function Inbox() {
       {load.state === 'error' && (
         <div className="panel empty" role="alert">
           <p className="error">Kunde inte hämta inkorgen.</p>
-          <button className="btn" onClick={() => setRetry((n) => n + 1)}>
+          <button className="btn" onClick={retry}>
             Försök igen
           </button>
         </div>

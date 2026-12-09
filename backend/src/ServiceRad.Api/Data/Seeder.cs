@@ -66,7 +66,7 @@ public static class Seeder
 
     /// <summary>
     /// Påhittade råd, samma som i prototypen. Datumen räknas från i dag så att det alltid
-    /// finns ett försenat råd att visa. Fler statusar läggs till när tilldelning och återrapport finns.
+    /// finns ett försenat råd att visa. Återrapporter läggs till med US-3.1.
     /// </summary>
     private static async Task SeedAdviceAsync(AppDbContext db)
     {
@@ -76,8 +76,9 @@ public static class Seeder
 
         Data.Advice Create(string serial, AdviceType type, string title, string description, string check, Urgency urgency, int createdDaysAgo, int dueInDays)
         {
-            var engine = db.Engines.Local.FirstOrDefault(e => e.SerialNumber == serial) ?? db.Engines.First(e => e.SerialNumber == serial);
-            return new Data.Advice
+            var engine = db.Engines.Include(e => e.Dealer).First(e => e.SerialNumber == serial);
+            var createdAt = now.AddDays(-createdDaysAgo);
+            var advice = new Data.Advice
             {
                 EngineSerialNumber = serial,
                 DealerId = engine.DealerId,
@@ -89,20 +90,45 @@ public static class Seeder
                 Urgency = urgency,
                 DueDate = today.AddDays(dueInDays),
                 Status = AdviceStatus.Skickat,
-                CreatedAt = now.AddDays(-createdDaysAgo),
+                CreatedAt = createdAt,
             };
+            advice.Events.Add(new AdviceEvent
+            {
+                UserId = analyst.Id,
+                ToStatus = AdviceStatus.Skickat,
+                Text = $"Skickat till {engine.Dealer!.Name}",
+                At = createdAt,
+            });
+            return advice;
         }
 
+        var chargeAir = Create("D8-3307719", AdviceType.LaddluftOchAvgas, "Felkod för laddluftstemperatur",
+            "Återkommande varning för hög laddluftstemperatur, främst vid varmt väder.",
+            "Kontrollera laddluftkylaren och slangar för läckage.", Urgency.Normal, 9, 1);
+
+        // Ett råd som chefen redan har gett till Lina Ek, så att teknikern har ett uppdrag att visa.
+        var chef = await db.Users.FirstAsync(u => u.Email == "jonas.berg@exempel.se");
+        var lina = await db.Users.FirstAsync(u => u.Email == "lina.ek@exempel.se");
+        var assignedAt = now.AddDays(-8);
+        chargeAir.Status = AdviceStatus.Tilldelat;
+        chargeAir.Assignments.Add(new Assignment { TechnicianId = lina.Id, AssignedById = chef.Id, AssignedAt = assignedAt });
+        chargeAir.Events.Add(new AdviceEvent
+        {
+            UserId = chef.Id,
+            FromStatus = AdviceStatus.Skickat,
+            ToStatus = AdviceStatus.Tilldelat,
+            Text = "Tilldelat till Lina Ek",
+            At = assignedAt,
+        });
+
         db.Advice.AddRange(
+            chargeAir,
             Create("TAD1385-55102", AdviceType.Kylsystem, "Stigande kylvätsketemperatur under last",
                 "Kylvätsketemperaturen har legat 6–8 °C högre än normalt vid hög last de senaste tre veckorna.",
                 "Kontrollera kylvätskenivå, termostat och att kylaren inte är igensatt.", Urgency.Hog, 7, -5),
             Create("D13-2041187", AdviceType.Smorjsystem, "Sjunkande oljetryck vid tomgång",
                 "Oljetrycket vid tomgång har sjunkit från 2,1 till 1,6 bar på en månad.",
                 "Kontrollera oljenivå och oljefilter. Mät oljetrycket med manometer.", Urgency.Normal, 5, 5),
-            Create("D8-3307719", AdviceType.LaddluftOchAvgas, "Felkod för laddluftstemperatur",
-                "Återkommande varning för hög laddluftstemperatur, främst vid varmt väder.",
-                "Kontrollera laddluftkylaren och slangar för läckage.", Urgency.Normal, 9, 1),
             Create("D16-1188420", AdviceType.Drivlina, "Vibrationer i backslaget",
                 "Vibrationsnivån i backslaget har ökat 30 % sedan förra servicen.",
                 "Kontrollera motorfästen och backslagets oljenivå.", Urgency.Normal, 3, 7),

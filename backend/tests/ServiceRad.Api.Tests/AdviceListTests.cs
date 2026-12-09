@@ -100,7 +100,7 @@ public class AdviceListTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Teknikern_ser_inga_rad_innan_nagot_ar_tilldelat()
+    public async Task Teknikern_utan_uppdrag_ser_inga_rad()
     {
         var list = await ListAsync("amir.haddad@exempel.se");
 

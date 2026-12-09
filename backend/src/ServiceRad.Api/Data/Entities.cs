@@ -113,4 +113,40 @@ public class Advice
     public DateOnly DueDate { get; set; }
     public AdviceStatus Status { get; set; } = AdviceStatus.Skickat;
     public DateTimeOffset CreatedAt { get; set; }
+
+    public List<Assignment> Assignments { get; set; } = [];
+    public List<AdviceEvent> Events { get; set; } = [];
+}
+
+/// <summary>
+/// Vilken tekniker som har rådet (US-2.2). Ett råd har högst en aktiv tilldelning.
+/// Byts teknikern blir den gamla tilldelningen inaktiv, så att historiken finns kvar.
+/// </summary>
+public class Assignment
+{
+    public int Id { get; set; }
+    public int AdviceId { get; set; }
+    public Advice? Advice { get; set; }
+    public int TechnicianId { get; set; }
+    public AppUser? Technician { get; set; }
+    public int AssignedById { get; set; }
+    public AppUser? AssignedBy { get; set; }
+    public DateTimeOffset AssignedAt { get; set; }
+    public bool Active { get; set; } = true;
+}
+
+/// <summary>Logg över vad som hänt med ett råd, med vem och när (docs/06, säkerhet).</summary>
+public class AdviceEvent
+{
+    public int Id { get; set; }
+    public int AdviceId { get; set; }
+    public Advice? Advice { get; set; }
+    public int UserId { get; set; }
+    public AppUser? User { get; set; }
+    public AdviceStatus? FromStatus { get; set; }
+    public AdviceStatus ToStatus { get; set; }
+
+    /// <summary>Kort beskrivning, till exempel "Tilldelat till Amir Haddad".</summary>
+    public required string Text { get; set; }
+    public DateTimeOffset At { get; set; }
 }

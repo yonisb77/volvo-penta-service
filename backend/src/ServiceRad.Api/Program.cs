@@ -8,6 +8,7 @@ using ServiceRad.Api.Data;
 using ServiceRad.Api.Dealers;
 using ServiceRad.Api.Engines;
 using ServiceRad.Api.ServiceAdvice;
+using ServiceRad.Api.Technicians;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -82,6 +83,7 @@ app.MapAuthEndpoints();
 app.MapEngineEndpoints();
 app.MapAdviceEndpoints();
 app.MapDealerEndpoints();
+app.MapTechnicianEndpoints();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {

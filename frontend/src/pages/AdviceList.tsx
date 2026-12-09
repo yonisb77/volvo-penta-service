@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLoad } from '../hooks/useLoad'
 import { Link } from 'react-router-dom'
 import { api, statusLabels, type AdviceListItem, type AdviceStatus, type Dealer } from '../api'
 import { StatusChip, UrgencyChip } from '../components/Chips'
@@ -12,40 +13,28 @@ const statusOptions: { value: StatusFilter; label: string }[] = [
   ...(Object.keys(statusLabels) as AdviceStatus[]).map((s) => ({ value: s, label: statusLabels[s] })),
 ]
 
-type Load = { state: 'loading' } | { state: 'error' } | { state: 'done'; rows: AdviceListItem[] }
-
 /** S-2 Rådslista (US-1.4, UC-4). Statistiken MV-1 och MV-2 kommer i US-3.4. */
 export function AdviceList() {
   const [status, setStatus] = useState<StatusFilter>('')
   const [dealerId, setDealerId] = useState('')
   const [dealers, setDealers] = useState<Dealer[]>([])
-  const [load, setLoad] = useState<Load>({ state: 'loading' })
-  const [retry, setRetry] = useState(0)
 
   useEffect(() => {
     // Filtret fungerar utan namnen, så ett fel här visas inte.
     api.dealers().then(setDealers, () => setDealers([]))
   }, [])
 
-  useEffect(() => {
-    let current = true
-    setLoad({ state: 'loading' })
-    api
-      .advice({
+  const [load, retry] = useLoad(
+    () =>
+      api.advice({
         status: status && status !== 'Forsenat' ? status : undefined,
         overdue: status === 'Forsenat' ? true : undefined,
         dealerId: dealerId ? Number(dealerId) : undefined,
-      })
-      .then(
-        (rows) => current && setLoad({ state: 'done', rows }),
-        () => current && setLoad({ state: 'error' }),
-      )
-    return () => {
-      current = false
-    }
-  }, [status, dealerId, retry])
+      }),
+    `${status}/${dealerId}`,
+  )
 
-  const rows = load.state === 'done' ? load.rows : []
+  const rows: AdviceListItem[] = load.state === 'done' ? load.data : []
   const filtered = status !== '' || dealerId !== ''
 
   return (
@@ -96,7 +85,7 @@ export function AdviceList() {
         {load.state === 'error' && (
           <div className="empty" role="alert">
             <p className="error">Kunde inte hämta råden.</p>
-            <button className="btn" onClick={() => setRetry((n) => n + 1)}>
+            <button className="btn" onClick={retry}>
               Försök igen
             </button>
           </div>
