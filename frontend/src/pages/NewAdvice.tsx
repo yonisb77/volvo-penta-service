@@ -1,6 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ApiError, adviceTypes, api, type Advice, type Engine, type NewAdvice as NewAdviceForm } from '../api'
+import {
+  ApiError,
+  adviceTypes,
+  api,
+  dateInDays,
+  urgencies,
+  type Advice,
+  type Engine,
+  type NewAdvice as NewAdviceForm,
+  type Urgency,
+} from '../api'
 
 type Search =
   | { state: 'idle' }
@@ -8,19 +18,29 @@ type Search =
   | { state: 'found'; engine: Engine }
   | { state: 'error'; message: string }
 
-const emptyForm = { type: '', title: '', description: '', recommendedCheck: '' }
-type Field = keyof typeof emptyForm
+const emptyForm = () => ({
+  type: '',
+  title: '',
+  description: '',
+  recommendedCheck: '',
+  urgency: 'Normal' as Urgency,
+  dueDate: dateInDays(10),
+})
+type FormState = ReturnType<typeof emptyForm>
+type Field = keyof FormState
 
 /** Fel per fält, med samma namn som API:t använder. */
 type FieldErrors = Partial<Record<Field | 'engineSerialNumber', string>>
 
 /** Kontrolleras i webbläsaren först, så att analytikern slipper vänta på servern. Servern kontrollerar samma sak. */
-function validate(form: typeof emptyForm): FieldErrors {
+function validate(form: FormState): FieldErrors {
   const errors: FieldErrors = {}
   if (!form.type) errors.type = 'Välj typ av råd.'
   if (!form.title.trim()) errors.title = 'Skriv en rubrik.'
   if (!form.description.trim()) errors.description = 'Skriv vad du har sett i motordata.'
   if (!form.recommendedCheck.trim()) errors.recommendedCheck = 'Skriv vilken kontroll som rekommenderas.'
+  if (!form.dueDate) errors.dueDate = 'Välj ett svarsdatum.'
+  else if (form.dueDate < dateInDays(0)) errors.dueDate = 'Svarsdatumet har redan passerat.'
   return errors
 }
 
@@ -47,7 +67,7 @@ function EngineDetails({ engine }: { engine: Engine }) {
   )
 }
 
-/** S-3 Nytt råd (US-1.1, UC-1). Brådska och svarsdatum kommer i US-1.2, tidigare råd i US-1.3. */
+/** S-3 Nytt råd (US-1.1, US-1.2, UC-1). Tidigare råd kommer i US-1.3. */
 export function NewAdvice() {
   const [serial, setSerial] = useState('')
   const [search, setSearch] = useState<Search>({ state: 'idle' })
@@ -109,7 +129,7 @@ export function NewAdvice() {
   function startOver() {
     setSerial('')
     setSearch({ state: 'idle' })
-    setForm(emptyForm)
+    setForm(emptyForm())
     setErrors({})
     setSent(null)
   }
@@ -129,6 +149,10 @@ export function NewAdvice() {
             <dd>{sent.typeLabel}</dd>
             <dt>Rubrik</dt>
             <dd>{sent.title}</dd>
+            <dt>Brådska</dt>
+            <dd>{sent.urgencyLabel}</dd>
+            <dt>Svarsdatum</dt>
+            <dd>{sent.dueDate}</dd>
             <dt>Status</dt>
             <dd>
               <span className="chip">{sent.status}</span>
@@ -223,6 +247,30 @@ export function NewAdvice() {
               <label htmlFor="recommendedCheck">Rekommenderad kontroll</label>
               <textarea maxLength={4000} {...field('recommendedCheck')} />
               {fieldError('recommendedCheck')}
+            </div>
+            <fieldset className={errors.urgency ? 'f err' : 'f'}>
+              <legend>Brådska</legend>
+              <div className="seg">
+                {urgencies.map((u) => (
+                  <label key={u.value}>
+                    <input
+                      type="radio"
+                      name="urgency"
+                      value={u.value}
+                      checked={form.urgency === u.value}
+                      onChange={() => setForm({ ...form, urgency: u.value, dueDate: dateInDays(u.days) })}
+                    />
+                    {u.label}
+                  </label>
+                ))}
+              </div>
+              {fieldError('urgency')}
+            </fieldset>
+            <div className={errors.dueDate ? 'f err' : 'f'}>
+              <label htmlFor="dueDate">Svarsdatum</label>
+              <input type="date" min={dateInDays(0)} {...field('dueDate')} />
+              <small className="sub">Föreslås utifrån brådskan: Hög 2 dagar, Normal 10, Låg 30.</small>
+              {fieldError('dueDate')}
             </div>
 
             {!engine && <p className="sub hint">Sök fram motorn innan du kan skicka rådet.</p>}

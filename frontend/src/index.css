@@ -159,6 +159,58 @@ dd {
   margin: 0;
 }
 
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+legend {
+  font-weight: 600;
+  margin: 12px 0 4px;
+  padding: 0;
+}
+
+/* Knappgrupp för val som brådska */
+.seg {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  width: fit-content;
+}
+
+.seg label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 14px;
+  font-weight: 400;
+  cursor: pointer;
+  border-right: 1px solid var(--line);
+}
+
+.seg label:last-child {
+  border-right: 0;
+}
+
+.seg input {
+  width: auto;
+  margin: 0;
+}
+
+.seg label:has(input:checked) {
+  background: var(--bg);
+  font-weight: 600;
+}
+
+small.sub {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+}
+
 /* S-3 */
 .cols {
   gap: 16px;

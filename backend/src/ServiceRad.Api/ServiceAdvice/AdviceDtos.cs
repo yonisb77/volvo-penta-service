@@ -12,7 +12,9 @@ public record CreateAdviceRequest(
     string? Type,
     string? Title,
     string? Description,
-    string? RecommendedCheck);
+    string? RecommendedCheck,
+    string? Urgency,
+    string? DueDate);
 
 public record AdviceResponse(
     int Id,
@@ -22,6 +24,9 @@ public record AdviceResponse(
     string Title,
     string Description,
     string RecommendedCheck,
+    Urgency Urgency,
+    string UrgencyLabel,
+    DateOnly DueDate,
     AdviceStatus Status,
     DateTimeOffset CreatedAt,
     string AnalystName);

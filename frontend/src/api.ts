@@ -37,6 +37,22 @@ export const adviceTypes = [
   { value: 'Ovrigt', label: 'Övrigt' },
 ] as const
 
+export type Urgency = 'Hog' | 'Normal' | 'Lag'
+
+/** Brådska och hur många dagar fram svarsdatumet föreslås (US-1.2). Samma regel som i backend. */
+export const urgencies: { value: Urgency; label: string; days: number }[] = [
+  { value: 'Hog', label: 'Hög', days: 2 },
+  { value: 'Normal', label: 'Normal', days: 10 },
+  { value: 'Lag', label: 'Låg', days: 30 },
+]
+
+/** Dagens datum plus ett antal dagar, som ÅÅÅÅ-MM-DD i svensk tid. */
+export function dateInDays(days: number): string {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' })
+}
+
 export type AdviceStatus = 'Skickat' | 'Tilldelat' | 'Rapporterat' | 'Avvisat' | 'Stangt'
 
 export interface NewAdvice {
@@ -45,6 +61,8 @@ export interface NewAdvice {
   title: string
   description: string
   recommendedCheck: string
+  urgency: Urgency
+  dueDate: string
 }
 
 export interface Advice {
@@ -55,6 +73,9 @@ export interface Advice {
   title: string
   description: string
   recommendedCheck: string
+  urgency: Urgency
+  urgencyLabel: string
+  dueDate: string
   status: AdviceStatus
   createdAt: string
   analystName: string

@@ -19,7 +19,12 @@ public class AdviceTests(ApiFactory factory) : IClassFixture<ApiFactory>
         "Kylsystem",
         "Stigande kylvätsketemperatur",
         "Temperaturen har ökat 6 grader på två veckor.",
-        "Kontrollera värmeväxlare och impeller.");
+        "Kontrollera värmeväxlare och impeller.",
+        "Normal",
+        InDays(10));
+
+    /// <summary>Datum räknat från i dag. Två dagars marginal mot tidszoner i testerna för passerat datum.</summary>
+    private static string InDays(int days) => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(days).ToString("yyyy-MM-dd");
 
     [Theory]
     [InlineData("D13-2041187")]
@@ -60,6 +65,8 @@ public class AdviceTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal("Kylsystem", advice.TypeLabel);
         Assert.Equal("Norrkust Motor & Båt", advice.Engine.Dealer.Name);
         Assert.Equal("Sara Lindqvist", advice.AnalystName);
+        Assert.Equal(Urgency.Normal, advice.Urgency);
+        Assert.Equal(InDays(10), advice.DueDate.ToString("yyyy-MM-dd"));
         Assert.Equal($"/api/advice/{advice.Id}", response.Headers.Location?.OriginalString);
 
         await using var scope = factory.Services.CreateAsyncScope();
@@ -92,6 +99,20 @@ public class AdviceTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
         Assert.Equal(EngineService.NotFoundMessage, Assert.Single(problem!.Errors["engineSerialNumber"]));
+    }
+
+    [Fact]
+    public async Task US_1_2_K2_passerat_svarsdatum_ger_400_och_inget_sparas()
+    {
+        var client = await factory.LoginAsAsync(Analytiker);
+        var before = await CountAdviceAsync();
+
+        var response = await client.PostAsJsonAsync("/api/advice", NewAdvice() with { DueDate = InDays(-2) });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.Equal("Svarsdatumet har redan passerat.", Assert.Single(problem!.Errors["dueDate"]));
+        Assert.Equal(before, await CountAdviceAsync());
     }
 
     [Theory]
