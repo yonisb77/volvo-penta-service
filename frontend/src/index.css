@@ -453,6 +453,11 @@ legend {
   margin: 0;
 }
 
+.seg.wrap {
+  flex-wrap: wrap;
+  width: auto;
+}
+
 .seg label:has(input:checked) {
   background: var(--bg);
   font-weight: 600;

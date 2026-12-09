@@ -80,6 +80,7 @@ export interface AdviceListItem {
   overdue: boolean
   createdAt: string
   technicianName: string | null
+  outcomeLabel: string | null
 }
 
 /** Ett tidigare råd för en motor (US-1.3). */
@@ -116,6 +117,30 @@ export interface AdviceEvent {
   text: string
 }
 
+export type Outcome = 'FelBekraftat' | 'IngetFel' | 'KundeInteUtfora'
+
+/** Utfallen från kunden (F-5). */
+export const outcomes: { value: Outcome; label: string }[] = [
+  { value: 'FelBekraftat', label: 'Fel bekräftat' },
+  { value: 'IngetFel', label: 'Inget fel hittat' },
+  { value: 'KundeInteUtfora', label: 'Kunde inte utföra' },
+]
+
+export interface Report {
+  outcome: Outcome
+  outcomeLabel: string
+  action: string
+  hours: number
+  technicianName: string
+  sentAt: string
+}
+
+export interface NewReport {
+  outcome: Outcome | ''
+  action: string
+  hours: number | null
+}
+
 export interface Technician {
   id: number
   name: string
@@ -141,6 +166,7 @@ export interface Advice {
   createdAt: string
   analystName: string
   technician: { id: number; name: string } | null
+  report: Report | null
   events: AdviceEvent[]
 }
 
@@ -222,6 +248,11 @@ export const api = {
   technicians: () => request<Technician[]>('/api/technicians'),
   assign: (id: number, technicianId: number) =>
     request<Advice>(`/api/advice/${id}/assignment`, { method: 'PUT', body: JSON.stringify({ technicianId }) }),
+  report: (id: number, report: NewReport) =>
+    request<Advice>(`/api/advice/${id}/report`, {
+      method: 'POST',
+      body: JSON.stringify({ ...report, outcome: report.outcome || null }),
+    }),
   createAdvice: (advice: NewAdvice) =>
     request<Advice>('/api/advice', { method: 'POST', body: JSON.stringify(advice) }),
 }

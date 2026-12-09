@@ -18,6 +18,18 @@ public enum AssignOutcome
     WrongStatus,
 }
 
+/// <summary>Hur det gick att skicka en återrapport.</summary>
+public enum ReportOutcome
+{
+    Created,
+    Invalid,
+    NotFound,
+    AlreadyReported,
+    WrongStatus,
+}
+
+public record ReportResult(ReportOutcome Outcome, Dictionary<string, string[]>? Errors = null);
+
 /// <summary>Affärslogiken för råd. Endpoints sköter HTTP, den här klassen sköter reglerna och databasen.</summary>
 public class AdviceService(AppDbContext db, TimeProvider clock)
 {
@@ -85,6 +97,7 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
                 a.Status,
                 a.CreatedAt,
                 TechnicianName = a.Assignments.Where(x => x.Active).Select(x => x.Technician!.Name).FirstOrDefault(),
+                Outcome = a.Report == null ? (Outcome?)null : a.Report.Outcome,
             })
             .ToListAsync();
 
@@ -104,7 +117,8 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
                 a.Status,
                 AdviceRules.IsOverdue(a.Status, a.DueDate, today),
                 a.CreatedAt,
-                a.TechnicianName))
+                a.TechnicianName,
+                a.Outcome is Outcome o ? ReportRules.OutcomeLabels[o] : null))
             .OrderByDescending(a => a.Overdue)
             .ToList();
     }
@@ -118,6 +132,7 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             .Include(a => a.Analyst)
             .Include(a => a.Assignments.Where(x => x.Active)).ThenInclude(x => x.Technician)
             .Include(a => a.Events).ThenInclude(e => e.User)
+            .Include(a => a.Report).ThenInclude(r => r!.Technician)
             .AsSplitQuery()
             .FirstOrDefaultAsync(a => a.Id == id);
 
@@ -160,7 +175,17 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
         var today = Today();
         var rows = await query
             .OrderByDescending(a => a.CreatedAt)
-            .Select(a => new { a.Id, a.CreatedAt, a.Type, a.Title, DealerName = a.Dealer!.Name, a.Status, a.DueDate })
+            .Select(a => new
+            {
+                a.Id,
+                a.CreatedAt,
+                a.Type,
+                a.Title,
+                DealerName = a.Dealer!.Name,
+                a.Status,
+                a.DueDate,
+                Outcome = a.Report == null ? (Outcome?)null : a.Report.Outcome,
+            })
             .ToListAsync();
 
         return rows
@@ -172,7 +197,7 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
                 a.DealerName,
                 a.Status,
                 AdviceRules.IsOverdue(a.Status, a.DueDate, today),
-                Outcome: null))
+                a.Outcome is Outcome o ? ReportRules.OutcomeLabels[o] : null))
             .ToList();
     }
 
@@ -303,6 +328,70 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
         return AssignOutcome.Ok;
     }
 
+    /// <summary>
+    /// UC-3: teknikern skickar återrapporten (US-3.1). Bara för egna uppdrag, annars NotFound (MB-1).
+    /// En andra rapport nekas och den första ändras inte (MB-4 K1).
+    /// </summary>
+    public async Task<ReportResult> ReportAsync(ClaimsPrincipal technician, int adviceId, ReportRequest request)
+    {
+        var advice = await Visible(technician)
+            .Include(a => a.Report)
+            .FirstOrDefaultAsync(a => a.Id == adviceId);
+        if (advice is null)
+        {
+            return new ReportResult(ReportOutcome.NotFound);
+        }
+
+        if (advice.Report is not null)
+        {
+            return new ReportResult(ReportOutcome.AlreadyReported);
+        }
+
+        if (advice.Status != AdviceStatus.Tilldelat)
+        {
+            return new ReportResult(ReportOutcome.WrongStatus);
+        }
+
+        var validation = ReportRules.Validate(request);
+        if (validation.Errors.Count > 0)
+        {
+            return new ReportResult(ReportOutcome.Invalid, validation.Errors);
+        }
+
+        var userId = technician.UserId();
+        var now = clock.GetUtcNow();
+        advice.Report = new Report
+        {
+            TechnicianId = userId,
+            Outcome = validation.Outcome,
+            Action = request.Action!.Trim(),
+            Hours = validation.Hours,
+            SentAt = now,
+        };
+        db.AdviceEvents.Add(new AdviceEvent
+        {
+            AdviceId = advice.Id,
+            UserId = userId,
+            FromStatus = advice.Status,
+            ToStatus = AdviceStatus.Rapporterat,
+            Text = $"Rapporterat: {ReportRules.OutcomeLabels[validation.Outcome]}",
+            At = now,
+        });
+        advice.Status = AdviceStatus.Rapporterat;
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Två rapporter samtidigt: det unika indexet stoppar den andra (MB-4).
+            return new ReportResult(ReportOutcome.AlreadyReported);
+        }
+
+        return new ReportResult(ReportOutcome.Created);
+    }
+
     private AdviceResponse ToResponse(Data.Advice advice)
     {
         var technician = advice.Assignments.Where(x => x.Active).Select(x => x.Technician).FirstOrDefault();
@@ -323,6 +412,13 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             advice.CreatedAt,
             advice.Analyst!.Name,
             technician is null ? null : new UserSummary(technician.Id, technician.Name),
+            advice.Report is not Report report ? null : new ReportResponse(
+                report.Outcome,
+                ReportRules.OutcomeLabels[report.Outcome],
+                report.Action,
+                report.Hours,
+                report.Technician?.Name ?? "",
+                report.SentAt),
             advice.Events
                 .OrderBy(e => e.At)
                 .ThenBy(e => e.Id)

@@ -17,6 +17,9 @@ public static class AdviceEndpoints
         // Bara chefen tilldelar, och bara råd och tekniker hos sin egen återförsäljare (US-2.2, MB-2 K3).
         group.MapPut("/{id:int}/assignment", AssignAsync).RequireAuthorization(Policies.Chef);
 
+        // Bara teknikern rapporterar, bara egna uppdrag och bara en gång (US-3.1, MB-4).
+        group.MapPost("/{id:int}/report", ReportAsync).RequireAuthorization(Policies.Tekniker);
+
         // Bara analytikern skapar råd. Andra roller får 403 (behörighetsmatrisen i docs/06).
         group.MapPost("/", CreateAsync).RequireAuthorization(Policies.Analytiker);
     }
@@ -50,6 +53,21 @@ public static class AdviceEndpoints
                 new Dictionary<string, string[]> { ["technicianId"] = ["Välj en tekniker."] }),
             AssignOutcome.WrongStatus => Results.Problem(
                 "Rådet kan inte tilldelas i sin nuvarande status.", statusCode: StatusCodes.Status409Conflict),
+            _ => NotFound(),
+        };
+    }
+
+    private static async Task<IResult> ReportAsync(int id, ReportRequest request, ClaimsPrincipal user, AdviceService service)
+    {
+        var result = await service.ReportAsync(user, id, request);
+        return result.Outcome switch
+        {
+            ReportOutcome.Created => Results.Created($"/api/advice/{id}", await service.GetAsync(user, id)),
+            ReportOutcome.Invalid => Results.ValidationProblem(result.Errors!, title: "Återrapporten kunde inte skickas"),
+            ReportOutcome.AlreadyReported => Results.Problem(
+                "Återrapporten är redan skickad och kan inte ändras.", statusCode: StatusCodes.Status403Forbidden),
+            ReportOutcome.WrongStatus => Results.Problem(
+                "Rådet kan inte rapporteras i sin nuvarande status.", statusCode: StatusCodes.Status409Conflict),
             _ => NotFound(),
         };
     }

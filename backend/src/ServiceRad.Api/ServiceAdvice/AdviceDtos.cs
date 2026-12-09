@@ -32,7 +32,8 @@ public record AdviceListItem(
     AdviceStatus Status,
     bool Overdue,
     DateTimeOffset CreatedAt,
-    string? TechnicianName);
+    string? TechnicianName,
+    string? OutcomeLabel);
 
 /// <summary>
 /// Ett tidigare råd för en motor (US-1.3 K1). Outcome fylls i när återrapporten finns (US-3.1).
@@ -51,6 +52,15 @@ public record EngineHistoryItem(
 public record AdviceFilter(string? Status, int? DealerId, bool? Overdue);
 
 public record UserSummary(int Id, string Name);
+
+/// <summary>En skickad återrapport. Den går bara att läsa (US-3.1 K3).</summary>
+public record ReportResponse(
+    Outcome Outcome,
+    string OutcomeLabel,
+    string Action,
+    decimal Hours,
+    string TechnicianName,
+    DateTimeOffset SentAt);
 
 public record AdviceEventResponse(DateTimeOffset At, string UserName, string Text);
 
@@ -75,4 +85,5 @@ public record AdviceResponse(
     DateTimeOffset CreatedAt,
     string AnalystName,
     UserSummary? Technician,
+    ReportResponse? Report,
     List<AdviceEventResponse> Events);
