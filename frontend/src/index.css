@@ -267,6 +267,49 @@ h1.spaced {
   margin-top: 8px;
 }
 
+/* S-7, mobilen först */
+.narrow {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+h2.spaced {
+  margin-top: 24px;
+}
+
+.card {
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+.card.late {
+  box-shadow: inset 4px 0 0 var(--danger);
+}
+
+.card .row {
+  gap: 6px;
+}
+
+.card .t {
+  font-weight: 600;
+  margin: 8px 0 2px;
+}
+
+.card .m {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 /* S-2 */
 .head {
   display: flex;

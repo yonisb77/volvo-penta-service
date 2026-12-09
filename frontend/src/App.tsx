@@ -5,6 +5,7 @@ import { AdviceList } from './pages/AdviceList'
 import { AssignAdvice } from './pages/AssignAdvice'
 import { Inbox } from './pages/Inbox'
 import { Login } from './pages/Login'
+import { MyTasks } from './pages/MyTasks'
 import { NewAdvice } from './pages/NewAdvice'
 import { Placeholder } from './pages/Placeholder'
 
@@ -92,7 +93,7 @@ export default function App() {
           </Route>
           <Route element={<RequireRole role="Tekniker" />}>
             <Route element={<Layout />}>
-              <Route path="/uppdrag" element={<Placeholder id="S-7 Mina uppdrag" story="US-2.4" />} />
+              <Route path="/uppdrag" element={<MyTasks />} />
             </Route>
           </Route>
           <Route path="*" element={<Home />} />
