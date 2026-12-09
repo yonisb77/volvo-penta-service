@@ -1,0 +1,65 @@
+import { Link } from 'react-router-dom'
+import { api, type AdviceListItem } from '../api'
+import { useAuth } from '../auth'
+import { StatusChip, UrgencyChip } from '../components/Chips'
+import { useLoad } from '../hooks/useLoad'
+
+function TaskCard({ task }: { task: AdviceListItem }) {
+  return (
+    <Link className={task.overdue ? 'card late' : 'card'} to={`/uppdrag/${task.id}`}>
+      <div className="row">
+        <StatusChip status={task.status} overdue={task.overdue} />
+        <UrgencyChip urgency={task.urgency} label={task.urgencyLabel} />
+      </div>
+      <div className="t">{task.title}</div>
+      <div className="m">
+        {task.engineModel} · {task.engineSerialNumber}
+        <br />
+        Svar senast {task.dueDate}
+      </div>
+    </Link>
+  )
+}
+
+/** S-7 Mina uppdrag (US-2.4, UC-3 steg 1–2). Byggd för mobilen. API:t ger bara teknikerns egna uppdrag. */
+export function MyTasks() {
+  const { user } = useAuth()
+  const [load, retry] = useLoad(() => api.advice(), 'tasks')
+
+  const rows = load.state === 'done' ? load.data : []
+  // Försenade först, sedan på svarsdatum.
+  const todo = rows
+    .filter((a) => a.status === 'Tilldelat')
+    .sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.dueDate.localeCompare(b.dueDate))
+  const reported = rows.filter((a) => a.status === 'Rapporterat' || a.status === 'Stangt')
+
+  return (
+    <div className="narrow">
+      <h1>Mina uppdrag</h1>
+      <p className="sub">Råd som {user?.name} har fått av sin chef</p>
+
+      {load.state === 'loading' && <p className="empty">Laddar uppdrag…</p>}
+      {load.state === 'error' && (
+        <div className="panel empty" role="alert">
+          <p className="error">Kunde inte hämta uppdragen.</p>
+          <button className="btn" onClick={retry}>
+            Försök igen
+          </button>
+        </div>
+      )}
+      {load.state === 'done' && (
+        <>
+          <h2>Att göra ({todo.length})</h2>
+          {todo.length ? todo.map((t) => <TaskCard key={t.id} task={t} />) : <p className="empty">Inga uppdrag just nu</p>}
+          <h2 className="spaced">Rapporterade ({reported.length})</h2>
+          {reported.length ? (
+            reported.map((t) => <TaskCard key={t.id} task={t} />)
+          ) : (
+            <p className="empty">Inga rapporterade uppdrag</p>
+          )}
+        </>
+      )}
+      <span className="screen-id">S-7 Mina uppdrag</span>
+    </div>
+  )
+}
