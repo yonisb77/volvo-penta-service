@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Advice> Advice => Set<Advice>();
     public DbSet<Assignment> Assignments => Set<Assignment>();
     public DbSet<AdviceEvent> AdviceEvents => Set<AdviceEvent>();
+    public DbSet<Report> Reports => Set<Report>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -70,6 +71,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.HasOne(x => x.Technician).WithMany().HasForeignKey(x => x.TechnicianId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.AssignedBy).WithMany().HasForeignKey(x => x.AssignedById).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.TechnicianId, x.Active });
+        });
+
+        builder.Entity<Report>(e =>
+        {
+            // Unikt index: databasen stoppar en andra rapport även om två anrop kommer samtidigt (MB-4).
+            e.HasIndex(r => r.AdviceId).IsUnique();
+            e.Property(r => r.Outcome).HasConversion<string>().HasMaxLength(20);
+            e.Property(r => r.Action).HasMaxLength(AdviceRules.TextMaxLength);
+            e.Property(r => r.Hours).HasPrecision(5, 2);
+            e.HasOne(r => r.Advice).WithOne(a => a.Report).HasForeignKey<Report>(r => r.AdviceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.Technician).WithMany().HasForeignKey(r => r.TechnicianId).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<AdviceEvent>(e =>

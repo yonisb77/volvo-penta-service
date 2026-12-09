@@ -1,4 +1,4 @@
-import type { Advice, Engine } from '../api'
+import type { Advice, Engine, Report } from '../api'
 import { StatusChip, UrgencyChip } from './Chips'
 
 /** Motorns uppgifter (F-2). Används i S-3, S-4, S-6 och S-8. */
@@ -45,6 +45,26 @@ export function AdviceText({ advice }: { advice: Advice }) {
       <dd className="pre">{advice.description}</dd>
       <dt>Rekommenderad kontroll</dt>
       <dd className="pre">{advice.recommendedCheck}</dd>
+    </dl>
+  )
+}
+
+/** En skickad återrapport. Bara läsning, den kan inte ändras (US-3.1 K3). */
+export function ReportView({ report }: { report: Report }) {
+  return (
+    <dl>
+      <dt>Utfall</dt>
+      <dd>
+        <b>{report.outcomeLabel}</b>
+      </dd>
+      <dt>Vad som gjordes</dt>
+      <dd className="pre">{report.action}</dd>
+      <dt>Tidsåtgång</dt>
+      <dd>{report.hours.toLocaleString('sv-SE')} timmar</dd>
+      <dt>Skickad av</dt>
+      <dd>
+        {report.technicianName}, {new Date(report.sentAt).toLocaleDateString('sv-SE')}
+      </dd>
     </dl>
   )
 }

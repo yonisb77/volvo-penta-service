@@ -108,6 +108,7 @@ export function AdviceList() {
                 <tr key={a.id} className={a.overdue ? 'late' : undefined}>
                   <td>
                     <b>{a.title}</b>
+                    {a.outcomeLabel && <small className="block">Utfall: {a.outcomeLabel}</small>}
                   </td>
                   <td className="hide-m">{a.typeLabel}</td>
                   <td className="hide-m">

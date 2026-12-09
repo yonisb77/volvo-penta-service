@@ -450,6 +450,47 @@ namespace ServiceRad.Api.Data.Migrations
                     b.ToTable("Engines");
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int>("AdviceId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Hours")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TechnicianId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdviceId")
+                        .IsUnique();
+
+                    b.HasIndex("TechnicianId");
+
+                    b.ToTable("Reports");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
@@ -595,11 +636,32 @@ namespace ServiceRad.Api.Data.Migrations
                     b.Navigation("Dealer");
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.Report", b =>
+                {
+                    b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
+                        .WithOne("Report")
+                        .HasForeignKey("ServiceRad.Api.Data.Report", "AdviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ServiceRad.Api.Data.AppUser", "Technician")
+                        .WithMany()
+                        .HasForeignKey("TechnicianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Advice");
+
+                    b.Navigation("Technician");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.Advice", b =>
                 {
                     b.Navigation("Assignments");
 
                     b.Navigation("Events");
+
+                    b.Navigation("Report");
                 });
 
             modelBuilder.Entity("ServiceRad.Api.Data.Dealer", b =>

@@ -116,6 +116,33 @@ public class Advice
 
     public List<Assignment> Assignments { get; set; } = [];
     public List<AdviceEvent> Events { get; set; } = [];
+
+    /// <summary>Högst en återrapport per råd. Den kan inte ändras när den är skickad (MB-4).</summary>
+    public Report? Report { get; set; }
+}
+
+/// <summary>Utfallet av kontrollen (F-5).</summary>
+public enum Outcome
+{
+    FelBekraftat,
+    IngetFel,
+    KundeInteUtfora,
+}
+
+/// <summary>Teknikerns återrapport (US-3.1, F-5).</summary>
+public class Report
+{
+    public int Id { get; set; }
+    public int AdviceId { get; set; }
+    public Advice? Advice { get; set; }
+    public int TechnicianId { get; set; }
+    public AppUser? Technician { get; set; }
+    public Outcome Outcome { get; set; }
+
+    /// <summary>Vad teknikern gjorde. Kunde kontrollen inte utföras står det varför.</summary>
+    public required string Action { get; set; }
+    public decimal Hours { get; set; }
+    public DateTimeOffset SentAt { get; set; }
 }
 
 /// <summary>
