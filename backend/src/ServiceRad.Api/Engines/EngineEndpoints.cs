@@ -28,7 +28,10 @@ public static class EngineEndpoints
             return Results.Problem(EngineService.NotFoundMessage, statusCode: StatusCodes.Status404NotFound);
         }
 
-        return Results.Ok(await advice.HistoryAsync(user, serialNumber, exceptId));
+        var history = await advice.HistoryAsync(user, serialNumber, exceptId);
+        return history is null
+            ? Results.Problem(EngineService.NotFoundMessage, statusCode: StatusCodes.Status404NotFound)
+            : Results.Ok(history);
     }
 
     private static async Task<IResult> FindAsync(string serialNumber, EngineService engines)

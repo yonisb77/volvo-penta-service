@@ -6,6 +6,7 @@ import { AssignAdvice } from './pages/AssignAdvice'
 import { Inbox } from './pages/Inbox'
 import { Login } from './pages/Login'
 import { MyTasks } from './pages/MyTasks'
+import { TaskView } from './pages/TaskView'
 import { NewAdvice } from './pages/NewAdvice'
 import { Placeholder } from './pages/Placeholder'
 
@@ -94,6 +95,7 @@ export default function App() {
           <Route element={<RequireRole role="Tekniker" />}>
             <Route element={<Layout />}>
               <Route path="/uppdrag" element={<MyTasks />} />
+              <Route path="/uppdrag/:id" element={<TaskView />} />
             </Route>
           </Route>
           <Route path="*" element={<Home />} />

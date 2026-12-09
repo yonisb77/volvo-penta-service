@@ -273,6 +273,11 @@ h1.spaced {
   margin: 0 auto;
 }
 
+p.row {
+  align-items: center;
+  gap: 6px;
+}
+
 h2.spaced {
   margin-top: 24px;
 }

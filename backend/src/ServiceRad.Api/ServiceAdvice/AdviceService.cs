@@ -125,11 +125,12 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
     }
 
     /// <summary>
-    /// Tidigare råd för en motor, nyast först (US-1.3, F-10). Analytikern ser alla. Chefen ser råd till
-    /// sin egen återförsäljare, och teknikern ser historiken med US-2.5.
+    /// Tidigare råd för en motor, nyast först (US-1.3, US-2.5, F-10). Analytikern ser alla. Chefen ser råd
+    /// till sin egen återförsäljare. Teknikern ser råd till sin återförsäljare, men bara för motorer i egna
+    /// uppdrag. Null betyder att användaren inte får se motorn, så att svaret blir 404.
     /// <paramref name="exceptId"/> tar bort rådet som är öppet just nu.
     /// </summary>
-    public async Task<List<EngineHistoryItem>> HistoryAsync(ClaimsPrincipal user, string serialNumber, int? exceptId = null)
+    public async Task<List<EngineHistoryItem>?> HistoryAsync(ClaimsPrincipal user, string serialNumber, int? exceptId = null)
     {
         var serial = serialNumber.Trim().ToUpperInvariant();
         var query = db.Advice.Where(a => a.EngineSerialNumber.ToUpper() == serial);
@@ -140,8 +141,15 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             case Roles.Chef when user.DealerId() is int dealerId:
                 query = query.Where(a => a.DealerId == dealerId);
                 break;
+            case Roles.Tekniker when user.DealerId() is int dealerId:
+                if (!await Visible(user).AnyAsync(a => a.EngineSerialNumber.ToUpper() == serial))
+                {
+                    return null;
+                }
+                query = query.Where(a => a.DealerId == dealerId);
+                break;
             default:
-                return [];
+                return null;
         }
 
         if (exceptId is int id)
