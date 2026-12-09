@@ -52,6 +52,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             e.Property(a => a.EngineSerialNumber).HasMaxLength(50);
             e.Property(a => a.Type).HasConversion<string>().HasMaxLength(30);
             e.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(a => a.Urgency).HasConversion<string>().HasMaxLength(10);
             e.Property(a => a.Title).HasMaxLength(AdviceRules.TitleMaxLength);
             e.Property(a => a.Description).HasMaxLength(AdviceRules.TextMaxLength);
             e.Property(a => a.RecommendedCheck).HasMaxLength(AdviceRules.TextMaxLength);

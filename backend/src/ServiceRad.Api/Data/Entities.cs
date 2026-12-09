@@ -71,6 +71,14 @@ public enum AdviceType
     Ovrigt,
 }
 
+/// <summary>Hur bråttom ett råd är (US-1.2).</summary>
+public enum Urgency
+{
+    Hog,
+    Normal,
+    Lag,
+}
+
 /// <summary>Rådets status (F-4). Se statusdiagrammet i docs/06.</summary>
 public enum AdviceStatus
 {
@@ -99,6 +107,10 @@ public class Advice
     public required string Title { get; set; }
     public required string Description { get; set; }
     public required string RecommendedCheck { get; set; }
+    public Urgency Urgency { get; set; } = Urgency.Normal;
+
+    /// <summary>Senaste dag för återrapporten. Passerat utan rapport betyder försenat (F-6).</summary>
+    public DateOnly DueDate { get; set; }
     public AdviceStatus Status { get; set; } = AdviceStatus.Skickat;
     public DateTimeOffset CreatedAt { get; set; }
 }

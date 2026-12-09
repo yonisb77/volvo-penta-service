@@ -10,10 +10,16 @@ public record CreateAdviceResult(AdviceResponse? Advice, Dictionary<string, stri
 /// <summary>Affärslogiken för råd. Endpoints sköter HTTP, den här klassen sköter reglerna och databasen.</summary>
 public class AdviceService(AppDbContext db, TimeProvider clock)
 {
+    private static readonly TimeZoneInfo Sweden = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
+
+    /// <summary>Dagens datum i Sverige. Svarsdatum jämförs alltid med det.</summary>
+    public DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Sweden).DateTime);
+
     /// <summary>UC-1: analytikern skickar ett råd. Återförsäljaren hämtas från motorn, aldrig från anropet (F-3).</summary>
     public async Task<CreateAdviceResult> CreateAsync(CreateAdviceRequest request, int analystId)
     {
-        var errors = AdviceRules.Validate(request, out var type);
+        var validation = AdviceRules.Validate(request, Today());
+        var errors = validation.Errors;
 
         Engine? engine = null;
         if (!errors.ContainsKey("engineSerialNumber"))
@@ -36,7 +42,9 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             EngineSerialNumber = engine!.SerialNumber,
             DealerId = engine.DealerId,
             AnalystId = analystId,
-            Type = type,
+            Type = validation.Type,
+            Urgency = validation.Urgency,
+            DueDate = validation.DueDate,
             Title = request.Title!.Trim(),
             Description = request.Description!.Trim(),
             RecommendedCheck = request.RecommendedCheck!.Trim(),
@@ -58,6 +66,9 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
         advice.Title,
         advice.Description,
         advice.RecommendedCheck,
+        advice.Urgency,
+        AdviceRules.UrgencyLabels[advice.Urgency],
+        advice.DueDate,
         advice.Status,
         advice.CreatedAt,
         analystName);
