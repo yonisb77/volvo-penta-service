@@ -104,6 +104,28 @@ Koden ligger i [`backend/`](backend) (ASP.NET Core Web API, .NET 10, SQL Server)
    Öppna http://localhost:5173. Knapparna under inloggningen fyller i ett testkonto per roll. Lösenordet är `Demo123!`.
 3. **Kör testerna** med `dotnet test` i `backend/`. GitHub Actions kör samma tester och bygger frontend för varje pull request.
 
+### Kör med Docker
+
+Hela lösningen går att köra som containrar: API:t, React-appen och PostgreSQL.
+
+1. Kopiera `.env.example` till `.env` och byt värdena. `.env` checkas aldrig in.
+2. Kör `docker compose up --build`.
+3. Öppna http://localhost:8080.
+
+### Driftsättning
+
+Appen körs som en Docker-container på [Render](https://render.com), med PostgreSQL hos [Neon](https://neon.tech). Inställningen `Database:Provider` väljer databas: SQL Server lokalt och PostgreSQL i produktionen. Båda har egna migreringar (`Data/Migrations` och `Data/PostgresMigrations`).
+
+GitHub Actions bygger containern och startar den mot PostgreSQL för varje pull request. När allt är grönt på `main` startar GitHub Actions en deploy på Render (CD). Hemligheterna (adressen till databasen, JWT-nyckeln och deploy hooken) finns bara på Render och i GitHub, aldrig i repot.
+
+Ny migrering, för båda databaserna:
+
+```sh
+cd backend
+dotnet ef migrations add <Namn> --context AppDbContext --project src/ServiceRad.Api --output-dir Data/Migrations
+Database__Provider=Postgres ConnectionStrings__Default="Host=x" dotnet ef migrations add <Namn> --context PostgresDbContext --project src/ServiceRad.Api --output-dir Data/PostgresMigrations
+```
+
 ---
 
 ## 🔄 Projektstyrning & Arbetssätt
