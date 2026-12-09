@@ -81,6 +81,18 @@ export interface AdviceListItem {
   createdAt: string
 }
 
+/** Ett tidigare råd för en motor (US-1.3). */
+export interface EngineHistoryItem {
+  id: number
+  createdAt: string
+  typeLabel: string
+  title: string
+  dealerName: string
+  status: AdviceStatus
+  overdue: boolean
+  outcome: string | null
+}
+
 export interface AdviceFilter {
   status?: AdviceStatus
   dealerId?: number
@@ -175,6 +187,10 @@ export const api = {
   me: () => request<Me>('/api/me'),
   engine: (serialNumber: string) => request<Engine>(`/api/engines/${encodeURIComponent(serialNumber)}`),
   dealers: () => request<Dealer[]>('/api/dealers'),
+  engineHistory: (serialNumber: string, exceptId?: number) =>
+    request<EngineHistoryItem[]>(
+      `/api/engines/${encodeURIComponent(serialNumber)}/advice${exceptId ? `?exceptId=${exceptId}` : ''}`,
+    ),
   advice: (filter: AdviceFilter = {}) => {
     const query = new URLSearchParams()
     if (filter.status) query.set('status', filter.status)

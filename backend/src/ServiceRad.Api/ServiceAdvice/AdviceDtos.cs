@@ -33,6 +33,19 @@ public record AdviceListItem(
     bool Overdue,
     DateTimeOffset CreatedAt);
 
+/// <summary>
+/// Ett tidigare råd för en motor (US-1.3 K1). Outcome fylls i när återrapporten finns (US-3.1).
+/// </summary>
+public record EngineHistoryItem(
+    int Id,
+    DateTimeOffset CreatedAt,
+    string TypeLabel,
+    string Title,
+    string DealerName,
+    AdviceStatus Status,
+    bool Overdue,
+    string? Outcome);
+
 /// <summary>Filter för rådslistan (US-1.4 K2). Alla är frivilliga.</summary>
 public record AdviceFilter(string? Status, int? DealerId, bool? Overdue);
 

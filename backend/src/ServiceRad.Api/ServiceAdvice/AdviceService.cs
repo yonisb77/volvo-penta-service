@@ -96,6 +96,50 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             .ToList();
     }
 
+    /// <summary>
+    /// Tidigare råd för en motor, nyast först (US-1.3, F-10). Analytikern ser alla. Chefen ser råd till
+    /// sin egen återförsäljare, och teknikern ser historiken när tilldelningen finns (US-2.5).
+    /// <paramref name="exceptId"/> tar bort rådet som är öppet just nu.
+    /// </summary>
+    public async Task<List<EngineHistoryItem>> HistoryAsync(ClaimsPrincipal user, string serialNumber, int? exceptId = null)
+    {
+        var serial = serialNumber.Trim().ToUpperInvariant();
+        var query = db.Advice.Where(a => a.EngineSerialNumber.ToUpper() == serial);
+        switch (user.FindFirstValue(AppClaims.Role))
+        {
+            case Roles.Analytiker:
+                break;
+            case Roles.Chef when user.DealerId() is int dealerId:
+                query = query.Where(a => a.DealerId == dealerId);
+                break;
+            default:
+                return [];
+        }
+
+        if (exceptId is int id)
+        {
+            query = query.Where(a => a.Id != id);
+        }
+
+        var today = Today();
+        var rows = await query
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => new { a.Id, a.CreatedAt, a.Type, a.Title, DealerName = a.Dealer!.Name, a.Status, a.DueDate })
+            .ToListAsync();
+
+        return rows
+            .Select(a => new EngineHistoryItem(
+                a.Id,
+                a.CreatedAt,
+                AdviceRules.TypeLabels[a.Type],
+                a.Title,
+                a.DealerName,
+                a.Status,
+                AdviceRules.IsOverdue(a.Status, a.DueDate, today),
+                Outcome: null))
+            .ToList();
+    }
+
     /// <summary>UC-1: analytikern skickar ett råd. Återförsäljaren hämtas från motorn, aldrig från anropet (F-3).</summary>
     public async Task<CreateAdviceResult> CreateAsync(CreateAdviceRequest request, int analystId)
     {

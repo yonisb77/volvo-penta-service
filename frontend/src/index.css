@@ -186,6 +186,35 @@ a.btn {
   color: var(--muted);
 }
 
+/* Tidigare råd för en motor (US-1.3) */
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.history li:last-child {
+  border-bottom: 0;
+}
+
+.history small {
+  display: block;
+  color: var(--muted);
+}
+
+.col > .panel + .panel {
+  margin-top: 16px;
+}
+
 /* S-2 */
 .head {
   display: flex;
