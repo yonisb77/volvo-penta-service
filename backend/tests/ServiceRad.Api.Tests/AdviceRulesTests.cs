@@ -119,4 +119,15 @@ public class AdviceRulesTests
 
         Assert.Equal("Okänd brådska.", Assert.Single(result.Errors["urgency"]));
     }
+
+    [Theory]
+    [InlineData(AdviceStatus.Skickat, "2026-12-08", true)]
+    [InlineData(AdviceStatus.Tilldelat, "2026-12-08", true)]
+    [InlineData(AdviceStatus.Skickat, "2026-12-09", false)]
+    [InlineData(AdviceStatus.Rapporterat, "2026-12-01", false)]
+    [InlineData(AdviceStatus.Avvisat, "2026-12-01", false)]
+    public void US_1_4_K3_forsenat_nar_svarsdatum_passerat_utan_aterrapport(AdviceStatus status, string due, bool expected)
+    {
+        Assert.Equal(expected, AdviceRules.IsOverdue(status, DateOnly.Parse(due), Today));
+    }
 }

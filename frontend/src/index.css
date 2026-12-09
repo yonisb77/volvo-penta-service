@@ -143,6 +143,130 @@ a.btn {
   font-size: 0.875rem;
 }
 
+/* Statusar och brådska, samma färger som i prototypen */
+.chip.st-Skickat {
+  background: #e6eefb;
+  color: #1f4e8c;
+}
+
+.chip.st-Tilldelat {
+  background: #efe8fb;
+  color: #5b2fa6;
+}
+
+.chip.st-Rapporterat {
+  background: #e3f4ea;
+  color: #1e7a46;
+}
+
+.chip.st-Avvisat {
+  background: #fde8e6;
+  color: var(--danger);
+}
+
+.chip.late {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 600;
+}
+
+.chip.urg-Hog {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: #fff;
+}
+
+.chip.urg-Normal,
+.chip.urg-Lag {
+  background: #fff;
+}
+
+.chip.urg-Lag {
+  color: var(--muted);
+}
+
+/* S-2 */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.head h1 {
+  margin-bottom: 4px;
+}
+
+.head .sub {
+  margin: 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tile {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.tile .v {
+  font-size: 1.6rem;
+  font-weight: 650;
+}
+
+.tile .l {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filters select {
+  width: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+td small {
+  color: var(--muted);
+}
+
+tr.late td:first-child {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
 dl {
   display: grid;
   grid-template-columns: 140px 1fr;
@@ -331,6 +455,10 @@ small.sub {
 }
 
 @media (max-width: 600px) {
+  .hide-m {
+    display: none;
+  }
+
   .who {
     margin-left: 0;
     width: 100%;

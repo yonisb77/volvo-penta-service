@@ -10,8 +10,24 @@ public static class AdviceEndpoints
     {
         var group = app.MapGroup("/api/advice");
 
+        // Alla roller listar råd, men service filtrerar på roll och återförsäljare från token.
+        group.MapGet("/", ListAsync);
+
         // Bara analytikern skapar råd. Andra roller får 403 (behörighetsmatrisen i docs/06).
         group.MapPost("/", CreateAsync).RequireAuthorization(Policies.Analytiker);
+    }
+
+    private static async Task<IResult> ListAsync(
+        ClaimsPrincipal user,
+        AdviceService service,
+        string? status,
+        int? dealerId,
+        bool? overdue)
+    {
+        var list = await service.ListAsync(user, new AdviceFilter(status, dealerId, overdue));
+        return list is null
+            ? Results.ValidationProblem(new Dictionary<string, string[]> { ["status"] = ["Okänd status."] })
+            : Results.Ok(list);
     }
 
     private static async Task<IResult> CreateAsync(CreateAdviceRequest request, ClaimsPrincipal user, AdviceService service)

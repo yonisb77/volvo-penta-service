@@ -162,6 +162,9 @@ export function NewAdvice() {
             <button className="btn" onClick={startOver}>
               Skapa ett nytt råd
             </button>
+            <Link className="btn" to="/rad">
+              Till rådslistan
+            </Link>
           </div>
         </div>
         <span className="screen-id">S-3 Nytt råd</span>
