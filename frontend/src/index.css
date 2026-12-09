@@ -215,6 +215,16 @@ a.btn {
   margin-top: 16px;
 }
 
+small.block {
+  display: block;
+  color: var(--muted);
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
 /* S-2 */
 .head {
   display: flex;
