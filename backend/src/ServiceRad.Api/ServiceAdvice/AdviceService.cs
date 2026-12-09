@@ -9,6 +9,15 @@ namespace ServiceRad.Api.ServiceAdvice;
 /// <summary>Resultatet av att skapa ett råd: antingen rådet eller fel per fält.</summary>
 public record CreateAdviceResult(AdviceResponse? Advice, Dictionary<string, string[]> Errors);
 
+/// <summary>Hur det gick att tilldela. NotFound döljer om rådet eller teknikern finns hos någon annan (MB-2 K3).</summary>
+public enum AssignOutcome
+{
+    Ok,
+    NotFound,
+    TechnicianMissing,
+    WrongStatus,
+}
+
 /// <summary>Affärslogiken för råd. Endpoints sköter HTTP, den här klassen sköter reglerna och databasen.</summary>
 public class AdviceService(AppDbContext db, TimeProvider clock)
 {
@@ -18,23 +27,25 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
     public DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Sweden).DateTime);
 
     /// <summary>
-    /// Råd filtrerade på roll (behörighetsmatrisen i docs/06): alla för analytikern och
-    /// egen återförsäljare för chefen. Teknikern ser egna uppdrag, som kommer med tilldelningen i US-2.2.
-    /// Returnerar null om ett filter är ogiltigt.
+    /// Råden som användaren får se, enligt behörighetsmatrisen i docs/06. Alla läsningar går genom den här,
+    /// så att regeln bara finns på ett ställe. Återförsäljare och användare tas från token.
     /// </summary>
+    public IQueryable<Data.Advice> Visible(ClaimsPrincipal user)
+    {
+        var userId = user.UserId();
+        return user.FindFirstValue(AppClaims.Role) switch
+        {
+            Roles.Analytiker => db.Advice,
+            Roles.Chef when user.DealerId() is int dealerId => db.Advice.Where(a => a.DealerId == dealerId),
+            Roles.Tekniker => db.Advice.Where(a => a.Assignments.Any(x => x.Active && x.TechnicianId == userId)),
+            _ => db.Advice.Where(a => false),
+        };
+    }
+
+    /// <summary>Rådslistan (US-1.4), inkorgen (US-2.1) och Mina uppdrag (US-2.4). Null om ett filter är ogiltigt.</summary>
     public async Task<List<AdviceListItem>?> ListAsync(ClaimsPrincipal user, AdviceFilter filter)
     {
-        var query = db.Advice.AsQueryable();
-        switch (user.FindFirstValue(AppClaims.Role))
-        {
-            case Roles.Analytiker:
-                break;
-            case Roles.Chef when user.DealerId() is int dealerId:
-                query = query.Where(a => a.DealerId == dealerId);
-                break;
-            default:
-                return [];
-        }
+        var query = Visible(user);
 
         if (!string.IsNullOrWhiteSpace(filter.Status))
         {
@@ -73,6 +84,7 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
                 a.DueDate,
                 a.Status,
                 a.CreatedAt,
+                TechnicianName = a.Assignments.Where(x => x.Active).Select(x => x.Technician!.Name).FirstOrDefault(),
             })
             .ToListAsync();
 
@@ -91,14 +103,30 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
                 a.DueDate,
                 a.Status,
                 AdviceRules.IsOverdue(a.Status, a.DueDate, today),
-                a.CreatedAt))
+                a.CreatedAt,
+                a.TechnicianName))
             .OrderByDescending(a => a.Overdue)
             .ToList();
     }
 
+    /// <summary>Ett helt råd. Null om det inte finns eller hör till någon annan, så att svaret blir 404 (MB-1, MB-2).</summary>
+    public async Task<AdviceResponse?> GetAsync(ClaimsPrincipal user, int id)
+    {
+        var advice = await Visible(user)
+            .Include(a => a.Engine).ThenInclude(e => e!.Dealer)
+            .Include(a => a.Dealer)
+            .Include(a => a.Analyst)
+            .Include(a => a.Assignments.Where(x => x.Active)).ThenInclude(x => x.Technician)
+            .Include(a => a.Events).ThenInclude(e => e.User)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        return advice is null ? null : ToResponse(advice);
+    }
+
     /// <summary>
     /// Tidigare råd för en motor, nyast först (US-1.3, F-10). Analytikern ser alla. Chefen ser råd till
-    /// sin egen återförsäljare, och teknikern ser historiken när tilldelningen finns (US-2.5).
+    /// sin egen återförsäljare, och teknikern ser historiken med US-2.5.
     /// <paramref name="exceptId"/> tar bort rådet som är öppet just nu.
     /// </summary>
     public async Task<List<EngineHistoryItem>> HistoryAsync(ClaimsPrincipal user, string serialNumber, int? exceptId = null)
@@ -162,6 +190,7 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             return new CreateAdviceResult(null, errors);
         }
 
+        var now = clock.GetUtcNow();
         var advice = new Data.Advice
         {
             EngineSerialNumber = engine!.SerialNumber,
@@ -174,27 +203,122 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             Description = request.Description!.Trim(),
             RecommendedCheck = request.RecommendedCheck!.Trim(),
             Status = AdviceStatus.Skickat,
-            CreatedAt = clock.GetUtcNow(),
+            CreatedAt = now,
         };
+        advice.Events.Add(new AdviceEvent
+        {
+            UserId = analystId,
+            ToStatus = AdviceStatus.Skickat,
+            Text = $"Skickat till {engine.Dealer!.Name}",
+            At = now,
+        });
         db.Advice.Add(advice);
         await db.SaveChangesAsync();
 
-        var analystName = await db.Users.Where(u => u.Id == analystId).Select(u => u.Name).FirstAsync();
-        return new CreateAdviceResult(ToResponse(advice, engine, analystName), errors);
+        var created = await db.Advice
+            .Include(a => a.Engine).ThenInclude(e => e!.Dealer)
+            .Include(a => a.Dealer)
+            .Include(a => a.Analyst)
+            .Include(a => a.Events).ThenInclude(e => e.User)
+            .AsSplitQuery()
+            .FirstAsync(a => a.Id == advice.Id);
+        return new CreateAdviceResult(ToResponse(created), errors);
     }
 
-    private static AdviceResponse ToResponse(Data.Advice advice, Engine engine, string analystName) => new(
-        advice.Id,
-        EngineService.ToResponse(engine),
-        advice.Type,
-        AdviceRules.TypeLabels[advice.Type],
-        advice.Title,
-        advice.Description,
-        advice.RecommendedCheck,
-        advice.Urgency,
-        AdviceRules.UrgencyLabels[advice.Urgency],
-        advice.DueDate,
-        advice.Status,
-        advice.CreatedAt,
-        analystName);
+    /// <summary>
+    /// UC-2: chefen tilldelar eller byter tekniker (US-2.2). Rådet och teknikern måste höra till chefens
+    /// egen återförsäljare, annars NotFound (MB-2 K3). Bara aktiva tekniker kan väljas (K2).
+    /// </summary>
+    public async Task<AssignOutcome> AssignAsync(ClaimsPrincipal chef, int adviceId, int? technicianId)
+    {
+        if (chef.DealerId() is not int dealerId)
+        {
+            return AssignOutcome.NotFound;
+        }
+
+        var advice = await db.Advice
+            .Include(a => a.Assignments.Where(x => x.Active))
+            .FirstOrDefaultAsync(a => a.Id == adviceId && a.DealerId == dealerId);
+        if (advice is null)
+        {
+            return AssignOutcome.NotFound;
+        }
+
+        if (technicianId is null)
+        {
+            return AssignOutcome.TechnicianMissing;
+        }
+
+        var technician = await db.Users.FirstOrDefaultAsync(u =>
+            u.Id == technicianId && u.Role == Roles.Tekniker && u.DealerId == dealerId && u.Active);
+        if (technician is null)
+        {
+            return AssignOutcome.NotFound;
+        }
+
+        if (advice.Status is not (AdviceStatus.Skickat or AdviceStatus.Tilldelat))
+        {
+            return AssignOutcome.WrongStatus;
+        }
+
+        var current = advice.Assignments.SingleOrDefault();
+        if (current?.TechnicianId == technician.Id)
+        {
+            return AssignOutcome.Ok;
+        }
+
+        var now = clock.GetUtcNow();
+        if (current is not null)
+        {
+            // K3: den förra teknikern ser inte rådet längre, men tilldelningen finns kvar i historiken.
+            current.Active = false;
+        }
+
+        var chefId = chef.UserId();
+        advice.Assignments.Add(new Assignment
+        {
+            TechnicianId = technician.Id,
+            AssignedById = chefId,
+            AssignedAt = now,
+        });
+        db.AdviceEvents.Add(new AdviceEvent
+        {
+            AdviceId = advice.Id,
+            UserId = chefId,
+            FromStatus = advice.Status,
+            ToStatus = AdviceStatus.Tilldelat,
+            Text = current is null ? $"Tilldelat till {technician.Name}" : $"Flyttat till {technician.Name}",
+            At = now,
+        });
+        advice.Status = AdviceStatus.Tilldelat;
+        await db.SaveChangesAsync();
+        return AssignOutcome.Ok;
+    }
+
+    private AdviceResponse ToResponse(Data.Advice advice)
+    {
+        var technician = advice.Assignments.Where(x => x.Active).Select(x => x.Technician).FirstOrDefault();
+        return new AdviceResponse(
+            advice.Id,
+            EngineService.ToResponse(advice.Engine!),
+            new DealerSummary(advice.Dealer!.Id, advice.Dealer.Name, advice.Dealer.City),
+            advice.Type,
+            AdviceRules.TypeLabels[advice.Type],
+            advice.Title,
+            advice.Description,
+            advice.RecommendedCheck,
+            advice.Urgency,
+            AdviceRules.UrgencyLabels[advice.Urgency],
+            advice.DueDate,
+            advice.Status,
+            AdviceRules.IsOverdue(advice.Status, advice.DueDate, Today()),
+            advice.CreatedAt,
+            advice.Analyst!.Name,
+            technician is null ? null : new UserSummary(technician.Id, technician.Name),
+            advice.Events
+                .OrderBy(e => e.At)
+                .ThenBy(e => e.Id)
+                .Select(e => new AdviceEventResponse(e.At, e.User!.Name, e.Text))
+                .ToList());
+    }
 }

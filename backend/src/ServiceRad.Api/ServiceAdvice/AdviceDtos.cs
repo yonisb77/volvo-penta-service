@@ -31,7 +31,8 @@ public record AdviceListItem(
     DateOnly DueDate,
     AdviceStatus Status,
     bool Overdue,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string? TechnicianName);
 
 /// <summary>
 /// Ett tidigare råd för en motor (US-1.3 K1). Outcome fylls i när återrapporten finns (US-3.1).
@@ -49,9 +50,18 @@ public record EngineHistoryItem(
 /// <summary>Filter för rådslistan (US-1.4 K2). Alla är frivilliga.</summary>
 public record AdviceFilter(string? Status, int? DealerId, bool? Overdue);
 
+public record UserSummary(int Id, string Name);
+
+public record AdviceEventResponse(DateTimeOffset At, string UserName, string Text);
+
+/// <summary>Body för att tilldela eller byta tekniker (US-2.2).</summary>
+public record AssignRequest(int? TechnicianId);
+
+/// <summary>Ett helt råd: det som visas när rådet öppnas (S-4, S-6, S-8).</summary>
 public record AdviceResponse(
     int Id,
     EngineResponse Engine,
+    DealerSummary Dealer,
     AdviceType Type,
     string TypeLabel,
     string Title,
@@ -61,5 +71,8 @@ public record AdviceResponse(
     string UrgencyLabel,
     DateOnly DueDate,
     AdviceStatus Status,
+    bool Overdue,
     DateTimeOffset CreatedAt,
-    string AnalystName);
+    string AnalystName,
+    UserSummary? Technician,
+    List<AdviceEventResponse> Events);

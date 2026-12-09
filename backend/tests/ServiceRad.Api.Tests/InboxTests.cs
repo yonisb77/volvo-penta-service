@@ -18,7 +18,7 @@ public class InboxTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var inbox = await InboxAsync("jonas.berg@exempel.se");
 
-        Assert.Equal(4, inbox.Count);
+        Assert.Equal(3, inbox.Count);
         Assert.All(inbox, a => Assert.Equal(AdviceStatus.Skickat, a.Status));
         Assert.All(inbox, a => Assert.Equal("Västkust Marin & Industri", a.Dealer.Name));
         Assert.Equal(inbox.Select(a => a.DueDate).Order(), inbox.Select(a => a.DueDate));

@@ -79,6 +79,7 @@ export interface AdviceListItem {
   status: AdviceStatus
   overdue: boolean
   createdAt: string
+  technicianName: string | null
 }
 
 /** Ett tidigare råd för en motor (US-1.3). */
@@ -109,9 +110,24 @@ export interface NewAdvice {
   dueDate: string
 }
 
+export interface AdviceEvent {
+  at: string
+  userName: string
+  text: string
+}
+
+export interface Technician {
+  id: number
+  name: string
+  email: string
+  active: boolean
+  ongoingCount: number
+}
+
 export interface Advice {
   id: number
   engine: Engine
+  dealer: Dealer
   type: string
   typeLabel: string
   title: string
@@ -121,8 +137,11 @@ export interface Advice {
   urgencyLabel: string
   dueDate: string
   status: AdviceStatus
+  overdue: boolean
   createdAt: string
   analystName: string
+  technician: { id: number; name: string } | null
+  events: AdviceEvent[]
 }
 
 interface LoginResponse {
@@ -199,6 +218,10 @@ export const api = {
     const qs = query.toString()
     return request<AdviceListItem[]>(`/api/advice${qs ? `?${qs}` : ''}`)
   },
+  adviceById: (id: number) => request<Advice>(`/api/advice/${id}`),
+  technicians: () => request<Technician[]>('/api/technicians'),
+  assign: (id: number, technicianId: number) =>
+    request<Advice>(`/api/advice/${id}/assignment`, { method: 'PUT', body: JSON.stringify({ technicianId }) }),
   createAdvice: (advice: NewAdvice) =>
     request<Advice>('/api/advice', { method: 'POST', body: JSON.stringify(advice) }),
 }

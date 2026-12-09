@@ -12,6 +12,10 @@ public static class AdviceEndpoints
 
         // Alla roller listar råd, men service filtrerar på roll och återförsäljare från token.
         group.MapGet("/", ListAsync);
+        group.MapGet("/{id:int}", GetAsync);
+
+        // Bara chefen tilldelar, och bara råd och tekniker hos sin egen återförsäljare (US-2.2, MB-2 K3).
+        group.MapPut("/{id:int}/assignment", AssignAsync).RequireAuthorization(Policies.Chef);
 
         // Bara analytikern skapar råd. Andra roller får 403 (behörighetsmatrisen i docs/06).
         group.MapPost("/", CreateAsync).RequireAuthorization(Policies.Analytiker);
@@ -29,6 +33,29 @@ public static class AdviceEndpoints
             ? Results.ValidationProblem(new Dictionary<string, string[]> { ["status"] = ["Okänd status."] })
             : Results.Ok(list);
     }
+
+    private static async Task<IResult> GetAsync(int id, ClaimsPrincipal user, AdviceService service)
+    {
+        // 404 både när rådet inte finns och när det hör till någon annan (MB-1, MB-2).
+        var advice = await service.GetAsync(user, id);
+        return advice is null ? NotFound() : Results.Ok(advice);
+    }
+
+    private static async Task<IResult> AssignAsync(int id, AssignRequest request, ClaimsPrincipal user, AdviceService service)
+    {
+        return await service.AssignAsync(user, id, request.TechnicianId) switch
+        {
+            AssignOutcome.Ok => Results.Ok(await service.GetAsync(user, id)),
+            AssignOutcome.TechnicianMissing => Results.ValidationProblem(
+                new Dictionary<string, string[]> { ["technicianId"] = ["Välj en tekniker."] }),
+            AssignOutcome.WrongStatus => Results.Problem(
+                "Rådet kan inte tilldelas i sin nuvarande status.", statusCode: StatusCodes.Status409Conflict),
+            _ => NotFound(),
+        };
+    }
+
+    private static IResult NotFound() =>
+        Results.Problem("Rådet finns inte.", statusCode: StatusCodes.Status404NotFound);
 
     private static async Task<IResult> CreateAsync(CreateAdviceRequest request, ClaimsPrincipal user, AdviceService service)
     {

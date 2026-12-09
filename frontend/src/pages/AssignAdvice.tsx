@@ -1,0 +1,149 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ApiError, api, type Advice, type Technician } from '../api'
+import { AdviceEvents, AdviceText, EngineDetails } from '../components/AdviceParts'
+import { useLoad } from '../hooks/useLoad'
+
+function AssignForm({ advice, technicians, onAssigned }: {
+  advice: Advice
+  technicians: Technician[]
+  onAssigned: (advice: Advice) => void
+}) {
+  const [technicianId, setTechnicianId] = useState(advice.technician ? String(advice.technician.id) : '')
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  // K2: bara aktiva tekniker hos den egna återförsäljaren. API:t ger bara den egna återförsäljarens tekniker.
+  const active = technicians.filter((t) => t.active)
+  const change = advice.technician !== null
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    if (!technicianId) {
+      setError('Välj en tekniker.')
+      return
+    }
+    setSaving(true)
+    try {
+      onAssigned(await api.assign(advice.id, Number(technicianId)))
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Kunde inte nå servern. Försök igen.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (active.length === 0) {
+    // UC-2 felflöde 4b. Kontohanteringen kommer i US-4.2.
+    return <p className="empty">Det finns inga aktiva tekniker. Lägg till en tekniker under Tekniker.</p>
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <div className={error ? 'f err' : 'f'}>
+        <label htmlFor="technician">Tekniker</label>
+        <select id="technician" value={technicianId} onChange={(e) => setTechnicianId(e.target.value)}>
+          <option value="">Välj tekniker</option>
+          {active.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name} ({t.ongoingCount} pågående)
+            </option>
+          ))}
+        </select>
+        {error && (
+          <p className="errmsg" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+      <div className="actions">
+        <button className="btn primary" disabled={saving}>
+          {saving ? 'Sparar…' : change ? 'Byt tekniker' : 'Tilldela'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/** S-6 Fördela råd (US-2.2, UC-2 steg 3–5). */
+export function AssignAdvice() {
+  const id = Number(useParams().id)
+  const [load, retry] = useLoad(() => Promise.all([api.adviceById(id), api.technicians()]), String(id))
+  const [updated, setUpdated] = useState<Advice | null>(null)
+  const [saved, setSaved] = useState<string | null>(null)
+
+  if (load.state === 'loading') return <p className="empty">Laddar rådet…</p>
+  if (load.state === 'error') {
+    return (
+      <div className="panel empty" role="alert">
+        {load.status === 404 ? (
+          <p>Rådet finns inte eller hör inte till er återförsäljare.</p>
+        ) : (
+          <>
+            <p className="error">Kunde inte hämta rådet.</p>
+            <button className="btn" onClick={retry}>
+              Försök igen
+            </button>
+          </>
+        )}
+        <p>
+          <Link to="/inkorg">← Tillbaka till inkorgen</Link>
+        </p>
+      </div>
+    )
+  }
+
+  const [loaded, technicians] = load.data
+  const advice = updated?.id === id ? updated : loaded
+  const canAssign = advice.status === 'Skickat' || advice.status === 'Tilldelat'
+
+  return (
+    <>
+      <Link to="/inkorg">← Inkorg</Link>
+      <h1 className="spaced">{advice.title}</h1>
+      <p className="sub">
+        Råd {advice.id} från {advice.analystName}, Volvo Penta · {new Date(advice.createdAt).toLocaleDateString('sv-SE')}
+      </p>
+      {saved && (
+        <div className="note ok" role="status">
+          {saved}
+        </div>
+      )}
+      <div className="row cols">
+        <div className="col stack">
+          <div className="panel">
+            <h2>Rådet</h2>
+            <AdviceText advice={advice} />
+          </div>
+          <div className="panel">
+            <h2>Motor</h2>
+            <EngineDetails engine={advice.engine} />
+          </div>
+        </div>
+        <div className="col stack">
+          <div className="panel">
+            <h2>{advice.technician ? `Hos ${advice.technician.name}` : 'Tilldela tekniker'}</h2>
+            {canAssign ? (
+              <AssignForm
+                key={advice.technician?.id ?? 0}
+                advice={advice}
+                technicians={technicians}
+                onAssigned={(a) => {
+                  setUpdated(a)
+                  setSaved(`Rådet är tilldelat till ${a.technician?.name}.`)
+                }}
+              />
+            ) : (
+              <p className="empty">Rådet kan inte fördelas längre.</p>
+            )}
+          </div>
+          <div className="panel">
+            <h2>Händelser</h2>
+            <AdviceEvents advice={advice} />
+          </div>
+        </div>
+      </div>
+      <span className="screen-id">S-6 Fördela råd</span>
+    </>
+  )
+}

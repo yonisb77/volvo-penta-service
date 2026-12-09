@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { EngineDetails } from '../components/AdviceParts'
 import { EngineHistory } from '../components/EngineHistory'
 import { Link } from 'react-router-dom'
 import {
@@ -43,29 +44,6 @@ function validate(form: FormState): FieldErrors {
   if (!form.dueDate) errors.dueDate = 'Välj ett svarsdatum.'
   else if (form.dueDate < dateInDays(0)) errors.dueDate = 'Svarsdatumet har redan passerat.'
   return errors
-}
-
-function EngineDetails({ engine }: { engine: Engine }) {
-  return (
-    <dl>
-      <dt>Serienummer</dt>
-      <dd>{engine.serialNumber}</dd>
-      <dt>Modell</dt>
-      <dd>{engine.model}</dd>
-      <dt>Användning</dt>
-      <dd>{engine.use}</dd>
-      <dt>Drifttimmar</dt>
-      <dd>{engine.operatingHours.toLocaleString('sv-SE')}</dd>
-      <dt>Plats</dt>
-      <dd>{engine.location}</dd>
-      <dt>Kund</dt>
-      <dd>{engine.customer}</dd>
-      <dt>Återförsäljare</dt>
-      <dd>
-        {engine.dealer.name}, {engine.dealer.city}
-      </dd>
-    </dl>
-  )
 }
 
 /** S-3 Nytt råd (US-1.1, US-1.2, US-1.3, UC-1). */
