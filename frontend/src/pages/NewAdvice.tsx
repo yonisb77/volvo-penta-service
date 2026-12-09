@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { EngineHistory } from '../components/EngineHistory'
 import { Link } from 'react-router-dom'
 import {
   ApiError,
@@ -67,7 +68,7 @@ function EngineDetails({ engine }: { engine: Engine }) {
   )
 }
 
-/** S-3 Nytt råd (US-1.1, US-1.2, UC-1). Tidigare råd kommer i US-1.3. */
+/** S-3 Nytt råd (US-1.1, US-1.2, US-1.3, UC-1). */
 export function NewAdvice() {
   const [serial, setSerial] = useState('')
   const [search, setSearch] = useState<Search>({ state: 'idle' })
@@ -219,6 +220,12 @@ export function NewAdvice() {
               </div>
             )}
           </div>
+          {engine && (
+            <div className="panel">
+              <h2>Tidigare råd för motorn</h2>
+              <EngineHistory serialNumber={engine.serialNumber} />
+            </div>
+          )}
         </div>
 
         <div className="col">
