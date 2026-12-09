@@ -13,10 +13,19 @@ public static class Seeder
 
     public static async Task SeedAsync(AppDbContext db, UserManager<AppUser> users)
     {
-        if (await db.Dealers.AnyAsync())
+        if (!await db.Dealers.AnyAsync())
         {
-            return;
+            await SeedBaseAsync(db, users);
         }
+
+        if (!await db.Advice.AnyAsync())
+        {
+            await SeedAdviceAsync(db);
+        }
+    }
+
+    private static async Task SeedBaseAsync(AppDbContext db, UserManager<AppUser> users)
+    {
 
         var vastkust = new Dealer { Name = "Västkust Marin & Industri", City = "Uddevalla", Country = "Sverige" };
         var norrkust = new Dealer { Name = "Norrkust Motor & Båt", City = "Sundsvall", Country = "Sverige" };
@@ -53,5 +62,53 @@ public static class Seeder
                     $"Kunde inte skapa {user.Email}: {string.Join(", ", result.Errors.Select(e => e.Description))}");
             }
         }
+    }
+
+    /// <summary>
+    /// Påhittade råd, samma som i prototypen. Datumen räknas från i dag så att det alltid
+    /// finns ett försenat råd att visa. Fler statusar läggs till när tilldelning och återrapport finns.
+    /// </summary>
+    private static async Task SeedAdviceAsync(AppDbContext db)
+    {
+        var analyst = await db.Users.FirstAsync(u => u.Role == Roles.Analytiker);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var now = DateTimeOffset.UtcNow;
+
+        Data.Advice Create(string serial, AdviceType type, string title, string description, string check, Urgency urgency, int createdDaysAgo, int dueInDays)
+        {
+            var engine = db.Engines.Local.FirstOrDefault(e => e.SerialNumber == serial) ?? db.Engines.First(e => e.SerialNumber == serial);
+            return new Data.Advice
+            {
+                EngineSerialNumber = serial,
+                DealerId = engine.DealerId,
+                AnalystId = analyst.Id,
+                Type = type,
+                Title = title,
+                Description = description,
+                RecommendedCheck = check,
+                Urgency = urgency,
+                DueDate = today.AddDays(dueInDays),
+                Status = AdviceStatus.Skickat,
+                CreatedAt = now.AddDays(-createdDaysAgo),
+            };
+        }
+
+        db.Advice.AddRange(
+            Create("TAD1385-55102", AdviceType.Kylsystem, "Stigande kylvätsketemperatur under last",
+                "Kylvätsketemperaturen har legat 6–8 °C högre än normalt vid hög last de senaste tre veckorna.",
+                "Kontrollera kylvätskenivå, termostat och att kylaren inte är igensatt.", Urgency.Hog, 7, -5),
+            Create("D13-2041187", AdviceType.Smorjsystem, "Sjunkande oljetryck vid tomgång",
+                "Oljetrycket vid tomgång har sjunkit från 2,1 till 1,6 bar på en månad.",
+                "Kontrollera oljenivå och oljefilter. Mät oljetrycket med manometer.", Urgency.Normal, 5, 5),
+            Create("D8-3307719", AdviceType.LaddluftOchAvgas, "Felkod för laddluftstemperatur",
+                "Återkommande varning för hög laddluftstemperatur, främst vid varmt väder.",
+                "Kontrollera laddluftkylaren och slangar för läckage.", Urgency.Normal, 9, 1),
+            Create("D16-1188420", AdviceType.Drivlina, "Vibrationer i backslaget",
+                "Vibrationsnivån i backslaget har ökat 30 % sedan förra servicen.",
+                "Kontrollera motorfästen och backslagets oljenivå.", Urgency.Normal, 3, 7),
+            Create("TAD883-77016", AdviceType.Branslesystem, "Ojämn varvtalsreglering vid provkörning",
+                "Varvtalet pendlar ±40 varv vid de veckovisa provkörningarna.",
+                "Kontrollera bränslefilter och givare för varvtal.", Urgency.Lag, 19, 21));
+        await db.SaveChangesAsync();
     }
 }

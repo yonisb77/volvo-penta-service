@@ -1,3 +1,4 @@
+using ServiceRad.Api.Auth;
 using ServiceRad.Api.Data;
 using ServiceRad.Api.Engines;
 
@@ -15,6 +16,25 @@ public record CreateAdviceRequest(
     string? RecommendedCheck,
     string? Urgency,
     string? DueDate);
+
+/// <summary>En rad i rådslistan (US-1.4 K1).</summary>
+public record AdviceListItem(
+    int Id,
+    string EngineSerialNumber,
+    string EngineModel,
+    AdviceType Type,
+    string TypeLabel,
+    string Title,
+    DealerSummary Dealer,
+    Urgency Urgency,
+    string UrgencyLabel,
+    DateOnly DueDate,
+    AdviceStatus Status,
+    bool Overdue,
+    DateTimeOffset CreatedAt);
+
+/// <summary>Filter för rådslistan (US-1.4 K2). Alla är frivilliga.</summary>
+public record AdviceFilter(string? Status, int? DealerId, bool? Overdue);
 
 public record AdviceResponse(
     int Id,

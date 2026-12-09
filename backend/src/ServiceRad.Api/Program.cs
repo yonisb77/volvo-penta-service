@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ServiceRad.Api.Auth;
 using ServiceRad.Api.Data;
+using ServiceRad.Api.Dealers;
 using ServiceRad.Api.Engines;
 using ServiceRad.Api.ServiceAdvice;
 using System.Text.Json.Serialization;
@@ -80,6 +81,7 @@ app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymou
 app.MapAuthEndpoints();
 app.MapEngineEndpoints();
 app.MapAdviceEndpoints();
+app.MapDealerEndpoints();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {

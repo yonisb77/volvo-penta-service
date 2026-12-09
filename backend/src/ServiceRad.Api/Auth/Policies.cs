@@ -20,6 +20,10 @@ public static class Policies
         }
     }
 
+    /// <summary>Användarens återförsäljare från token. Tom för analytiker. Aldrig från anropet (MB-2).</summary>
+    public static int? DealerId(this ClaimsPrincipal user) =>
+        int.TryParse(user.FindFirstValue(AppClaims.DealerId), out var id) ? id : null;
+
     /// <summary>Användarens id från token. Endpoints med en rollpolicy har alltid en giltig token.</summary>
     public static int UserId(this ClaimsPrincipal user) =>
         int.Parse(user.FindFirstValue(JwtRegisteredClaimNames.Sub)

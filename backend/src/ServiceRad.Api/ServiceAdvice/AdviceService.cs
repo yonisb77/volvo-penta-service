@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using ServiceRad.Api.Auth;
 using ServiceRad.Api.Data;
 using ServiceRad.Api.Engines;
 
@@ -14,6 +16,85 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
 
     /// <summary>Dagens datum i Sverige. Svarsdatum jämförs alltid med det.</summary>
     public DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Sweden).DateTime);
+
+    /// <summary>
+    /// Råd filtrerade på roll (behörighetsmatrisen i docs/06): alla för analytikern och
+    /// egen återförsäljare för chefen. Teknikern ser egna uppdrag, som kommer med tilldelningen i US-2.2.
+    /// Returnerar null om ett filter är ogiltigt.
+    /// </summary>
+    public async Task<List<AdviceListItem>?> ListAsync(ClaimsPrincipal user, AdviceFilter filter)
+    {
+        var query = db.Advice.AsQueryable();
+        switch (user.FindFirstValue(AppClaims.Role))
+        {
+            case Roles.Analytiker:
+                break;
+            case Roles.Chef when user.DealerId() is int dealerId:
+                query = query.Where(a => a.DealerId == dealerId);
+                break;
+            default:
+                return [];
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Status))
+        {
+            if (!AdviceRules.TryParse<AdviceStatus>(filter.Status, out var status))
+            {
+                return null;
+            }
+            query = query.Where(a => a.Status == status);
+        }
+
+        if (filter.DealerId is int filterDealer)
+        {
+            query = query.Where(a => a.DealerId == filterDealer);
+        }
+
+        var today = Today();
+        if (filter.Overdue is bool overdue)
+        {
+            query = overdue
+                ? query.Where(a => a.DueDate < today && (a.Status == AdviceStatus.Skickat || a.Status == AdviceStatus.Tilldelat))
+                : query.Where(a => !(a.DueDate < today && (a.Status == AdviceStatus.Skickat || a.Status == AdviceStatus.Tilldelat)));
+        }
+
+        var rows = await query
+            .OrderBy(a => a.DueDate)
+            .ThenBy(a => a.Id)
+            .Select(a => new
+            {
+                a.Id,
+                a.EngineSerialNumber,
+                EngineModel = a.Engine!.Model,
+                a.Type,
+                a.Title,
+                Dealer = new DealerSummary(a.Dealer!.Id, a.Dealer.Name, a.Dealer.City),
+                a.Urgency,
+                a.DueDate,
+                a.Status,
+                a.CreatedAt,
+            })
+            .ToListAsync();
+
+        // Försenade först, sedan på svarsdatum (UC-2 1b, UC-4 2a).
+        return rows
+            .Select(a => new AdviceListItem(
+                a.Id,
+                a.EngineSerialNumber,
+                a.EngineModel,
+                a.Type,
+                AdviceRules.TypeLabels[a.Type],
+                a.Title,
+                a.Dealer,
+                a.Urgency,
+                AdviceRules.UrgencyLabels[a.Urgency],
+                a.DueDate,
+                a.Status,
+                AdviceRules.IsOverdue(a.Status, a.DueDate, today),
+                a.CreatedAt))
+            .OrderByDescending(a => a.Overdue)
+            .ToList();
+    }
 
     /// <summary>UC-1: analytikern skickar ett råd. Återförsäljaren hämtas från motorn, aldrig från anropet (F-3).</summary>
     public async Task<CreateAdviceResult> CreateAsync(CreateAdviceRequest request, int analystId)

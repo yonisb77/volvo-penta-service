@@ -55,6 +55,38 @@ export function dateInDays(days: number): string {
 
 export type AdviceStatus = 'Skickat' | 'Tilldelat' | 'Rapporterat' | 'Avvisat' | 'Stangt'
 
+/** Status som den visas för användaren. */
+export const statusLabels: Record<AdviceStatus, string> = {
+  Skickat: 'Skickat',
+  Tilldelat: 'Tilldelat',
+  Rapporterat: 'Rapporterat',
+  Avvisat: 'Avvisat',
+  Stangt: 'Stängt',
+}
+
+/** En rad i rådslistan (US-1.4). */
+export interface AdviceListItem {
+  id: number
+  engineSerialNumber: string
+  engineModel: string
+  type: string
+  typeLabel: string
+  title: string
+  dealer: Dealer
+  urgency: Urgency
+  urgencyLabel: string
+  dueDate: string
+  status: AdviceStatus
+  overdue: boolean
+  createdAt: string
+}
+
+export interface AdviceFilter {
+  status?: AdviceStatus
+  dealerId?: number
+  overdue?: boolean
+}
+
 export interface NewAdvice {
   engineSerialNumber: string
   type: string
@@ -142,6 +174,15 @@ export const api = {
   },
   me: () => request<Me>('/api/me'),
   engine: (serialNumber: string) => request<Engine>(`/api/engines/${encodeURIComponent(serialNumber)}`),
+  dealers: () => request<Dealer[]>('/api/dealers'),
+  advice: (filter: AdviceFilter = {}) => {
+    const query = new URLSearchParams()
+    if (filter.status) query.set('status', filter.status)
+    if (filter.dealerId) query.set('dealerId', String(filter.dealerId))
+    if (filter.overdue !== undefined) query.set('overdue', String(filter.overdue))
+    const qs = query.toString()
+    return request<AdviceListItem[]>(`/api/advice${qs ? `?${qs}` : ''}`)
+  },
   createAdvice: (advice: NewAdvice) =>
     request<Advice>('/api/advice', { method: 'POST', body: JSON.stringify(advice) }),
 }

@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { Role } from './api'
 import { AuthProvider, startPage, useAuth } from './auth'
+import { AdviceList } from './pages/AdviceList'
 import { Login } from './pages/Login'
 import { NewAdvice } from './pages/NewAdvice'
 import { Placeholder } from './pages/Placeholder'
@@ -76,7 +77,7 @@ export default function App() {
           <Route path="/logga-in" element={<Login />} />
           <Route element={<RequireRole role="Analytiker" />}>
             <Route element={<Layout />}>
-              <Route path="/rad" element={<Placeholder id="S-2 Rådslista" story="US-1.4" />} />
+              <Route path="/rad" element={<AdviceList />} />
               <Route path="/rad/nytt" element={<NewAdvice />} />
             </Route>
           </Route>

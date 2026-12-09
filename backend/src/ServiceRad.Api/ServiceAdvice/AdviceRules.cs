@@ -37,6 +37,13 @@ public static class AdviceRules
         [Urgency.Lag] = "Låg",
     };
 
+    /// <summary>
+    /// Försenat är ingen egen status. Ett råd är försenat när svarsdatumet har passerat
+    /// och det inte har nått Rapporterat (F-6, docs/06). Räknas fram vid varje hämtning.
+    /// </summary>
+    public static bool IsOverdue(AdviceStatus status, DateOnly dueDate, DateOnly today) =>
+        dueDate < today && status is AdviceStatus.Skickat or AdviceStatus.Tilldelat;
+
     /// <summary>Föreslaget svarsdatum utifrån brådskan: Hög 2 dagar, Normal 10, Låg 30 (US-1.2 K1).</summary>
     public static DateOnly SuggestDueDate(Urgency urgency, DateOnly today) => today.AddDays(urgency switch
     {
