@@ -44,7 +44,14 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
   )
 }
 
-/** S-5 Inkorg (US-2.1, UC-2). API:t ger bara råd till chefens egen återförsäljare. */
+/**
+ * Försenade först, sedan på svarsdatum (US-2.6 K1, UC-2 1b).
+ */
+function inboxOrder(list: AdviceListItem[]): AdviceListItem[] {
+  return [...list].sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.dueDate.localeCompare(b.dueDate))
+}
+
+/** S-5 Inkorg (US-2.1, US-2.6, UC-2). API:t ger bara råd till chefens egen återförsäljare. */
 export function Inbox() {
   const { user } = useAuth()
   const [load, setLoad] = useState<Load>({ state: 'loading' })
@@ -63,15 +70,24 @@ export function Inbox() {
   }, [retry])
 
   const rows = load.state === 'done' ? load.rows : []
-  const byDueDate = (list: AdviceListItem[]) => [...list].sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-  const unassigned = byDueDate(rows.filter((a) => a.status === 'Skickat'))
-  const withTechnician = byDueDate(rows.filter((a) => a.status === 'Tilldelat'))
+  const unassigned = inboxOrder(rows.filter((a) => a.status === 'Skickat'))
+  const withTechnician = inboxOrder(rows.filter((a) => a.status === 'Tilldelat'))
+  const overdue = rows.filter((a) => a.overdue).length
   const reported = rows.filter((a) => a.status === 'Rapporterat' || a.status === 'Stangt')
 
   return (
     <>
       <h1>Inkorg</h1>
-      <p className="sub">Råd från Volvo Penta till {user?.dealer?.name ?? 'er återförsäljare'}.</p>
+      <p className="sub">
+        Råd från Volvo Penta till {user?.dealer?.name ?? 'er återförsäljare'}. Försenade råd visas först.
+      </p>
+
+      {overdue > 0 && (
+        <div className="note late" role="status">
+          <b>{overdue === 1 ? '1 råd har' : `${overdue} råd har`} passerat svarsdatum</b> och visas först med
+          markeringen Försenat.
+        </div>
+      )}
 
       {load.state === 'loading' && <p className="empty">Laddar inkorgen…</p>}
       {load.state === 'error' && (
