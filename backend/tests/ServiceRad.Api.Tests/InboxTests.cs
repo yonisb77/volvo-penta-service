@@ -34,4 +34,27 @@ public class InboxTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var norrkust = Assert.Single(maria);
         Assert.Equal("D16-1188420", norrkust.EngineSerialNumber);
     }
+
+    [Fact]
+    public async Task US_2_6_K1_forsenade_rad_visas_forst_och_ar_markerade_forsenat()
+    {
+        var inbox = await InboxAsync("jonas.berg@exempel.se");
+
+        Assert.True(inbox[0].Overdue);
+        Assert.Equal("Stigande kylvätsketemperatur under last", inbox[0].Title);
+        Assert.All(inbox.Skip(1), a => Assert.False(a.Overdue));
+    }
+
+    [Fact]
+    public async Task US_2_6_K2_antal_forsenade_rad_hos_aterforsaljaren_gar_att_rakna()
+    {
+        var client = await factory.LoginAsAsync("jonas.berg@exempel.se");
+
+        var overdue = await client.GetFromJsonAsync<List<AdviceListItem>>("/api/advice?overdue=true", ApiFactory.Json);
+        var maria = await (await factory.LoginAsAsync("maria.sund@exempel.se"))
+            .GetFromJsonAsync<List<AdviceListItem>>("/api/advice?overdue=true", ApiFactory.Json);
+
+        Assert.Single(overdue!);
+        Assert.Empty(maria!);
+    }
 }
