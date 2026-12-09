@@ -1,0 +1,22 @@
+# Render Blueprint: en webbtjänst som bygger Dockerfile. Databasen är PostgreSQL hos Neon.
+# Hemligheter står inte här. ConnectionStrings__Default fylls i på Render (sync: false),
+# och Jwt__Key slumpas fram av Render.
+services:
+  - type: web
+    name: servicerad
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    # GitHub Actions startar deploy när testerna är gröna på main (CD), så Render ska inte göra det själv.
+    autoDeploy: false
+    envVars:
+      - key: Database__Provider
+        value: Postgres
+      - key: Seed__Demo
+        value: "true"
+      - key: Jwt__Key
+        generateValue: true
+      - key: ConnectionStrings__Default
+        sync: false

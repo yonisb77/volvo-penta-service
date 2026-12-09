@@ -13,8 +13,13 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+// Render sätter PORT. Lokalt används launchSettings.json.
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } port)
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
+builder.AddAppDatabase();
 
 // Lösenord sparas som hash med ASP.NET Core Identity. Kontot spärras en stund
 // efter flera misslyckade försök (UC-6, felflöde 2c).
@@ -75,6 +80,11 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+// I containern ligger den byggda React-appen i wwwroot. Filerna kräver ingen inloggning.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -85,7 +95,17 @@ app.MapAdviceEndpoints();
 app.MapDealerEndpoints();
 app.MapTechnicianEndpoints();
 
-if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+// Okända adresser under /api ger 404, inte React-appen.
+app.Map("/api/{**rest}", () => Results.Problem("Adressen finns inte.", statusCode: StatusCodes.Status404NotFound));
+
+// Övriga adresser, till exempel /rad/nytt, går till React-appen, som sköter sin egen routing.
+app.MapFallbackToFile("index.html").AllowAnonymous();
+
+// Migreringar körs alltid vid start. Påhittad testdata läggs in lokalt, i testerna och i
+// demomiljön på Render (Seed:Demo=true), så att testkontona i README fungerar.
+var seed = app.Environment.IsDevelopment()
+    || app.Environment.IsEnvironment("Testing")
+    || app.Configuration.GetValue<bool>("Seed:Demo");
 {
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -98,7 +118,10 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
         await db.Database.EnsureCreatedAsync();
     }
 
-    await Seeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>());
+    if (seed)
+    {
+        await Seeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>());
+    }
 }
 
 app.Run();

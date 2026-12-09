@@ -3,7 +3,9 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
 import { startPage, useAuth } from '../auth'
 
-// Påhittade testkonton från backendens testdata. Visas bara i utvecklingsläge.
+// Påhittade testkonton från backendens testdata. Visas i utvecklingsläge och i demomiljön
+// (VITE_SHOW_DEMO=true i Dockerfile). Samma konton står i README.
+const showDemo = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO === 'true'
 const demoAccounts = [
   { label: 'Analytiker', email: 'sara.lindqvist@exempel.se' },
   { label: 'Chef', email: 'jonas.berg@exempel.se' },
@@ -74,7 +76,7 @@ export function Login() {
           {busy ? 'Loggar in…' : 'Logga in'}
         </button>
 
-        {import.meta.env.DEV && (
+        {showDemo && (
           <div className="demo">
             <p className="sub">Testkonton (påhittade):</p>
             <div className="row">
