@@ -81,7 +81,8 @@ public class AssignmentTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var technicians = await client.GetFromJsonAsync<List<TechnicianResponse>>("/api/technicians");
 
-        Assert.Equal(["Amir Haddad", "Lina Ek", "Peter Holm"], technicians!.Select(t => t.Name));
+        Assert.NotNull(technicians);
+        Assert.Equal(["Amir Haddad", "Lina Ek", "Peter Holm"], technicians.Select(t => t.Name));
         Assert.False(technicians.Single(t => t.Name == "Peter Holm").Active);
     }
 

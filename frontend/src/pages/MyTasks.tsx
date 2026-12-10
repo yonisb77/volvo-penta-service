@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { api, type AdviceListItem } from '../api'
-import { useAuth } from '../auth'
+import { useAuth } from '../authContext'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { useLoad } from '../hooks/useLoad'
 

@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { Role } from './api'
-import { AuthProvider, startPage, useAuth } from './auth'
+import { AuthProvider } from './auth'
+import { startPage, useAuth } from './authContext'
 import { AdviceDetail } from './pages/AdviceDetail'
 import { AdviceList } from './pages/AdviceList'
 import { AssignAdvice } from './pages/AssignAdvice'
