@@ -145,18 +145,22 @@ export function Technicians() {
                     <tr>
                       <th>Namn</th>
                       <th className="hide-m">E-post</th>
-                      <th>Pågående råd</th>
-                      <th>Konto</th>
+                      <th>Pågående</th>
+                      <th className="hide-m">Konto</th>
                       <th></th>
                     </tr>
                   </thead>
                   <tbody>
                     {list.map((t) => (
                       <tr key={t.id}>
-                        <td>{t.name}</td>
+                        <td>
+                          {t.name}
+                          {/* Kontokolumnen döljs på mobil. Ett inaktivt konto syns då under namnet. */}
+                          {!t.active && <small className="show-m">Inaktivt konto</small>}
+                        </td>
                         <td className="hide-m">{t.email}</td>
                         <td>{t.ongoingCount}</td>
-                        <td>
+                        <td className="hide-m">
                           <span className={t.active ? 'chip st-Rapporterat' : 'chip'}>
                             {t.active ? 'Aktivt' : 'Inaktivt'}
                           </span>

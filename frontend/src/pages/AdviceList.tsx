@@ -67,16 +67,16 @@ export function AdviceList() {
               <div className="tile">
                 <div className="v">{stats.data.responseRate === null ? '–' : `${stats.data.responseRate} %`}</div>
                 <div className="l">
-                  Svar inom svarsdatum, {stats.data.days} dagar (MV-1)
-                  {stats.data.pastDue > 0 && (
-                    <small className="block">
-                      {stats.data.answeredInTime} av {stats.data.pastDue} råd
-                    </small>
-                  )}
+                  Svar inom svarsdatum (MV-1)
+                  <small className="block">
+                    {stats.data.pastDue > 0
+                      ? `${stats.data.answeredInTime} av ${stats.data.pastDue} råd, senaste ${stats.data.days} dagarna`
+                      : `Senaste ${stats.data.days} dagarna`}
+                  </small>
                 </div>
               </div>
               <div className="tile">
-                <div className="l">Träffsäkerhet per typ av råd, andel Fel bekräftat (MV-2)</div>
+                <div className="l">Träffsäkerhet, andel Fel bekräftat per typ (MV-2)</div>
                 {stats.data.accuracy.length === 0 ? (
                   <div>–</div>
                 ) : (
@@ -131,8 +131,8 @@ export function AdviceList() {
                 <th className="hide-m">Typ</th>
                 <th className="hide-m">Motor</th>
                 <th className="hide-m">Återförsäljare</th>
-                <th>Brådska</th>
-                <th>Svarsdatum</th>
+                <th className="hide-m">Brådska</th>
+                <th className="hide-m">Svarsdatum</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -144,18 +144,22 @@ export function AdviceList() {
                       <b>{a.title}</b>
                     </Link>
                     {a.outcomeLabel && <small className="block">Utfall: {a.outcomeLabel}</small>}
+                    {/* På mobil visas svarsdatumet här i stället för i en egen kolumn. */}
+                    <small className="show-m">
+                      Svar senast <span className="nowrap">{a.dueDate}</span>
+                    </small>
                   </td>
                   <td className="hide-m">{a.typeLabel}</td>
-                  <td className="hide-m">
+                  <td className="hide-m nowrap">
                     {a.engineSerialNumber}
                     <br />
                     <small>{a.engineModel}</small>
                   </td>
                   <td className="hide-m">{a.dealer.name}</td>
-                  <td>
+                  <td className="hide-m">
                     <UrgencyChip urgency={a.urgency} label={a.urgencyLabel} />
                   </td>
-                  <td>{a.dueDate}</td>
+                  <td className="hide-m nowrap">{a.dueDate}</td>
                   <td>
                     <StatusChip status={a.status} overdue={a.overdue} />
                   </td>

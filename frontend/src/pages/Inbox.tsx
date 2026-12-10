@@ -13,8 +13,8 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
         <tr>
           <th>Råd</th>
           <th className="hide-m">Motor</th>
-          <th>Brådska</th>
-          <th>Svarsdatum</th>
+          <th className="hide-m">Brådska</th>
+          <th className="hide-m">Svarsdatum</th>
           <th className="hide-m">Tekniker</th>
           <th>Status</th>
         </tr>
@@ -31,16 +31,20 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
                 <b>{a.title}</b>
               </Link>
               <small className="block">{a.typeLabel}</small>
+              {/* På mobil visas brådska och svarsdatum här i stället för i egna kolumner. */}
+              <small className="show-m">
+                Brådska {a.urgencyLabel.toLowerCase()} · svar senast <span className="nowrap">{a.dueDate}</span>
+              </small>
             </td>
             <td className="hide-m">
               {a.engineModel}
               <br />
               <small>{a.engineSerialNumber}</small>
             </td>
-            <td>
+            <td className="hide-m">
               <UrgencyChip urgency={a.urgency} label={a.urgencyLabel} />
             </td>
-            <td>{a.dueDate}</td>
+            <td className="hide-m nowrap">{a.dueDate}</td>
             <td className="hide-m">{a.technicianName ?? '–'}</td>
             <td>
               <StatusChip status={a.status} overdue={a.overdue} />
