@@ -9,7 +9,7 @@ import { Login } from './pages/Login'
 import { MyTasks } from './pages/MyTasks'
 import { TaskView } from './pages/TaskView'
 import { NewAdvice } from './pages/NewAdvice'
-import { Placeholder } from './pages/Placeholder'
+import { Technicians } from './pages/Technicians'
 
 /** Skickar den som inte är inloggad till inloggningen (US-4.1 K3) och fel roll till sin egen startsida. */
 function RequireRole({ role }: { role: Role }) {
@@ -91,7 +91,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route path="/inkorg" element={<Inbox />} />
               <Route path="/inkorg/:id" element={<AssignAdvice />} />
-              <Route path="/tekniker" element={<Placeholder id="S-9 Tekniker" story="US-4.2" />} />
+              <Route path="/tekniker" element={<Technicians />} />
             </Route>
           </Route>
           <Route element={<RequireRole role="Tekniker" />}>

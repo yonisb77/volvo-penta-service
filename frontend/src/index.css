@@ -489,6 +489,10 @@ small.sub {
   min-width: 0;
 }
 
+.col.side {
+  flex: 0 1 340px;
+}
+
 .search {
   display: flex;
   gap: 8px;
