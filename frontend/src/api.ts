@@ -239,6 +239,9 @@ export const tokenStore = {
   clear: () => sessionStorage.removeItem(TOKEN_KEY),
 }
 
+/** Skickas när en token inte gäller längre, till exempel när den har löpt ut. Lyssnas på i AuthProvider. */
+export const SESSION_EXPIRED = 'servicerad:session-expired'
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
@@ -247,6 +250,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   const response = await fetch(path, { ...init, headers })
+  if (response.status === 401 && token && path !== '/api/auth/login') {
+    tokenStore.clear()
+    window.dispatchEvent(new Event(SESSION_EXPIRED))
+  }
   if (!response.ok) {
     let message = 'Något gick fel. Försök igen.'
     let errors: Record<string, string[]> = {}

@@ -3,6 +3,7 @@ import { useLoad } from '../hooks/useLoad'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, statusLabels, type AdviceListItem, type AdviceStatus, type Dealer } from '../api'
 import { StatusChip, UrgencyChip } from '../components/Chips'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 /** "Forsenat" är inget statusvärde i API:t utan ett eget filter (overdue=true). */
 type StatusFilter = '' | 'Forsenat' | AdviceStatus
@@ -19,6 +20,7 @@ export function AdviceList() {
   const [dealerId, setDealerId] = useState('')
   const [dealers, setDealers] = useState<Dealer[]>([])
   const navigate = useNavigate()
+  usePageTitle('Rådslista')
   // Statistiken är ett tillägg. Går den inte att hämta visas rutorna utan den.
   const [stats] = useLoad(() => api.stats(), 'stats')
 
@@ -39,6 +41,8 @@ export function AdviceList() {
 
   const rows: AdviceListItem[] = load.state === 'done' ? load.data : []
   const filtered = status !== '' || dealerId !== ''
+  const open = rows.filter((a) => a.status !== 'Stangt' && a.status !== 'Avvisat').length
+  const overdue = rows.filter((a) => a.overdue).length
 
   return (
     <>
@@ -47,47 +51,56 @@ export function AdviceList() {
           <h1>Rådslista</h1>
           <p className="sub">Alla råd du har skickat och var de står</p>
         </div>
-        <Link className="btn" to="/rad/nytt">
-          Nytt råd
+        <Link className="btn primary" to="/rad/nytt">
+          <span aria-hidden="true">+</span> Nytt råd
         </Link>
       </div>
 
       {load.state === 'done' && !filtered && (
         <div className="tiles">
           <div className="tile">
-            <div className="v">{rows.filter((a) => a.status !== 'Stangt' && a.status !== 'Avvisat').length}</div>
             <div className="l">Öppna råd</div>
+            <div className="v">{open}</div>
+            <div className="s">av {rows.length} råd totalt</div>
           </div>
-          <div className="tile">
-            <div className="v">{rows.filter((a) => a.overdue).length}</div>
+          <div className={overdue > 0 ? 'tile alert' : 'tile'}>
             <div className="l">Försenade</div>
+            <div className="v">{overdue}</div>
+            <div className="s">{overdue > 0 ? 'har passerat svarsdatum utan svar' : 'Inga råd är försenade'}</div>
           </div>
           {stats.state === 'done' && (
             <>
               <div className="tile">
+                <div className="l">Svar inom svarsdatum · MV-1</div>
                 <div className="v">{stats.data.responseRate === null ? '–' : `${stats.data.responseRate} %`}</div>
-                <div className="l">
-                  Svar inom svarsdatum (MV-1)
-                  <small className="block">
-                    {stats.data.pastDue > 0
-                      ? `${stats.data.answeredInTime} av ${stats.data.pastDue} råd, senaste ${stats.data.days} dagarna`
-                      : `Senaste ${stats.data.days} dagarna`}
-                  </small>
+                <div className="meter" aria-hidden="true">
+                  <span style={{ width: `${stats.data.responseRate ?? 0}%` }} />
+                </div>
+                <div className="s">
+                  {stats.data.pastDue > 0
+                    ? `${stats.data.answeredInTime} av ${stats.data.pastDue} råd · senaste ${stats.data.days} dagarna`
+                    : `Senaste ${stats.data.days} dagarna`}
                 </div>
               </div>
               <div className="tile">
-                <div className="l">Träffsäkerhet, andel Fel bekräftat per typ (MV-2)</div>
+                <div className="l">Träffsäkerhet per typ · MV-2</div>
                 {stats.data.accuracy.length === 0 ? (
-                  <div>–</div>
+                  <div className="s">Inga rapporterade råd än</div>
                 ) : (
-                  stats.data.accuracy.map((a) => (
-                    <div key={a.type}>
-                      <b>{a.percent} %</b> {a.typeLabel}{' '}
-                      <small>
-                        ({a.confirmed} av {a.reported})
-                      </small>
-                    </div>
-                  ))
+                  <ul className="acc">
+                    {stats.data.accuracy.map((a) => (
+                      <li key={a.type}>
+                        <span>{a.typeLabel}</span>
+                        <b>{a.percent} %</b>
+                        <div className="meter" aria-hidden="true">
+                          <span style={{ width: `${a.percent}%` }} />
+                        </div>
+                        <small>
+                          {a.confirmed} av {a.reported} med Fel bekräftat
+                        </small>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
             </>

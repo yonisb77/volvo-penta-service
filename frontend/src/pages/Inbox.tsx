@@ -3,6 +3,7 @@ import { api, type AdviceListItem } from '../api'
 import { useAuth } from '../authContext'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { useLoad } from '../hooks/useLoad'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string }) {
   const navigate = useNavigate()
@@ -67,6 +68,7 @@ function inboxOrder(list: AdviceListItem[]): AdviceListItem[] {
 export function Inbox() {
   const { user } = useAuth()
   const [load, retry] = useLoad(() => api.advice(), 'inbox')
+  usePageTitle('Inkorg')
 
   const rows = load.state === 'done' ? load.data : []
   const unassigned = inboxOrder(rows.filter((a) => a.status === 'Skickat'))

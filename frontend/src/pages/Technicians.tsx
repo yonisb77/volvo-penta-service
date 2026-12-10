@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ApiError, api, type Technician } from '../api'
 import { useAuth } from '../authContext'
 import { useLoad } from '../hooks/useLoad'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const byName = (a: Technician, b: Technician) => a.name.localeCompare(b.name, 'sv')
 
@@ -69,6 +70,7 @@ function NewTechnicianForm({ onCreated }: { onCreated: (technician: Technician, 
 export function Technicians() {
   const { user } = useAuth()
   const [load, retry] = useLoad(() => api.technicians(), 'technicians')
+  usePageTitle('Tekniker')
   const [changed, setChanged] = useState<Technician[] | null>(null)
   const [message, setMessage] = useState<{ text: string; password?: string } | null>(null)
   const [error, setError] = useState<string | null>(null)

@@ -3,6 +3,7 @@ import { api, type AdviceListItem } from '../api'
 import { useAuth } from '../authContext'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { useLoad } from '../hooks/useLoad'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function TaskCard({ task }: { task: AdviceListItem }) {
   return (
@@ -25,6 +26,7 @@ function TaskCard({ task }: { task: AdviceListItem }) {
 export function MyTasks() {
   const { user } = useAuth()
   const [load, retry] = useLoad(() => api.advice(), 'tasks')
+  usePageTitle('Mina uppdrag')
 
   const rows = load.state === 'done' ? load.data : []
   // Försenade först, sedan på svarsdatum.

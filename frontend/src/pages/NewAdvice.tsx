@@ -13,6 +13,7 @@ import {
   type NewAdvice as NewAdviceForm,
   type Urgency,
 } from '../api'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 type Search =
   | { state: 'idle' }
@@ -55,6 +56,7 @@ export function NewAdvice() {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
   const [sent, setSent] = useState<Advice | null>(null)
+  usePageTitle('Nytt råd')
 
   const engine = search.state === 'found' ? search.engine : null
 

@@ -5,6 +5,7 @@ import { EngineDetails, ReportView } from '../components/AdviceParts'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { EngineHistory } from '../components/EngineHistory'
 import { useLoad } from '../hooks/useLoad'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 type ReportErrors = Partial<Record<'outcome' | 'action' | 'hours', string>>
 
@@ -123,6 +124,7 @@ export function TaskView() {
   const id = Number(useParams().id)
   const [load, retry] = useLoad(() => api.adviceById(id), String(id))
   const [updated, setUpdated] = useState<Advice | null>(null)
+  usePageTitle(load.state === 'done' ? load.data.title : 'Uppdrag')
 
   if (load.state === 'loading') return <p className="empty">Laddar uppdraget…</p>
   if (load.state === 'error') {
@@ -140,7 +142,7 @@ export function TaskView() {
           </>
         )}
         <p>
-          <Link to="/uppdrag">← Mina uppdrag</Link>
+          <Link className="back" to="/uppdrag">← Mina uppdrag</Link>
         </p>
       </div>
     )
@@ -150,7 +152,7 @@ export function TaskView() {
   return (
     <div className="narrow stack">
       <div>
-        <Link to="/uppdrag">← Mina uppdrag</Link>
+        <Link className="back" to="/uppdrag">← Mina uppdrag</Link>
         <h1 className="spaced">{advice.title}</h1>
         <p className="sub row">
           <StatusChip status={advice.status} overdue={advice.overdue} />

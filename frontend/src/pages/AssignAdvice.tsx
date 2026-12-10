@@ -4,6 +4,7 @@ import { ApiError, api, type Advice, type Technician } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails } from '../components/AdviceParts'
 import { RejectForm } from '../components/RejectForm'
 import { useLoad } from '../hooks/useLoad'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function AssignForm({ advice, technicians, onAssigned }: {
   advice: Advice
@@ -76,6 +77,7 @@ export function AssignAdvice() {
   const [load, retry] = useLoad(() => Promise.all([api.adviceById(id), api.technicians()]), String(id))
   const [updated, setUpdated] = useState<Advice | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
+  usePageTitle(load.state === 'done' ? load.data[0].title : 'Råd')
 
   if (load.state === 'loading') return <p className="empty">Laddar rådet…</p>
   if (load.state === 'error') {
@@ -92,7 +94,7 @@ export function AssignAdvice() {
           </>
         )}
         <p>
-          <Link to="/inkorg">← Tillbaka till inkorgen</Link>
+          <Link className="back" to="/inkorg">← Tillbaka till inkorgen</Link>
         </p>
       </div>
     )
@@ -104,7 +106,7 @@ export function AssignAdvice() {
 
   return (
     <>
-      <Link to="/inkorg">← Inkorg</Link>
+      <Link className="back" to="/inkorg">← Inkorg</Link>
       <h1 className="spaced">{advice.title}</h1>
       <p className="sub">
         Råd {advice.id} från {advice.analystName}, Volvo Penta · {new Date(advice.createdAt).toLocaleDateString('sv-SE')}

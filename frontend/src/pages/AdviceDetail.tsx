@@ -6,6 +6,7 @@ import { AssessmentForm } from '../components/AssessmentForm'
 import { EngineHistory } from '../components/EngineHistory'
 import { ResendForm } from '../components/ResendForm'
 import { useLoad } from '../hooks/useLoad'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 /**
  * S-4 Rådsdetalj och bedömning (US-3.2, US-3.3, UC-4). Analytikern läser rådet och bedömer det.
@@ -15,6 +16,7 @@ export function AdviceDetail() {
   const id = Number(useParams().id)
   const [load, retry] = useLoad(() => api.adviceById(id), String(id))
   const [updated, setUpdated] = useState<Advice | null>(null)
+  usePageTitle(load.state === 'done' ? load.data.title : 'Råd')
 
   if (load.state === 'loading') return <p className="empty">Laddar rådet…</p>
   if (load.state === 'error') {
@@ -31,7 +33,7 @@ export function AdviceDetail() {
           </>
         )}
         <p>
-          <Link to="/rad">← Rådslista</Link>
+          <Link className="back" to="/rad">← Rådslista</Link>
         </p>
       </div>
     )
@@ -40,7 +42,7 @@ export function AdviceDetail() {
   const advice = updated?.id === id ? updated : load.data
   return (
     <>
-      <Link to="/rad">← Rådslista</Link>
+      <Link className="back" to="/rad">← Rådslista</Link>
       <h1 className="spaced">{advice.title}</h1>
       <p className="sub">
         Råd {advice.id} · skickat {new Date(advice.createdAt).toLocaleDateString('sv-SE')} till {advice.dealer.name}

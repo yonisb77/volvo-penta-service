@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, tokenStore, type Me } from './api'
+import { SESSION_EXPIRED, api, tokenStore, type Me } from './api'
 import { AuthContext } from './authContext'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Me | null>(null)
   const [loading, setLoading] = useState(() => tokenStore.get() !== null)
+  const [expired, setExpired] = useState(false)
+
+  useEffect(() => {
+    const onExpired = () => {
+      setUser(null)
+      setExpired(true)
+    }
+    window.addEventListener(SESSION_EXPIRED, onExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED, onExpired)
+  }, [])
 
   useEffect(() => {
     if (!tokenStore.get()) return
@@ -17,15 +27,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const me = await api.login(email, password)
+    setExpired(false)
     setUser(me)
     return me
   }, [])
 
   const logout = useCallback(() => {
     tokenStore.clear()
+    setExpired(false)
     setUser(null)
   }, [])
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout])
+  const value = useMemo(() => ({ user, loading, expired, login, logout }), [user, loading, expired, login, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
