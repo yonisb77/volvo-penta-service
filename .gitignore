@@ -13,3 +13,4 @@ TestResults/
 node_modules/
 dist/
 *.local
+.env

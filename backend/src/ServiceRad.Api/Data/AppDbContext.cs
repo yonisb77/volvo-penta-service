@@ -5,9 +5,17 @@ using ServiceRad.Api.ServiceAdvice;
 
 namespace ServiceRad.Api.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityDbContext<AppUser, IdentityRole<int>, int>(options)
+public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
 {
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    {
+    }
+
+    /// <summary>För <see cref="PostgresDbContext"/>, som har egna migreringar.</summary>
+    protected AppDbContext(DbContextOptions options) : base(options)
+    {
+    }
+
     public DbSet<Dealer> Dealers => Set<Dealer>();
     public DbSet<Engine> Engines => Set<Engine>();
     public DbSet<Advice> Advice => Set<Advice>();

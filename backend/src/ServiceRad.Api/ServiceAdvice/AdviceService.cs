@@ -33,7 +33,9 @@ public record ReportResult(ReportOutcome Outcome, Dictionary<string, string[]>? 
 /// <summary>Affärslogiken för råd. Endpoints sköter HTTP, den här klassen sköter reglerna och databasen.</summary>
 public class AdviceService(AppDbContext db, TimeProvider clock)
 {
-    private static readonly TimeZoneInfo Sweden = TimeZoneInfo.FindSystemTimeZoneById("Europe/Stockholm");
+    // Svensk tid. Om containern saknar tidszonsdata används UTC, som skiljer högst två timmar.
+    private static readonly TimeZoneInfo Sweden =
+        TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Stockholm", out var zone) ? zone : TimeZoneInfo.Utc;
 
     /// <summary>Dagens datum i Sverige. Svarsdatum jämförs alltid med det.</summary>
     public DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Sweden).DateTime);

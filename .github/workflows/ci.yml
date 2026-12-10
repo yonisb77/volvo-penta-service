@@ -35,3 +35,63 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  # Bygger containern och startar den mot en riktig PostgreSQL, som på Render.
+  # Kontrollerar att migreringarna för PostgreSQL fungerar och att inloggningen svarar.
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: servicerad
+          POSTGRES_USER: servicerad
+          POSTGRES_PASSWORD: bara-for-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U servicerad -d servicerad"
+          --health-interval 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t servicerad .
+      - name: Starta containern mot PostgreSQL
+        run: |
+          docker run -d --name app --network host \
+            -e Database__Provider=Postgres \
+            -e "ConnectionStrings__Default=Host=localhost;Database=servicerad;Username=servicerad;Password=bara-for-ci" \
+            -e "Jwt__Key=$(openssl rand -hex 32)" \
+            -e Seed__Demo=true \
+            servicerad
+          for i in $(seq 1 30); do curl -fs http://localhost:8080/api/health && break; sleep 2; done
+      - name: Logga in som analytiker, hämta råden och React-appen
+        run: |
+          token=$(curl -fsS -X POST http://localhost:8080/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"sara.lindqvist@exempel.se","password":"Demo123!"}' | jq -r .token)
+          count=$(curl -fsS http://localhost:8080/api/advice -H "Authorization: Bearer $token" | jq length)
+          echo "Antal råd: $count"
+          test "$count" -ge 5
+          curl -fsS http://localhost:8080/rad/nytt | grep -q 'id="root"'
+      - name: Visa loggen om något gick fel
+        if: failure()
+        run: docker logs app
+
+  # CD: när allt är grönt på main startar Render en ny deploy med en deploy hook.
+  # Adressen till hooken är en hemlighet i GitHub (RENDER_DEPLOY_HOOK_URL), aldrig i repot.
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [backend, frontend, docker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Starta deploy på Render
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL saknas, ingen deploy."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Deploy startad på Render."
