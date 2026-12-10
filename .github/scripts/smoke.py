@@ -105,7 +105,12 @@ def main():
     created = call("POST", "/api/technicians", jonas,
                    {"name": "Röktest Tekniker", "email": "roktest@exempel.se"}, expect=201)
     tech_id = created["technician"]["id"]
-    login("roktest@exempel.se", created["temporaryPassword"])
+    temporary = created["temporaryPassword"]
+    roktest = login("roktest@exempel.se", temporary)
+    call("GET", "/api/advice", roktest, expect=403)
+    call("POST", "/api/me/password", roktest,
+         {"currentPassword": temporary, "newPassword": "Röktest123"}, expect=204)
+    call("GET", "/api/advice", roktest)
     third = new_advice("Röktest inaktivera")
     call("PUT", f"/api/advice/{third}/assignment", jonas, {"technicianId": tech_id})
     call("PATCH", f"/api/technicians/{tech_id}", jonas, {"active": False})

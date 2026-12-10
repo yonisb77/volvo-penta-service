@@ -65,9 +65,17 @@ builder.Services
             {
                 var sub = context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
                 var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-                if (!int.TryParse(sub, out var userId) || !await db.Users.AnyAsync(u => u.Id == userId && u.Active))
+                var mustChange = int.TryParse(sub, out var userId)
+                    ? await db.Users.Where(u => u.Id == userId && u.Active)
+                        .Select(u => (bool?)u.MustChangePassword).FirstOrDefaultAsync()
+                    : null;
+                if (mustChange is null)
                 {
                     context.Fail("Kontot är inaktiverat.");
+                }
+                else if (mustChange.Value)
+                {
+                    context.HttpContext.Items[PasswordGate.MustChangeKey] = true;
                 }
             },
         };
@@ -101,6 +109,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseAuthentication();
+app.UsePasswordGate();
 app.UseAuthorization();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();

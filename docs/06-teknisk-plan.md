@@ -155,7 +155,8 @@ Alla endpoints utom inloggningen kräver en giltig token. Utan token är svaret 
 | Metod | URL | Roll | Svar |
 |---|---|---|---|
 | POST | /api/auth/login | Alla | 200 med token och roll. 401 vid fel uppgifter |
-| GET | /api/me | Alla | 200 med namn, roll och återförsäljare |
+| GET | /api/me | Alla | 200 med namn, roll, återförsäljare och om lösenordet måste bytas |
+| POST | /api/me/password | Alla | 204. Byter ett tillfälligt lösenord mot ett eget. 400 om det tillfälliga lösenordet är fel eller det nya är kortare än 8 tecken. 403 om kontot inte har ett tillfälligt lösenord |
 | GET | /api/engines/{serienummer} | Analytiker | 200 med motorn och ansvarig återförsäljare. 404 om motorn inte finns |
 | GET | /api/engines/{serienummer}/advice | Analytiker, Tekniker | 200 med tidigare råd och återrapporter för motorn. Teknikern bara för motorer i egna uppdrag, annars 404 |
 | GET | /api/dealers | Analytiker | 200 med återförsäljare, för att skicka om ett råd |
@@ -170,7 +171,7 @@ Alla endpoints utom inloggningen kräver en giltig token. Utan token är svaret 
 | POST | /api/advice/{id}/assessment | Analytiker | 201 och status Stängt. 409 om rådet saknar återrapport. 403 för andra roller |
 | GET | /api/stats | Analytiker | 200 med svarsgrad och träffsäkerhet per typ av råd för de senaste 90 dagarna |
 | GET | /api/technicians | Chef | 200 med teknikerna hos chefens återförsäljare |
-| POST | /api/technicians | Chef | 201 med ett tillfälligt lösenord som visas en gång. Kontot kopplas till chefens återförsäljare. 400 om namn saknas eller e-posten är ogiltig eller redan används |
+| POST | /api/technicians | Chef | 201 med ett tillfälligt lösenord som visas en gång. Teknikern måste byta det vid första inloggningen, och fram till dess svarar övriga endpoints 403. Kontot kopplas till chefens återförsäljare. 400 om namn saknas eller e-posten är ogiltig eller redan används |
 | PATCH | /api/technicians/{id} | Chef | 200. Aktiverar eller inaktiverar kontot. Vid inaktivering går pågående råd tillbaka till inkorgen. 404 om teknikern hör till en annan återförsäljare |
 
 ## Behörighetsmatris

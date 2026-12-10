@@ -128,6 +128,8 @@ public class TechnicianAccountTests(ApiFactory factory) : IClassFixture<ApiFacto
         var created = await CreateAsync("tore.klar@exempel.se", "Tore Klar");
         var adviceId = await AssignedAdviceAsync(created.Technician.Id);
         var tore = await ClientAsync("tore.klar@exempel.se", created.TemporaryPassword);
+        (await tore.PostAsJsonAsync(AuthEndpoints.PasswordPath,
+            new ChangePasswordRequest(created.TemporaryPassword, "ToresLösen1"))).EnsureSuccessStatusCode();
         (await tore.PostAsJsonAsync($"/api/advice/{adviceId}/report",
             new ReportRequest("IngetFel", "Allt såg bra ut.", 1m))).EnsureSuccessStatusCode();
 

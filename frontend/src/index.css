@@ -1308,6 +1308,27 @@ dd {
   color: var(--text);
 }
 
+/* Byte av tillfälligt lösenord: ett kort mitt på sidan */
+.solo {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 48px 20px;
+  background: var(--bg);
+}
+
+.solo .login-form {
+  max-width: 440px;
+  padding: 32px;
+}
+
+.solo .btn.ghost.block {
+  margin-top: 8px;
+}
+
 /* ==========================================================================
    S-1 Inloggning
    ========================================================================== */

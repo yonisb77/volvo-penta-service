@@ -14,6 +14,8 @@ export interface Me {
   email: string
   role: Role
   dealer: Dealer | null
+  /** Sant när kontot har ett tillfälligt lösenord som måste bytas. */
+  mustChangePassword: boolean
 }
 
 export interface Engine {
@@ -267,6 +269,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
     throw new ApiError(response.status, message, errors)
   }
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -280,6 +283,11 @@ export const api = {
     return result.user
   },
   me: () => request<Me>('/api/me'),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<void>('/api/me/password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
   engine: (serialNumber: string) => request<Engine>(`/api/engines/${encodeURIComponent(serialNumber)}`),
   dealers: () => request<Dealer[]>('/api/dealers'),
   stats: () => request<Stats>('/api/stats'),

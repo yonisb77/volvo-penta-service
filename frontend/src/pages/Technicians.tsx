@@ -59,7 +59,7 @@ function NewTechnicianForm({ onCreated }: { onCreated: (technician: Technician, 
           {errors.form}
         </p>
       )}
-      <p className="sub">Teknikern får ett tillfälligt lösenord som du lämnar över.</p>
+      <p className="sub">Teknikern får ett tillfälligt lösenord som du lämnar över. Det byts vid första inloggningen.</p>
       <div className="actions">
         <button className="btn primary" disabled={saving}>
           {saving ? 'Lägger till…' : 'Lägg till'}
