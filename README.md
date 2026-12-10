@@ -132,7 +132,7 @@ Hela lösningen går att köra som containrar: API:t, React-appen och PostgreSQL
 
 Appen körs på **https://servicerad.onrender.com** som en Docker-container på [Render](https://render.com), med PostgreSQL hos [Neon](https://neon.tech). Inställningen `Database:Provider` väljer databas: SQL Server lokalt och PostgreSQL i produktionen. Båda har egna migreringar (`Data/Migrations` och `Data/PostgresMigrations`).
 
-GitHub Actions bygger containern och startar den mot PostgreSQL för varje pull request. När allt är grönt på `main` startar GitHub Actions en deploy på Render (CD). Hemligheterna (adressen till databasen, JWT-nyckeln och deploy hooken) finns bara på Render och i GitHub, aldrig i repot.
+GitHub Actions bygger containern och startar den mot PostgreSQL för varje pull request. Där körs ett röktest ([`.github/scripts/smoke.py`](.github/scripts/smoke.py)) som går igenom hela kedjan med alla tre rollerna, eftersom integrationstesterna kör mot en databas i minnet som inte översätter frågorna till SQL. När allt är grönt på `main` startar GitHub Actions en deploy på Render (CD). Hemligheterna (adressen till databasen, JWT-nyckeln och deploy hooken) finns bara på Render och i GitHub, aldrig i repot.
 
 Ny migrering, för båda databaserna:
 
