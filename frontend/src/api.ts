@@ -271,6 +271,13 @@ export const api = {
   },
   adviceById: (id: number) => request<Advice>(`/api/advice/${id}`),
   technicians: () => request<Technician[]>('/api/technicians'),
+  createTechnician: (name: string, email: string) =>
+    request<{ technician: Technician; temporaryPassword: string }>('/api/technicians', {
+      method: 'POST',
+      body: JSON.stringify({ name, email }),
+    }),
+  setTechnicianActive: (id: number, active: boolean) =>
+    request<Technician>(`/api/technicians/${id}/status`, { method: 'PUT', body: JSON.stringify({ active }) }),
   assign: (id: number, technicianId: number) =>
     request<Advice>(`/api/advice/${id}/assignment`, { method: 'PUT', body: JSON.stringify({ technicianId }) }),
   report: (id: number, report: NewReport) =>

@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -55,6 +56,19 @@ builder.Services
             NameClaimType = AppClaims.Name,
             RoleClaimType = AppClaims.Role,
             ClockSkew = TimeSpan.FromMinutes(1),
+        };
+        // En token slutar gälla direkt om kontot inaktiveras (US-4.2 K2), inte först när den löper ut.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var sub = context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                if (!int.TryParse(sub, out var userId) || !await db.Users.AnyAsync(u => u.Id == userId && u.Active))
+                {
+                    context.Fail("Kontot är inaktiverat.");
+                }
+            },
         };
     });
 

@@ -35,8 +35,12 @@ function AssignForm({ advice, technicians, onAssigned }: {
   }
 
   if (active.length === 0) {
-    // UC-2 felflöde 4b. Kontohanteringen kommer i US-4.2.
-    return <p className="empty">Det finns inga aktiva tekniker. Lägg till en tekniker under Tekniker.</p>
+    // UC-2 felflöde 4b: hänvisa till kontohanteringen (UC-6).
+    return (
+      <p className="empty">
+        Det finns inga aktiva tekniker. <Link to="/tekniker">Lägg till en tekniker</Link>
+      </p>
+    )
   }
 
   return (
