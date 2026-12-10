@@ -13,12 +13,14 @@ const statusOptions: { value: StatusFilter; label: string }[] = [
   ...(Object.keys(statusLabels) as AdviceStatus[]).map((s) => ({ value: s, label: statusLabels[s] })),
 ]
 
-/** S-2 Rådslista (US-1.4, UC-4). Statistiken MV-1 och MV-2 kommer i US-3.4. */
+/** S-2 Rådslista (US-1.4, UC-4) med svarsgrad och träffsäkerhet (US-3.4, MV-1 och MV-2). */
 export function AdviceList() {
   const [status, setStatus] = useState<StatusFilter>('')
   const [dealerId, setDealerId] = useState('')
   const [dealers, setDealers] = useState<Dealer[]>([])
   const navigate = useNavigate()
+  // Statistiken är ett tillägg. Går den inte att hämta visas rutorna utan den.
+  const [stats] = useLoad(() => api.stats(), 'stats')
 
   useEffect(() => {
     // Filtret fungerar utan namnen, så ett fel här visas inte.
@@ -60,6 +62,36 @@ export function AdviceList() {
             <div className="v">{rows.filter((a) => a.overdue).length}</div>
             <div className="l">Försenade</div>
           </div>
+          {stats.state === 'done' && (
+            <>
+              <div className="tile">
+                <div className="v">{stats.data.responseRate === null ? '–' : `${stats.data.responseRate} %`}</div>
+                <div className="l">
+                  Svar inom svarsdatum, {stats.data.days} dagar (MV-1)
+                  {stats.data.pastDue > 0 && (
+                    <small className="block">
+                      {stats.data.answeredInTime} av {stats.data.pastDue} råd
+                    </small>
+                  )}
+                </div>
+              </div>
+              <div className="tile">
+                <div className="l">Träffsäkerhet per typ av råd, andel Fel bekräftat (MV-2)</div>
+                {stats.data.accuracy.length === 0 ? (
+                  <div>–</div>
+                ) : (
+                  stats.data.accuracy.map((a) => (
+                    <div key={a.type}>
+                      <b>{a.percent} %</b> {a.typeLabel}{' '}
+                      <small>
+                        ({a.confirmed} av {a.reported})
+                      </small>
+                    </div>
+                  ))
+                )}
+              </div>
+            </>
+          )}
         </div>
       )}
 
