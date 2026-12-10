@@ -87,6 +87,12 @@ public record AdviceResponse(
     UserSummary? Technician,
     ReportResponse? Report,
     AssessmentResponse? Assessment,
+    List<RejectionResponse> Rejections,
     List<AdviceEventResponse> Events);
+
+/// <summary>En avvisning, nyast först i svaret (US-2.3 K1, US-1.5 K1).</summary>
+public record RejectionResponse(string Reason, string DealerName, string RejectedByName, DateTimeOffset RejectedAt);
+
+public record RejectRequest(string? Reason);
 
 public record AssessmentResponse(Verdict Verdict, string VerdictLabel, string? Comment, string AnalystName, DateTimeOffset AssessedAt);

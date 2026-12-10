@@ -23,6 +23,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
     public DbSet<AdviceEvent> AdviceEvents => Set<AdviceEvent>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<Assessment> Assessments => Set<Assessment>();
+    public DbSet<Rejection> Rejections => Set<Rejection>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -100,6 +101,14 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
             e.Property(x => x.Comment).HasMaxLength(AdviceRules.TextMaxLength);
             e.HasOne(x => x.Advice).WithOne(a => a.Assessment).HasForeignKey<Assessment>(x => x.AdviceId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Analyst).WithMany().HasForeignKey(x => x.AnalystId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Rejection>(e =>
+        {
+            e.Property(x => x.Reason).HasMaxLength(AdviceRules.TextMaxLength);
+            e.HasOne(x => x.Advice).WithMany(a => a.Rejections).HasForeignKey(x => x.AdviceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Dealer).WithMany().HasForeignKey(x => x.DealerId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.RejectedBy).WithMany().HasForeignKey(x => x.RejectedById).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<AdviceEvent>(e =>

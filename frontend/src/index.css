@@ -315,6 +315,15 @@ h2.spaced {
   font-size: 0.875rem;
 }
 
+.btn.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.spaced-bottom {
+  margin-bottom: 16px;
+}
+
 /* S-2 */
 .head {
   display: flex;
