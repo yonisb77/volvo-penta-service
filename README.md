@@ -8,6 +8,7 @@
 ---
 
 ### 🔗 Snabblänkar
+* 🚀 **[Öppna appen (driftsatt på Render)](https://servicerad.onrender.com)**: första anropet kan ta upp till en minut, eftersom gratistjänsten somnar när ingen använder den
 * 🖥️ **[Öppna klickbar prototyp (GitHub Pages)](https://yonisb77.github.io/volvo-penta-service/05-design/prototyp/)**
 * 📋 **[Öppna GitHub Project (Planering & Board)](https://github.com/users/yonisb77/projects/3)**
 * 📸 **[Se skärmdumpar av projektvyer](docs/board/README.md)**
@@ -83,6 +84,21 @@ flowchart LR
 
 ---
 
+## 🔑 Testkonton
+
+Alla konton och all data är påhittade. Lösenordet är `Demo123!` för alla. Knapparna under inloggningen fyller i ett konto per roll.
+
+| Roll | E-post | Återförsäljare | Bra att prova |
+| :--- | :--- | :--- | :--- |
+| Analytiker | `sara.lindqvist@exempel.se` | Volvo Penta | Skapa ett råd, se rådslistan och historiken |
+| Chef | `jonas.berg@exempel.se` | Västkust Marin & Industri | Inkorgen, försenade råd, tilldela en tekniker |
+| Chef | `maria.sund@exempel.se` | Norrkust Motor & Båt | Ser bara sin egen återförsäljares råd |
+| Tekniker | `amir.haddad@exempel.se` | Västkust Marin & Industri | Mina uppdrag och återrapport |
+| Tekniker | `lina.ek@exempel.se` | Västkust Marin & Industri | Har ett uppdrag från början |
+| Tekniker (inaktiv) | `peter.holm@exempel.se` | Västkust Marin & Industri | Kan inte logga in |
+
+---
+
 ## 💻 Kör lokalt (Del B)
 
 Koden ligger i [`backend/`](backend) (ASP.NET Core Web API, .NET 10, SQL Server) och [`frontend/`](frontend) (React, TypeScript, Vite).
@@ -114,7 +130,7 @@ Hela lösningen går att köra som containrar: API:t, React-appen och PostgreSQL
 
 ### Driftsättning
 
-Appen körs som en Docker-container på [Render](https://render.com), med PostgreSQL hos [Neon](https://neon.tech). Inställningen `Database:Provider` väljer databas: SQL Server lokalt och PostgreSQL i produktionen. Båda har egna migreringar (`Data/Migrations` och `Data/PostgresMigrations`).
+Appen körs på **https://servicerad.onrender.com** som en Docker-container på [Render](https://render.com), med PostgreSQL hos [Neon](https://neon.tech). Inställningen `Database:Provider` väljer databas: SQL Server lokalt och PostgreSQL i produktionen. Båda har egna migreringar (`Data/Migrations` och `Data/PostgresMigrations`).
 
 GitHub Actions bygger containern och startar den mot PostgreSQL för varje pull request. När allt är grönt på `main` startar GitHub Actions en deploy på Render (CD). Hemligheterna (adressen till databasen, JWT-nyckeln och deploy hooken) finns bara på Render och i GitHub, aldrig i repot.
 
