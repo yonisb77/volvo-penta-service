@@ -172,6 +172,24 @@ export interface Technician {
   ongoingCount: number
 }
 
+/** Träffsäkerheten för en typ av råd (MV-2). */
+export interface TypeAccuracy {
+  type: string
+  typeLabel: string
+  confirmed: number
+  reported: number
+  percent: number
+}
+
+/** Svarsgrad (MV-1) och träffsäkerhet (MV-2) för de senaste dagarna (US-3.4). */
+export interface Stats {
+  days: number
+  answeredInTime: number
+  pastDue: number
+  responseRate: number | null
+  accuracy: TypeAccuracy[]
+}
+
 export interface Advice {
   id: number
   engine: Engine
@@ -257,6 +275,7 @@ export const api = {
   me: () => request<Me>('/api/me'),
   engine: (serialNumber: string) => request<Engine>(`/api/engines/${encodeURIComponent(serialNumber)}`),
   dealers: () => request<Dealer[]>('/api/dealers'),
+  stats: () => request<Stats>('/api/stats'),
   engineHistory: (serialNumber: string, exceptId?: number) =>
     request<EngineHistoryItem[]>(
       `/api/engines/${encodeURIComponent(serialNumber)}/advice${exceptId ? `?exceptId=${exceptId}` : ''}`,

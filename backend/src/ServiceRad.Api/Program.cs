@@ -9,6 +9,7 @@ using ServiceRad.Api.Data;
 using ServiceRad.Api.Dealers;
 using ServiceRad.Api.Engines;
 using ServiceRad.Api.ServiceAdvice;
+using ServiceRad.Api.Statistics;
 using ServiceRad.Api.Technicians;
 using System.Text.Json.Serialization;
 
@@ -108,6 +109,7 @@ app.MapEngineEndpoints();
 app.MapAdviceEndpoints();
 app.MapDealerEndpoints();
 app.MapTechnicianEndpoints();
+app.MapStatsEndpoints();
 
 // Okända adresser under /api ger 404, inte React-appen.
 app.Map("/api/{**rest}", () => Results.Problem("Adressen finns inte.", statusCode: StatusCodes.Status404NotFound));

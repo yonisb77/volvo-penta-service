@@ -49,7 +49,10 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
         TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Stockholm", out var zone) ? zone : TimeZoneInfo.Utc;
 
     /// <summary>Dagens datum i Sverige. Svarsdatum jämförs alltid med det.</summary>
-    public DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), Sweden).DateTime);
+    public DateOnly Today() => SwedishDate(clock.GetUtcNow());
+
+    /// <summary>Datumet i Sverige för en tidpunkt, till exempel när en återrapport skickades.</summary>
+    public static DateOnly SwedishDate(DateTimeOffset at) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, Sweden).DateTime);
 
     /// <summary>
     /// Råden som användaren får se, enligt behörighetsmatrisen i docs/06. Alla läsningar går genom den här,
