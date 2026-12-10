@@ -116,12 +116,29 @@ public class Advice
 
     public List<Assignment> Assignments { get; set; } = [];
     public List<AdviceEvent> Events { get; set; } = [];
+    public List<Rejection> Rejections { get; set; } = [];
 
     /// <summary>Högst en återrapport per råd. Den kan inte ändras när den är skickad (MB-4).</summary>
     public Report? Report { get; set; }
 
     /// <summary>Analytikerns bedömning efter återrapporten (US-3.3). Högst en.</summary>
     public Assessment? Assessment { get; set; }
+}
+
+/// <summary>Chefen skickar tillbaka ett råd som hamnat fel (US-2.3, F-3). Sparas i historiken.</summary>
+public class Rejection
+{
+    public int Id { get; set; }
+    public int AdviceId { get; set; }
+    public Advice? Advice { get; set; }
+
+    /// <summary>Återförsäljaren som avvisade, så att analytikern varnas om rådet skickas dit igen (UC-5 5b).</summary>
+    public int DealerId { get; set; }
+    public Dealer? Dealer { get; set; }
+    public int RejectedById { get; set; }
+    public AppUser? RejectedBy { get; set; }
+    public required string Reason { get; set; }
+    public DateTimeOffset RejectedAt { get; set; }
 }
 
 /// <summary>Var rådet rätt? Analytikern avgör (F-5).</summary>

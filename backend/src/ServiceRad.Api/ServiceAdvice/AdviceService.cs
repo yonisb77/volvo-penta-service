@@ -147,6 +147,8 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             .Include(a => a.Events).ThenInclude(e => e.User)
             .Include(a => a.Report).ThenInclude(r => r!.Technician)
             .Include(a => a.Assessment).ThenInclude(x => x!.Analyst)
+            .Include(a => a.Rejections).ThenInclude(x => x.Dealer)
+            .Include(a => a.Rejections).ThenInclude(x => x.RejectedBy)
             .AsSplitQuery()
             .FirstOrDefaultAsync(a => a.Id == id);
 
@@ -510,6 +512,63 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
         return new ChangeResult(ChangeOutcome.Ok);
     }
 
+    /// <summary>
+    /// UC-5: chefen avvisar ett råd som hamnat fel (US-2.3). Bara egna råd med status Skickat eller Tilldelat.
+    /// Teknikern förlorar uppdraget, och rådet försvinner ur inkorgen.
+    /// </summary>
+    public async Task<ChangeResult> RejectAsync(ClaimsPrincipal chef, int adviceId, RejectRequest request)
+    {
+        if (chef.DealerId() is not int dealerId)
+        {
+            return new ChangeResult(ChangeOutcome.NotFound);
+        }
+
+        var advice = await db.Advice
+            .Include(a => a.Assignments.Where(x => x.Active))
+            .FirstOrDefaultAsync(a => a.Id == adviceId && a.DealerId == dealerId);
+        if (advice is null)
+        {
+            return new ChangeResult(ChangeOutcome.NotFound);
+        }
+
+        var reason = request.Reason?.Trim() ?? "";
+        if (reason.Length == 0)
+        {
+            return new ChangeResult(ChangeOutcome.Invalid,
+                new Dictionary<string, string[]> { ["reason"] = ["Skriv varför rådet avvisas."] });
+        }
+        if (reason.Length > AdviceRules.TextMaxLength)
+        {
+            return new ChangeResult(ChangeOutcome.Invalid,
+                new Dictionary<string, string[]> { ["reason"] = [$"Högst {AdviceRules.TextMaxLength} tecken."] });
+        }
+
+        if (advice.Status is not (AdviceStatus.Skickat or AdviceStatus.Tilldelat))
+        {
+            return new ChangeResult(ChangeOutcome.Conflict, Message: "Rådet kan inte avvisas i sin nuvarande status.");
+        }
+
+        var userId = chef.UserId();
+        var now = clock.GetUtcNow();
+        foreach (var assignment in advice.Assignments)
+        {
+            assignment.Active = false;
+        }
+        advice.Rejections.Add(new Rejection { DealerId = dealerId, RejectedById = userId, Reason = reason, RejectedAt = now });
+        db.AdviceEvents.Add(new AdviceEvent
+        {
+            AdviceId = advice.Id,
+            UserId = userId,
+            FromStatus = advice.Status,
+            ToStatus = AdviceStatus.Avvisat,
+            Text = "Avvisat av återförsäljaren",
+            At = now,
+        });
+        advice.Status = AdviceStatus.Avvisat;
+        await db.SaveChangesAsync();
+        return new ChangeResult(ChangeOutcome.Ok);
+    }
+
     private AdviceResponse ToResponse(Data.Advice advice)
     {
         var technician = advice.Assignments.Where(x => x.Active).Select(x => x.Technician).FirstOrDefault();
@@ -543,6 +602,10 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
                 assessment.Comment,
                 assessment.Analyst?.Name ?? "",
                 assessment.AssessedAt),
+            advice.Rejections
+                .OrderByDescending(r => r.RejectedAt)
+                .Select(r => new RejectionResponse(r.Reason, r.Dealer?.Name ?? "", r.RejectedBy?.Name ?? "", r.RejectedAt))
+                .ToList(),
             advice.Events
                 .OrderBy(e => e.At)
                 .ThenBy(e => e.Id)

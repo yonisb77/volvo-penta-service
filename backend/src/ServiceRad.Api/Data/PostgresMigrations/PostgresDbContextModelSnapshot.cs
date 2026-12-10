@@ -484,6 +484,42 @@ namespace ServiceRad.Api.Data.PostgresMigrations
                     b.ToTable("Engines");
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.Rejection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdviceId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DealerId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTimeOffset>("RejectedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RejectedById")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdviceId");
+
+                    b.HasIndex("DealerId");
+
+                    b.HasIndex("RejectedById");
+
+                    b.ToTable("Rejections");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.Report", b =>
                 {
                     b.Property<int>("Id")
@@ -689,6 +725,33 @@ namespace ServiceRad.Api.Data.PostgresMigrations
                     b.Navigation("Dealer");
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.Rejection", b =>
+                {
+                    b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
+                        .WithMany("Rejections")
+                        .HasForeignKey("AdviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ServiceRad.Api.Data.Dealer", "Dealer")
+                        .WithMany()
+                        .HasForeignKey("DealerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ServiceRad.Api.Data.AppUser", "RejectedBy")
+                        .WithMany()
+                        .HasForeignKey("RejectedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Advice");
+
+                    b.Navigation("Dealer");
+
+                    b.Navigation("RejectedBy");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.Report", b =>
                 {
                     b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
@@ -715,6 +778,8 @@ namespace ServiceRad.Api.Data.PostgresMigrations
                     b.Navigation("Assignments");
 
                     b.Navigation("Events");
+
+                    b.Navigation("Rejections");
 
                     b.Navigation("Report");
                 });

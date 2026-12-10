@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, api, type Advice, type Technician } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails } from '../components/AdviceParts'
+import { RejectForm } from '../components/RejectForm'
 import { useLoad } from '../hooks/useLoad'
 
 function AssignForm({ advice, technicians, onAssigned }: {
@@ -137,6 +138,18 @@ export function AssignAdvice() {
               <p className="empty">Rådet kan inte fördelas längre.</p>
             )}
           </div>
+          {canAssign && (
+            <div className="panel">
+              <h2>Hör motorn inte till er?</h2>
+              <RejectForm
+                advice={advice}
+                onRejected={(a) => {
+                  setUpdated(a)
+                  setSaved('Rådet är avvisat och skickat tillbaka till analytikern.')
+                }}
+              />
+            </div>
+          )}
           <div className="panel">
             <h2>Händelser</h2>
             <AdviceEvents advice={advice} />

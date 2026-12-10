@@ -157,6 +157,13 @@ export interface Assessment {
   assessedAt: string
 }
 
+export interface Rejection {
+  reason: string
+  dealerName: string
+  rejectedByName: string
+  rejectedAt: string
+}
+
 export interface Technician {
   id: number
   name: string
@@ -184,6 +191,7 @@ export interface Advice {
   technician: { id: number; name: string } | null
   report: Report | null
   assessment: Assessment | null
+  rejections: Rejection[]
   events: AdviceEvent[]
 }
 
@@ -275,6 +283,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ verdict: verdict || null, comment }),
     }),
+  reject: (id: number, reason: string) =>
+    request<Advice>(`/api/advice/${id}/rejection`, { method: 'POST', body: JSON.stringify({ reason }) }),
   createAdvice: (advice: NewAdvice) =>
     request<Advice>('/api/advice', { method: 'POST', body: JSON.stringify(advice) }),
 }

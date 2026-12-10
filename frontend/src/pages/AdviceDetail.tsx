@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, type Advice } from '../api'
-import { AdviceEvents, AdviceText, EngineDetails, ReportView } from '../components/AdviceParts'
+import { AdviceEvents, AdviceText, EngineDetails, RejectionNote, ReportView } from '../components/AdviceParts'
 import { AssessmentForm } from '../components/AssessmentForm'
 import { EngineHistory } from '../components/EngineHistory'
 import { useLoad } from '../hooks/useLoad'
@@ -42,6 +42,12 @@ export function AdviceDetail() {
         Råd {advice.id} · skickat {new Date(advice.createdAt).toLocaleDateString('sv-SE')} till {advice.dealer.name}
         {advice.technician && ` · tekniker ${advice.technician.name}`}
       </p>
+      {advice.status === 'Avvisat' && advice.rejections[0] && (
+        <div className="panel spaced-bottom">
+          <h2>Avvisat av återförsäljaren</h2>
+          <RejectionNote rejection={advice.rejections[0]} />
+        </div>
+      )}
       <div className="row cols">
         <div className="col stack">
           <div className="panel">

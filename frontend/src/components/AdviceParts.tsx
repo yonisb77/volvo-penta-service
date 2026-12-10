@@ -1,4 +1,4 @@
-import type { Advice, Engine, Report } from '../api'
+import type { Advice, Engine, Rejection, Report } from '../api'
 import { StatusChip, UrgencyChip } from './Chips'
 
 /** Motorns uppgifter (F-2). Används i S-3, S-4, S-6 och S-8. */
@@ -66,6 +66,19 @@ export function ReportView({ report }: { report: Report }) {
         {report.technicianName}, {new Date(report.sentAt).toLocaleDateString('sv-SE')}
       </dd>
     </dl>
+  )
+}
+
+/** Senaste avvisningen med orsak (US-2.3 K1, US-1.5 K1). */
+export function RejectionNote({ rejection }: { rejection: Rejection }) {
+  return (
+    <div className="note">
+      <b>Orsak:</b> <span className="pre">{rejection.reason}</span>
+      <small className="block">
+        {rejection.rejectedByName}, {rejection.dealerName} ·{' '}
+        {new Date(rejection.rejectedAt).toLocaleDateString('sv-SE')}
+      </small>
+    </div>
   )
 }
 
