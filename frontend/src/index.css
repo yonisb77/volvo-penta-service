@@ -38,6 +38,19 @@ h1 {
   padding: 20px;
 }
 
+/* En bred tabell rullar i sin panel på smala skärmar i stället för att göra sidan bredare. */
+.panel:has(table) {
+  overflow-x: auto;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.show-m {
+  display: none;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -52,6 +65,7 @@ h1 {
   background: var(--panel);
   color: var(--text);
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn.primary {
@@ -467,6 +481,24 @@ legend {
   width: auto;
 }
 
+/* På smala skärmar ligger valen under varandra, så att ingen ruta bryts halvvägs. */
+@media (max-width: 600px) {
+  .seg,
+  .seg.wrap {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .seg label {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .seg label:last-child {
+    border-bottom: 0;
+  }
+}
+
 .seg label:has(input:checked) {
   background: var(--bg);
   font-weight: 600;
@@ -603,6 +635,15 @@ small.sub {
 
 @media (max-width: 600px) {
   .hide-m {
+    display: none;
+  }
+
+  .show-m {
+    display: block;
+  }
+
+  /* Skärmens id är till för att jämföra med wireframes. På mobil skulle den täcka text. */
+  .screen-id {
     display: none;
   }
 
