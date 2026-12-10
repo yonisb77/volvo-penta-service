@@ -90,12 +90,12 @@ Alla konton och all data är påhittade. Lösenordet är `Demo123!` för alla. K
 
 | Roll | E-post | Återförsäljare | Bra att prova |
 | :--- | :--- | :--- | :--- |
-| Analytiker | `sara.lindqvist@exempel.se` | Volvo Penta | Skapa ett råd, se rådslistan och historiken |
-| Chef | `jonas.berg@exempel.se` | Västkust Marin & Industri | Inkorgen, försenade råd, tilldela en tekniker |
+| Analytiker | `sara.lindqvist@exempel.se` | Volvo Penta | Skapa ett råd, läsa och bedöma återrapporter, skicka om avvisade råd, svarsgrad och träffsäkerhet |
+| Chef | `jonas.berg@exempel.se` | Västkust Marin & Industri | Inkorgen, försenade råd, tilldela eller avvisa ett råd, lägga till och inaktivera tekniker |
 | Chef | `maria.sund@exempel.se` | Norrkust Motor & Båt | Ser bara sin egen återförsäljares råd |
 | Tekniker | `amir.haddad@exempel.se` | Västkust Marin & Industri | Mina uppdrag och återrapport |
 | Tekniker | `lina.ek@exempel.se` | Västkust Marin & Industri | Har ett uppdrag från början |
-| Tekniker (inaktiv) | `peter.holm@exempel.se` | Västkust Marin & Industri | Kan inte logga in |
+| Tekniker (inaktiv) | `peter.holm@exempel.se` | Västkust Marin & Industri | Kan inte logga in. Har skickat en äldre återrapport |
 
 ---
 
