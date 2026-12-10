@@ -30,6 +30,17 @@ public enum ReportOutcome
 
 public record ReportResult(ReportOutcome Outcome, Dictionary<string, string[]>? Errors = null);
 
+/// <summary>Hur det gick att bedöma eller ändra ett råd.</summary>
+public enum ChangeOutcome
+{
+    Ok,
+    Invalid,
+    NotFound,
+    Conflict,
+}
+
+public record ChangeResult(ChangeOutcome Outcome, Dictionary<string, string[]>? Errors = null, string? Message = null);
+
 /// <summary>Affärslogiken för råd. Endpoints sköter HTTP, den här klassen sköter reglerna och databasen.</summary>
 public class AdviceService(AppDbContext db, TimeProvider clock)
 {
@@ -135,6 +146,7 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
             .Include(a => a.Assignments.Where(x => x.Active)).ThenInclude(x => x.Technician)
             .Include(a => a.Events).ThenInclude(e => e.User)
             .Include(a => a.Report).ThenInclude(r => r!.Technician)
+            .Include(a => a.Assessment).ThenInclude(x => x!.Analyst)
             .AsSplitQuery()
             .FirstOrDefaultAsync(a => a.Id == id);
 
@@ -394,6 +406,110 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
         return new ReportResult(ReportOutcome.Created);
     }
 
+    /// <summary>
+    /// UC-4: analytikern bedömer rådet och stänger det (US-3.3). Kräver en återrapport (K2) och att
+    /// rådet inte redan är bedömt. Rollen kontrolleras av endpointen, så tekniker och chef får 403 (MB-3 K2).
+    /// </summary>
+    public async Task<ChangeResult> AssessAsync(ClaimsPrincipal analyst, int adviceId, AssessmentRequest request)
+    {
+        var advice = await Visible(analyst)
+            .Include(a => a.Report)
+            .Include(a => a.Assessment)
+            .FirstOrDefaultAsync(a => a.Id == adviceId);
+        if (advice is null)
+        {
+            return new ChangeResult(ChangeOutcome.NotFound);
+        }
+
+        if (advice.Report is null)
+        {
+            return new ChangeResult(ChangeOutcome.Conflict, Message: "Rådet kan bedömas när återrapporten har kommit.");
+        }
+
+        if (advice.Assessment is not null)
+        {
+            return new ChangeResult(ChangeOutcome.Conflict, Message: "Rådet är redan bedömt.");
+        }
+
+        var validation = AssessmentRules.Validate(request);
+        if (validation.Errors.Count > 0)
+        {
+            return new ChangeResult(ChangeOutcome.Invalid, validation.Errors);
+        }
+
+        var userId = analyst.UserId();
+        var now = clock.GetUtcNow();
+        var comment = request.Comment?.Trim();
+        advice.Assessment = new Assessment
+        {
+            AnalystId = userId,
+            Verdict = validation.Verdict,
+            Comment = string.IsNullOrEmpty(comment) ? null : comment,
+            AssessedAt = now,
+        };
+        db.AdviceEvents.Add(new AdviceEvent
+        {
+            AdviceId = advice.Id,
+            UserId = userId,
+            FromStatus = advice.Status,
+            ToStatus = AdviceStatus.Stangt,
+            Text = $"Stängt: {AssessmentRules.VerdictLabels[validation.Verdict]}",
+            At = now,
+        });
+        advice.Status = AdviceStatus.Stangt;
+        await db.SaveChangesAsync();
+        return new ChangeResult(ChangeOutcome.Ok);
+    }
+
+    /// <summary>
+    /// Analytikern ändrar rubrik, beskrivning, kontroll, brådska och svarsdatum innan rådet är rapporterat
+    /// (behörighetsmatrisen i docs/06). Andra roller får 403 av endpointen (MB-3 K1).
+    /// </summary>
+    public async Task<ChangeResult> UpdateAsync(ClaimsPrincipal analyst, int adviceId, UpdateAdviceRequest request)
+    {
+        var advice = await Visible(analyst).FirstOrDefaultAsync(a => a.Id == adviceId);
+        if (advice is null)
+        {
+            return new ChangeResult(ChangeOutcome.NotFound);
+        }
+
+        if (advice.Status is not (AdviceStatus.Skickat or AdviceStatus.Tilldelat or AdviceStatus.Avvisat))
+        {
+            return new ChangeResult(ChangeOutcome.Conflict, Message: "Rådet kan inte ändras när det är rapporterat.");
+        }
+
+        // Samma regler som för ett nytt råd. Motor och typ ändras inte.
+        var validation = AdviceRules.Validate(new CreateAdviceRequest(
+            advice.EngineSerialNumber,
+            advice.Type.ToString(),
+            request.Title,
+            request.Description,
+            request.RecommendedCheck,
+            request.Urgency,
+            request.DueDate), Today());
+        if (validation.Errors.Count > 0)
+        {
+            return new ChangeResult(ChangeOutcome.Invalid, validation.Errors);
+        }
+
+        advice.Title = request.Title!.Trim();
+        advice.Description = request.Description!.Trim();
+        advice.RecommendedCheck = request.RecommendedCheck!.Trim();
+        advice.Urgency = validation.Urgency;
+        advice.DueDate = validation.DueDate;
+        db.AdviceEvents.Add(new AdviceEvent
+        {
+            AdviceId = advice.Id,
+            UserId = analyst.UserId(),
+            FromStatus = advice.Status,
+            ToStatus = advice.Status,
+            Text = "Rådet ändrat",
+            At = clock.GetUtcNow(),
+        });
+        await db.SaveChangesAsync();
+        return new ChangeResult(ChangeOutcome.Ok);
+    }
+
     private AdviceResponse ToResponse(Data.Advice advice)
     {
         var technician = advice.Assignments.Where(x => x.Active).Select(x => x.Technician).FirstOrDefault();
@@ -421,6 +537,12 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
                 report.Hours,
                 report.Technician?.Name ?? "",
                 report.SentAt),
+            advice.Assessment is not Assessment assessment ? null : new AssessmentResponse(
+                assessment.Verdict,
+                AssessmentRules.VerdictLabels[assessment.Verdict],
+                assessment.Comment,
+                assessment.Analyst?.Name ?? "",
+                assessment.AssessedAt),
             advice.Events
                 .OrderBy(e => e.At)
                 .ThenBy(e => e.Id)

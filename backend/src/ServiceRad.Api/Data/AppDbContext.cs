@@ -22,6 +22,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
     public DbSet<Assignment> Assignments => Set<Assignment>();
     public DbSet<AdviceEvent> AdviceEvents => Set<AdviceEvent>();
     public DbSet<Report> Reports => Set<Report>();
+    public DbSet<Assessment> Assessments => Set<Assessment>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -90,6 +91,15 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<int>, int>
             e.Property(r => r.Hours).HasPrecision(5, 2);
             e.HasOne(r => r.Advice).WithOne(a => a.Report).HasForeignKey<Report>(r => r.AdviceId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(r => r.Technician).WithMany().HasForeignKey(r => r.TechnicianId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Assessment>(e =>
+        {
+            e.HasIndex(x => x.AdviceId).IsUnique();
+            e.Property(x => x.Verdict).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.Comment).HasMaxLength(AdviceRules.TextMaxLength);
+            e.HasOne(x => x.Advice).WithOne(a => a.Assessment).HasForeignKey<Assessment>(x => x.AdviceId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Analyst).WithMany().HasForeignKey(x => x.AnalystId).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<AdviceEvent>(e =>

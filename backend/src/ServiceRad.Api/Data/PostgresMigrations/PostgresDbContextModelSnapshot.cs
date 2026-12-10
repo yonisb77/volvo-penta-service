@@ -347,6 +347,42 @@ namespace ServiceRad.Api.Data.PostgresMigrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.Assessment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdviceId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AnalystId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("AssessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdviceId")
+                        .IsUnique();
+
+                    b.HasIndex("AnalystId");
+
+                    b.ToTable("Assessments");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.Assignment", b =>
                 {
                     b.Property<int>("Id")
@@ -596,6 +632,25 @@ namespace ServiceRad.Api.Data.PostgresMigrations
                     b.Navigation("Dealer");
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.Assessment", b =>
+                {
+                    b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
+                        .WithOne("Assessment")
+                        .HasForeignKey("ServiceRad.Api.Data.Assessment", "AdviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ServiceRad.Api.Data.AppUser", "Analyst")
+                        .WithMany()
+                        .HasForeignKey("AnalystId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Advice");
+
+                    b.Navigation("Analyst");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.Assignment", b =>
                 {
                     b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
@@ -655,6 +710,8 @@ namespace ServiceRad.Api.Data.PostgresMigrations
 
             modelBuilder.Entity("ServiceRad.Api.Data.Advice", b =>
                 {
+                    b.Navigation("Assessment");
+
                     b.Navigation("Assignments");
 
                     b.Navigation("Events");
