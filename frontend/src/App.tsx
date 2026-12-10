@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { Role } from './api'
 import { AuthProvider, startPage, useAuth } from './auth'
+import { AdviceDetail } from './pages/AdviceDetail'
 import { AdviceList } from './pages/AdviceList'
 import { AssignAdvice } from './pages/AssignAdvice'
 import { Inbox } from './pages/Inbox'
@@ -82,6 +83,7 @@ export default function App() {
           <Route element={<RequireRole role="Analytiker" />}>
             <Route element={<Layout />}>
               <Route path="/rad" element={<AdviceList />} />
+              <Route path="/rad/:id" element={<AdviceDetail />} />
               <Route path="/rad/nytt" element={<NewAdvice />} />
             </Route>
           </Route>

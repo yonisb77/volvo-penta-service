@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLoad } from '../hooks/useLoad'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api, statusLabels, type AdviceListItem, type AdviceStatus, type Dealer } from '../api'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 
@@ -18,6 +18,7 @@ export function AdviceList() {
   const [status, setStatus] = useState<StatusFilter>('')
   const [dealerId, setDealerId] = useState('')
   const [dealers, setDealers] = useState<Dealer[]>([])
+  const navigate = useNavigate()
 
   useEffect(() => {
     // Filtret fungerar utan namnen, så ett fel här visas inte.
@@ -105,9 +106,11 @@ export function AdviceList() {
             </thead>
             <tbody>
               {rows.map((a) => (
-                <tr key={a.id} className={a.overdue ? 'late' : undefined}>
+                <tr key={a.id} className={a.overdue ? 'late link' : 'link'} onClick={() => navigate(`/rad/${a.id}`)}>
                   <td>
-                    <b>{a.title}</b>
+                    <Link to={`/rad/${a.id}`}>
+                      <b>{a.title}</b>
+                    </Link>
                     {a.outcomeLabel && <small className="block">Utfall: {a.outcomeLabel}</small>}
                   </td>
                   <td className="hide-m">{a.typeLabel}</td>

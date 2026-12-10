@@ -141,6 +141,9 @@ export function NewAdvice() {
             <button className="btn" onClick={startOver}>
               Skapa ett nytt råd
             </button>
+            <Link className="btn" to={`/rad/${sent.id}`}>
+              Öppna rådet
+            </Link>
             <Link className="btn" to="/rad">
               Till rådslistan
             </Link>
