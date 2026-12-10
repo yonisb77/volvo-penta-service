@@ -178,6 +178,11 @@ a.btn {
   color: var(--danger);
 }
 
+.chip.st-Stangt {
+  background: #eceef2;
+  color: #444;
+}
+
 .chip.late {
   background: var(--danger);
   border-color: var(--danger);
