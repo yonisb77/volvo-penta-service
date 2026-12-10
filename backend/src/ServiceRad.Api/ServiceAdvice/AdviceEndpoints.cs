@@ -20,6 +20,10 @@ public static class AdviceEndpoints
         // Bara teknikern rapporterar, bara egna uppdrag och bara en gång (US-3.1, MB-4).
         group.MapPost("/{id:int}/report", ReportAsync).RequireAuthorization(Policies.Tekniker);
 
+        // Bara analytikern ändrar och bedömer råd. Tekniker och chef får 403 (MB-3).
+        group.MapPut("/{id:int}", UpdateAsync).RequireAuthorization(Policies.Analytiker);
+        group.MapPost("/{id:int}/assessment", AssessAsync).RequireAuthorization(Policies.Analytiker);
+
         // Bara analytikern skapar råd. Andra roller får 403 (behörighetsmatrisen i docs/06).
         group.MapPost("/", CreateAsync).RequireAuthorization(Policies.Analytiker);
     }
@@ -71,6 +75,22 @@ public static class AdviceEndpoints
             _ => NotFound(),
         };
     }
+
+    private static async Task<IResult> UpdateAsync(int id, UpdateAdviceRequest request, ClaimsPrincipal user, AdviceService service) =>
+        await ChangeResponse(await service.UpdateAsync(user, id, request), id, user, service, created: false);
+
+    private static async Task<IResult> AssessAsync(int id, AssessmentRequest request, ClaimsPrincipal user, AdviceService service) =>
+        await ChangeResponse(await service.AssessAsync(user, id, request), id, user, service, created: true);
+
+    private static async Task<IResult> ChangeResponse(ChangeResult result, int id, ClaimsPrincipal user, AdviceService service, bool created) =>
+        result.Outcome switch
+        {
+            ChangeOutcome.Ok when created => Results.Created($"/api/advice/{id}", await service.GetAsync(user, id)),
+            ChangeOutcome.Ok => Results.Ok(await service.GetAsync(user, id)),
+            ChangeOutcome.Invalid => Results.ValidationProblem(result.Errors!),
+            ChangeOutcome.Conflict => Results.Problem(result.Message, statusCode: StatusCodes.Status409Conflict),
+            _ => NotFound(),
+        };
 
     private static IResult NotFound() =>
         Results.Problem("Rådet finns inte.", statusCode: StatusCodes.Status404NotFound);

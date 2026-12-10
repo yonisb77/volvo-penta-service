@@ -119,6 +119,29 @@ public class Advice
 
     /// <summary>Högst en återrapport per råd. Den kan inte ändras när den är skickad (MB-4).</summary>
     public Report? Report { get; set; }
+
+    /// <summary>Analytikerns bedömning efter återrapporten (US-3.3). Högst en.</summary>
+    public Assessment? Assessment { get; set; }
+}
+
+/// <summary>Var rådet rätt? Analytikern avgör (F-5).</summary>
+public enum Verdict
+{
+    Ratt,
+    Delvis,
+    Fel,
+}
+
+public class Assessment
+{
+    public int Id { get; set; }
+    public int AdviceId { get; set; }
+    public Advice? Advice { get; set; }
+    public int AnalystId { get; set; }
+    public AppUser? Analyst { get; set; }
+    public Verdict Verdict { get; set; }
+    public string? Comment { get; set; }
+    public DateTimeOffset AssessedAt { get; set; }
 }
 
 /// <summary>Utfallet av kontrollen (F-5).</summary>

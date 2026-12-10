@@ -17,7 +17,7 @@ namespace ServiceRad.Api.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -349,6 +349,42 @@ namespace ServiceRad.Api.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.Assessment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdviceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnalystId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("AssessedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdviceId")
+                        .IsUnique();
+
+                    b.HasIndex("AnalystId");
+
+                    b.ToTable("Assessments");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.Assignment", b =>
                 {
                     b.Property<int>("Id")
@@ -598,6 +634,25 @@ namespace ServiceRad.Api.Data.Migrations
                     b.Navigation("Dealer");
                 });
 
+            modelBuilder.Entity("ServiceRad.Api.Data.Assessment", b =>
+                {
+                    b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
+                        .WithOne("Assessment")
+                        .HasForeignKey("ServiceRad.Api.Data.Assessment", "AdviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ServiceRad.Api.Data.AppUser", "Analyst")
+                        .WithMany()
+                        .HasForeignKey("AnalystId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Advice");
+
+                    b.Navigation("Analyst");
+                });
+
             modelBuilder.Entity("ServiceRad.Api.Data.Assignment", b =>
                 {
                     b.HasOne("ServiceRad.Api.Data.Advice", "Advice")
@@ -657,6 +712,8 @@ namespace ServiceRad.Api.Data.Migrations
 
             modelBuilder.Entity("ServiceRad.Api.Data.Advice", b =>
                 {
+                    b.Navigation("Assessment");
+
                     b.Navigation("Assignments");
 
                     b.Navigation("Events");

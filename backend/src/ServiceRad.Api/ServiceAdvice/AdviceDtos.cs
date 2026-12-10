@@ -86,4 +86,7 @@ public record AdviceResponse(
     string AnalystName,
     UserSummary? Technician,
     ReportResponse? Report,
+    AssessmentResponse? Assessment,
     List<AdviceEventResponse> Events);
+
+public record AssessmentResponse(Verdict Verdict, string VerdictLabel, string? Comment, string AnalystName, DateTimeOffset AssessedAt);

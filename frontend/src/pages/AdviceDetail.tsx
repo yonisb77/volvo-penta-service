@@ -1,13 +1,16 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { api } from '../api'
+import { api, type Advice } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails, ReportView } from '../components/AdviceParts'
+import { AssessmentForm } from '../components/AssessmentForm'
 import { EngineHistory } from '../components/EngineHistory'
 import { useLoad } from '../hooks/useLoad'
 
-/** S-4 Rådsdetalj (US-3.2, UC-4 steg 4). Analytikern läser rådet, återrapporten och historiken. */
+/** S-4 Rådsdetalj och bedömning (US-3.2, US-3.3, UC-4). Analytikern läser rådet och bedömer det. */
 export function AdviceDetail() {
   const id = Number(useParams().id)
   const [load, retry] = useLoad(() => api.adviceById(id), String(id))
+  const [updated, setUpdated] = useState<Advice | null>(null)
 
   if (load.state === 'loading') return <p className="empty">Laddar rådet…</p>
   if (load.state === 'error') {
@@ -30,7 +33,7 @@ export function AdviceDetail() {
     )
   }
 
-  const advice = load.data
+  const advice = updated?.id === id ? updated : load.data
   return (
     <>
       <Link to="/rad">← Rådslista</Link>
@@ -65,6 +68,32 @@ export function AdviceDetail() {
                 Ingen återrapport än.{' '}
                 {advice.technician ? `${advice.technician.name} har rådet.` : 'Rådet är inte tilldelat någon tekniker.'}
               </p>
+            )}
+          </div>
+          <div className="panel">
+            <h2>Bedömning</h2>
+            {advice.assessment ? (
+              <dl>
+                <dt>Bedömning</dt>
+                <dd>
+                  <b>{advice.assessment.verdictLabel}</b>
+                </dd>
+                {advice.assessment.comment && (
+                  <>
+                    <dt>Kommentar</dt>
+                    <dd className="pre">{advice.assessment.comment}</dd>
+                  </>
+                )}
+                <dt>Av</dt>
+                <dd>
+                  {advice.assessment.analystName}, {new Date(advice.assessment.assessedAt).toLocaleDateString('sv-SE')}
+                </dd>
+              </dl>
+            ) : advice.report ? (
+              <AssessmentForm advice={advice} onSaved={setUpdated} />
+            ) : (
+              // US-3.3 K2: utan återrapport går rådet inte att bedöma.
+              <p className="empty">Rådet kan bedömas när återrapporten har kommit.</p>
             )}
           </div>
           <div className="panel">

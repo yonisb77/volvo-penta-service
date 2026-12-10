@@ -141,6 +141,22 @@ export interface NewReport {
   hours: number | null
 }
 
+export type Verdict = 'Ratt' | 'Delvis' | 'Fel'
+
+export const verdicts: { value: Verdict; label: string }[] = [
+  { value: 'Ratt', label: 'Rätt' },
+  { value: 'Delvis', label: 'Delvis rätt' },
+  { value: 'Fel', label: 'Fel' },
+]
+
+export interface Assessment {
+  verdict: Verdict
+  verdictLabel: string
+  comment: string | null
+  analystName: string
+  assessedAt: string
+}
+
 export interface Technician {
   id: number
   name: string
@@ -167,6 +183,7 @@ export interface Advice {
   analystName: string
   technician: { id: number; name: string } | null
   report: Report | null
+  assessment: Assessment | null
   events: AdviceEvent[]
 }
 
@@ -252,6 +269,11 @@ export const api = {
     request<Advice>(`/api/advice/${id}/report`, {
       method: 'POST',
       body: JSON.stringify({ ...report, outcome: report.outcome || null }),
+    }),
+  assess: (id: number, verdict: Verdict | '', comment: string) =>
+    request<Advice>(`/api/advice/${id}/assessment`, {
+      method: 'POST',
+      body: JSON.stringify({ verdict: verdict || null, comment }),
     }),
   createAdvice: (advice: NewAdvice) =>
     request<Advice>('/api/advice', { method: 'POST', body: JSON.stringify(advice) }),
