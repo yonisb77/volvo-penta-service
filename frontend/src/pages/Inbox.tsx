@@ -4,12 +4,15 @@ import { useAuth } from '../authContext'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { Due } from '../components/Due'
+import { Skeleton } from '../components/Skeleton'
+import { formatDate } from '../format'
 
 function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string }) {
   const navigate = useNavigate()
   if (rows.length === 0) return <p className="empty">{empty}</p>
   return (
-    <table>
+    <table className="inbox">
       <thead>
         <tr>
           <th>Råd</th>
@@ -34,7 +37,7 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
               <small className="block">{a.typeLabel}</small>
               {/* På mobil visas brådska och svarsdatum här i stället för i egna kolumner. */}
               <small className="show-m">
-                Brådska {a.urgencyLabel.toLowerCase()} · svar senast <span className="nowrap">{a.dueDate}</span>
+                Brådska {a.urgencyLabel.toLowerCase()} · svar senast <span className="nowrap">{formatDate(a.dueDate)}</span>
               </small>
             </td>
             <td className="hide-m">
@@ -45,7 +48,9 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
             <td className="hide-m">
               <UrgencyChip urgency={a.urgency} label={a.urgencyLabel} />
             </td>
-            <td className="hide-m nowrap">{a.dueDate}</td>
+            <td className="hide-m nowrap">
+              <Due date={a.dueDate} status={a.status} overdue={a.overdue} />
+            </td>
             <td className="hide-m">{a.technicianName ?? '–'}</td>
             <td>
               <StatusChip status={a.status} overdue={a.overdue} />
@@ -90,7 +95,11 @@ export function Inbox() {
         </div>
       )}
 
-      {load.state === 'loading' && <p className="empty">Laddar inkorgen…</p>}
+      {load.state === 'loading' && (
+        <div className="panel">
+          <Skeleton lines={5} label="Laddar inkorgen" />
+        </div>
+      )}
       {load.state === 'error' && (
         <div className="panel empty" role="alert">
           <p className="error">Kunde inte hämta inkorgen.</p>

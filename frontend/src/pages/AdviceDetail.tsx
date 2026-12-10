@@ -7,6 +7,8 @@ import { EngineHistory } from '../components/EngineHistory'
 import { ResendForm } from '../components/ResendForm'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { PageSkeleton } from '../components/Skeleton'
+import { formatDate } from '../format'
 
 /**
  * S-4 Rådsdetalj och bedömning (US-3.2, US-3.3, UC-4). Analytikern läser rådet och bedömer det.
@@ -18,7 +20,7 @@ export function AdviceDetail() {
   const [updated, setUpdated] = useState<Advice | null>(null)
   usePageTitle(load.state === 'done' ? load.data.title : 'Råd')
 
-  if (load.state === 'loading') return <p className="empty">Laddar rådet…</p>
+  if (load.state === 'loading') return <PageSkeleton />
   if (load.state === 'error') {
     return (
       <div className="panel empty" role="alert">
@@ -45,7 +47,7 @@ export function AdviceDetail() {
       <Link className="back" to="/rad">← Rådslista</Link>
       <h1 className="spaced">{advice.title}</h1>
       <p className="sub">
-        Råd {advice.id} · skickat {new Date(advice.createdAt).toLocaleDateString('sv-SE')} till {advice.dealer.name}
+        Råd {advice.id} · skickat {formatDate(advice.createdAt)} till {advice.dealer.name}
         {advice.technician && ` · tekniker ${advice.technician.name}`}
       </p>
       {advice.status === 'Avvisat' && advice.rejections[0] && (
@@ -99,7 +101,7 @@ export function AdviceDetail() {
                 )}
                 <dt>Av</dt>
                 <dd>
-                  {advice.assessment.analystName}, {new Date(advice.assessment.assessedAt).toLocaleDateString('sv-SE')}
+                  {advice.assessment.analystName}, {formatDate(advice.assessment.assessedAt)}
                 </dd>
               </dl>
             ) : advice.report ? (

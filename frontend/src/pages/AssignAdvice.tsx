@@ -5,6 +5,8 @@ import { AdviceEvents, AdviceText, EngineDetails } from '../components/AdvicePar
 import { RejectForm } from '../components/RejectForm'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { PageSkeleton } from '../components/Skeleton'
+import { formatDate } from '../format'
 
 function AssignForm({ advice, technicians, onAssigned }: {
   advice: Advice
@@ -79,7 +81,7 @@ export function AssignAdvice() {
   const [saved, setSaved] = useState<string | null>(null)
   usePageTitle(load.state === 'done' ? load.data[0].title : 'Råd')
 
-  if (load.state === 'loading') return <p className="empty">Laddar rådet…</p>
+  if (load.state === 'loading') return <PageSkeleton />
   if (load.state === 'error') {
     return (
       <div className="panel empty" role="alert">
@@ -109,7 +111,7 @@ export function AssignAdvice() {
       <Link className="back" to="/inkorg">← Inkorg</Link>
       <h1 className="spaced">{advice.title}</h1>
       <p className="sub">
-        Råd {advice.id} från {advice.analystName}, Volvo Penta · {new Date(advice.createdAt).toLocaleDateString('sv-SE')}
+        Råd {advice.id} från {advice.analystName}, Volvo Penta · {formatDate(advice.createdAt)}
       </p>
       {saved && (
         <div className="note ok" role="status">

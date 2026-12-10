@@ -4,6 +4,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api, statusLabels, type AdviceListItem, type AdviceStatus, type Dealer } from '../api'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { Due } from '../components/Due'
+import { Skeleton } from '../components/Skeleton'
+import { formatDate } from '../format'
 
 /** "Forsenat" är inget statusvärde i API:t utan ett eget filter (overdue=true). */
 type StatusFilter = '' | 'Forsenat' | AdviceStatus
@@ -127,7 +130,7 @@ export function AdviceList() {
           </select>
         </div>
 
-        {load.state === 'loading' && <p className="empty">Laddar råd…</p>}
+        {load.state === 'loading' && <Skeleton lines={6} label="Laddar råd" />}
         {load.state === 'error' && (
           <div className="empty" role="alert">
             <p className="error">Kunde inte hämta råden.</p>
@@ -159,7 +162,7 @@ export function AdviceList() {
                     {a.outcomeLabel && <small className="block">Utfall: {a.outcomeLabel}</small>}
                     {/* På mobil visas svarsdatumet här i stället för i en egen kolumn. */}
                     <small className="show-m">
-                      Svar senast <span className="nowrap">{a.dueDate}</span>
+                      Svar senast <span className="nowrap">{formatDate(a.dueDate)}</span>
                     </small>
                   </td>
                   <td className="hide-m">{a.typeLabel}</td>
@@ -172,7 +175,9 @@ export function AdviceList() {
                   <td className="hide-m">
                     <UrgencyChip urgency={a.urgency} label={a.urgencyLabel} />
                   </td>
-                  <td className="hide-m nowrap">{a.dueDate}</td>
+                  <td className="hide-m nowrap">
+                    <Due date={a.dueDate} status={a.status} overdue={a.overdue} />
+                  </td>
                   <td>
                     <StatusChip status={a.status} overdue={a.overdue} />
                   </td>
