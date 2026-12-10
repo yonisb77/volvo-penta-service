@@ -52,7 +52,7 @@ public class TechnicianAccountTests(ApiFactory factory) : IClassFixture<ApiFacto
     private async Task<HttpResponseMessage> SetActiveAsync(string chef, int technicianId, bool active)
     {
         var client = await factory.LoginAsAsync(chef);
-        return await client.PutAsJsonAsync($"/api/technicians/{technicianId}/status", new TechnicianStatusRequest(active));
+        return await client.PatchAsJsonAsync($"/api/technicians/{technicianId}", new TechnicianStatusRequest(active));
     }
 
     [Fact]
@@ -120,6 +120,23 @@ public class TechnicianAccountTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal(AdviceStatus.Skickat, advice!.Status);
         Assert.Null(advice.Technician);
         Assert.Contains(advice.Events, e => e.Text == "Tillbaka till inkorgen (Pia Paus inaktiverad)");
+    }
+
+    [Fact]
+    public async Task UC_6_3b_rapporterat_rad_behaller_teknikern()
+    {
+        var created = await CreateAsync("tore.klar@exempel.se", "Tore Klar");
+        var adviceId = await AssignedAdviceAsync(created.Technician.Id);
+        var tore = await ClientAsync("tore.klar@exempel.se", created.TemporaryPassword);
+        (await tore.PostAsJsonAsync($"/api/advice/{adviceId}/report",
+            new ReportRequest("IngetFel", "Allt såg bra ut.", 1m))).EnsureSuccessStatusCode();
+
+        await SetActiveAsync(Jonas, created.Technician.Id, false);
+
+        var analyst = await factory.LoginAsAsync(Analytiker);
+        var advice = await analyst.GetFromJsonAsync<AdviceResponse>($"/api/advice/{adviceId}", ApiFactory.Json);
+        Assert.Equal(AdviceStatus.Rapporterat, advice!.Status);
+        Assert.Equal("Tore Klar", advice.Technician!.Name);
     }
 
     [Fact]

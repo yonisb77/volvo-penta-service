@@ -22,6 +22,13 @@ public static class Seeder
         {
             await SeedAdviceAsync(db);
         }
+        else if (!await db.Reports.AnyAsync())
+        {
+            // Demomiljöer som skapades innan återrapporterna fanns får exemplet i efterhand,
+            // så att analytikern har en rapport att läsa och bedöma och statistiken har underlag.
+            db.Advice.Add(await ReportedExampleAsync(db));
+            await db.SaveChangesAsync();
+        }
     }
 
     private static async Task SeedBaseAsync(AppDbContext db, UserManager<AppUser> users)
@@ -70,46 +77,14 @@ public static class Seeder
     /// </summary>
     private static async Task SeedAdviceAsync(AppDbContext db)
     {
-        var analyst = await db.Users.FirstAsync(u => u.Role == Roles.Analytiker);
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var now = DateTimeOffset.UtcNow;
-
-        Data.Advice Create(string serial, AdviceType type, string title, string description, string check, Urgency urgency, int createdDaysAgo, int dueInDays)
-        {
-            var engine = db.Engines.Include(e => e.Dealer).First(e => e.SerialNumber == serial);
-            var createdAt = now.AddDays(-createdDaysAgo);
-            var advice = new Data.Advice
-            {
-                EngineSerialNumber = serial,
-                DealerId = engine.DealerId,
-                AnalystId = analyst.Id,
-                Type = type,
-                Title = title,
-                Description = description,
-                RecommendedCheck = check,
-                Urgency = urgency,
-                DueDate = today.AddDays(dueInDays),
-                Status = AdviceStatus.Skickat,
-                CreatedAt = createdAt,
-            };
-            advice.Events.Add(new AdviceEvent
-            {
-                UserId = analyst.Id,
-                ToStatus = AdviceStatus.Skickat,
-                Text = $"Skickat till {engine.Dealer!.Name}",
-                At = createdAt,
-            });
-            return advice;
-        }
-
-        var chargeAir = Create("D8-3307719", AdviceType.LaddluftOchAvgas, "Felkod för laddluftstemperatur",
+        var chargeAir = await CreateAsync(db, "D8-3307719", AdviceType.LaddluftOchAvgas, "Felkod för laddluftstemperatur",
             "Återkommande varning för hög laddluftstemperatur, främst vid varmt väder.",
             "Kontrollera laddluftkylaren och slangar för läckage.", Urgency.Normal, 9, 1);
 
         // Ett råd som chefen redan har gett till Lina Ek, så att teknikern har ett uppdrag att visa.
         var chef = await db.Users.FirstAsync(u => u.Email == "jonas.berg@exempel.se");
         var lina = await db.Users.FirstAsync(u => u.Email == "lina.ek@exempel.se");
-        var assignedAt = now.AddDays(-8);
+        var assignedAt = DateTimeOffset.UtcNow.AddDays(-8);
         chargeAir.Status = AdviceStatus.Tilldelat;
         chargeAir.Assignments.Add(new Assignment { TechnicianId = lina.Id, AssignedById = chef.Id, AssignedAt = assignedAt });
         chargeAir.Events.Add(new AdviceEvent
@@ -121,16 +96,40 @@ public static class Seeder
             At = assignedAt,
         });
 
-        // Ett äldre råd med återrapport, så att analytikern har en rapport att läsa (US-3.2).
-        // Peter Holm gjorde kontrollen innan kontot inaktiverades.
-        var peter = await db.Users.FirstAsync(u => u.Email == "peter.holm@exempel.se");
-        var lowCoolant = Create("TAD1385-55102", AdviceType.Kylsystem, "Låg kylvätskenivå",
+        db.Advice.AddRange(
+            chargeAir,
+            await ReportedExampleAsync(db),
+            await CreateAsync(db, "TAD1385-55102", AdviceType.Kylsystem, "Stigande kylvätsketemperatur under last",
+                "Kylvätsketemperaturen har legat 6–8 °C högre än normalt vid hög last de senaste tre veckorna.",
+                "Kontrollera kylvätskenivå, termostat och att kylaren inte är igensatt.", Urgency.Hog, 7, -5),
+            await CreateAsync(db, "D13-2041187", AdviceType.Smorjsystem, "Sjunkande oljetryck vid tomgång",
+                "Oljetrycket vid tomgång har sjunkit från 2,1 till 1,6 bar på en månad.",
+                "Kontrollera oljenivå och oljefilter. Mät oljetrycket med manometer.", Urgency.Normal, 5, 5),
+            await CreateAsync(db, "D16-1188420", AdviceType.Drivlina, "Vibrationer i backslaget",
+                "Vibrationsnivån i backslaget har ökat 30 % sedan förra servicen.",
+                "Kontrollera motorfästen och backslagets oljenivå.", Urgency.Normal, 3, 7),
+            await CreateAsync(db, "TAD883-77016", AdviceType.Branslesystem, "Ojämn varvtalsreglering vid provkörning",
+                "Varvtalet pendlar ±40 varv vid de veckovisa provkörningarna.",
+                "Kontrollera bränslefilter och givare för varvtal.", Urgency.Lag, 19, 21));
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Ett äldre råd med återrapport, så att analytikern har en rapport att läsa (US-3.2).
+    /// Peter Holm gjorde kontrollen innan kontot inaktiverades.
+    /// </summary>
+    private static async Task<Advice> ReportedExampleAsync(AppDbContext db)
+    {
+        var lowCoolant = await CreateAsync(db, "TAD1385-55102", AdviceType.Kylsystem, "Låg kylvätskenivå",
             "Nivågivaren har larmat för låg kylvätskenivå två gånger.",
             "Kontrollera nivå och leta efter läckage.", Urgency.Hog, 40, -38);
-        var reportAssigned = now.AddDays(-40);
+        var chef = await db.Users.FirstAsync(u => u.Email == "jonas.berg@exempel.se");
+        var peter = await db.Users.FirstAsync(u => u.Email == "peter.holm@exempel.se");
+        var now = DateTimeOffset.UtcNow;
+        var assignedAt = now.AddDays(-40);
         var reportSent = now.AddDays(-39);
         lowCoolant.Status = AdviceStatus.Rapporterat;
-        lowCoolant.Assignments.Add(new Assignment { TechnicianId = peter.Id, AssignedById = chef.Id, AssignedAt = reportAssigned });
+        lowCoolant.Assignments.Add(new Assignment { TechnicianId = peter.Id, AssignedById = chef.Id, AssignedAt = assignedAt });
         lowCoolant.Report = new Report
         {
             TechnicianId = peter.Id,
@@ -142,29 +141,44 @@ public static class Seeder
         lowCoolant.Events.Add(new AdviceEvent
         {
             UserId = chef.Id, FromStatus = AdviceStatus.Skickat, ToStatus = AdviceStatus.Tilldelat,
-            Text = "Tilldelat till Peter Holm", At = reportAssigned,
+            Text = "Tilldelat till Peter Holm", At = assignedAt,
         });
         lowCoolant.Events.Add(new AdviceEvent
         {
             UserId = peter.Id, FromStatus = AdviceStatus.Tilldelat, ToStatus = AdviceStatus.Rapporterat,
             Text = "Rapporterat: Fel bekräftat", At = reportSent,
         });
+        return lowCoolant;
+    }
 
-        db.Advice.AddRange(
-            chargeAir,
-            lowCoolant,
-            Create("TAD1385-55102", AdviceType.Kylsystem, "Stigande kylvätsketemperatur under last",
-                "Kylvätsketemperaturen har legat 6–8 °C högre än normalt vid hög last de senaste tre veckorna.",
-                "Kontrollera kylvätskenivå, termostat och att kylaren inte är igensatt.", Urgency.Hog, 7, -5),
-            Create("D13-2041187", AdviceType.Smorjsystem, "Sjunkande oljetryck vid tomgång",
-                "Oljetrycket vid tomgång har sjunkit från 2,1 till 1,6 bar på en månad.",
-                "Kontrollera oljenivå och oljefilter. Mät oljetrycket med manometer.", Urgency.Normal, 5, 5),
-            Create("D16-1188420", AdviceType.Drivlina, "Vibrationer i backslaget",
-                "Vibrationsnivån i backslaget har ökat 30 % sedan förra servicen.",
-                "Kontrollera motorfästen och backslagets oljenivå.", Urgency.Normal, 3, 7),
-            Create("TAD883-77016", AdviceType.Branslesystem, "Ojämn varvtalsreglering vid provkörning",
-                "Varvtalet pendlar ±40 varv vid de veckovisa provkörningarna.",
-                "Kontrollera bränslefilter och givare för varvtal.", Urgency.Lag, 19, 21));
-        await db.SaveChangesAsync();
+    private static async Task<Advice> CreateAsync(
+        AppDbContext db, string serial, AdviceType type, string title, string description, string check,
+        Urgency urgency, int createdDaysAgo, int dueInDays)
+    {
+        var analyst = await db.Users.FirstAsync(u => u.Role == Roles.Analytiker);
+        var engine = await db.Engines.Include(e => e.Dealer).FirstAsync(e => e.SerialNumber == serial);
+        var createdAt = DateTimeOffset.UtcNow.AddDays(-createdDaysAgo);
+        var advice = new Advice
+        {
+            EngineSerialNumber = serial,
+            DealerId = engine.DealerId,
+            AnalystId = analyst.Id,
+            Type = type,
+            Title = title,
+            Description = description,
+            RecommendedCheck = check,
+            Urgency = urgency,
+            DueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(dueInDays),
+            Status = AdviceStatus.Skickat,
+            CreatedAt = createdAt,
+        };
+        advice.Events.Add(new AdviceEvent
+        {
+            UserId = analyst.Id,
+            ToStatus = AdviceStatus.Skickat,
+            Text = $"Skickat till {engine.Dealer!.Name}",
+            At = createdAt,
+        });
+        return advice;
     }
 }

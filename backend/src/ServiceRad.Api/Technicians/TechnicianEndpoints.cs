@@ -31,7 +31,7 @@ public static class TechnicianEndpoints
         var group = app.MapGroup("/api/technicians").RequireAuthorization(Policies.Chef);
         group.MapGet("/", ListAsync);
         group.MapPost("/", CreateAsync);
-        group.MapPut("/{id:int}/status", SetStatusAsync);
+        group.MapPatch("/{id:int}", SetStatusAsync);
     }
 
     private static async Task<IResult> ListAsync(ClaimsPrincipal user, AppDbContext db)
@@ -143,19 +143,15 @@ public static class TechnicianEndpoints
 
     private static async Task ReturnToInboxAsync(AppDbContext db, AppUser technician, int chefId, DateTimeOffset now)
     {
+        // Bara pågående råd flyttas. Rapporterade råd behåller teknikern, så att det syns vem som gjorde kontrollen.
         var assignments = await db.Assignments
             .Include(x => x.Advice)
-            .Where(x => x.Active && x.TechnicianId == technician.Id)
+            .Where(x => x.Active && x.TechnicianId == technician.Id && x.Advice!.Status == AdviceStatus.Tilldelat)
             .ToListAsync();
         foreach (var assignment in assignments)
         {
             assignment.Active = false;
             var advice = assignment.Advice!;
-            if (advice.Status != AdviceStatus.Tilldelat)
-            {
-                continue;
-            }
-
             db.AdviceEvents.Add(new AdviceEvent
             {
                 AdviceId = advice.Id,

@@ -164,14 +164,14 @@ Alla endpoints utom inloggningen kräver en giltig token. Utan token är svaret 
 | GET | /api/advice/{id} | Alla | 200 med rådet, motorn, återrapport och bedömning. 404 om rådet inte hör till användaren |
 | PUT | /api/advice/{id} | Analytiker | 200. Ändrar rubrik, beskrivning, brådska och svarsdatum innan rådet är rapporterat. 403 för andra roller |
 | PUT | /api/advice/{id}/assignment | Chef | 200 och status Tilldelat. 404 om rådet eller teknikern hör till en annan återförsäljare |
-| POST | /api/advice/{id}/rejection | Chef | 200 och status Avvisat. 400 om orsaken saknas |
-| POST | /api/advice/{id}/resend | Analytiker | 200 och status Skickat hos den nya återförsäljaren. 409 om rådet inte är avvisat |
+| POST | /api/advice/{id}/rejection | Chef | 200 och status Avvisat. 400 om orsaken saknas. 409 om rådet redan är rapporterat |
+| POST | /api/advice/{id}/resend | Analytiker | 200 och status Skickat hos den nya återförsäljaren. 409 om rådet inte är avvisat, eller om det skickas till samma återförsäljare som avvisade det utan bekräftelse |
 | POST | /api/advice/{id}/report | Tekniker | 201 och status Rapporterat. Utfall, vad som gjordes och tidsåtgång. 400 om fält saknas. 403 om det redan finns en rapport. 404 om rådet inte är tilldelat teknikern |
 | POST | /api/advice/{id}/assessment | Analytiker | 201 och status Stängt. 409 om rådet saknar återrapport. 403 för andra roller |
 | GET | /api/stats | Analytiker | 200 med svarsgrad och träffsäkerhet per typ av råd för de senaste 90 dagarna |
 | GET | /api/technicians | Chef | 200 med teknikerna hos chefens återförsäljare |
-| POST | /api/technicians | Chef | 201. Kontot kopplas till chefens återförsäljare |
-| PATCH | /api/technicians/{id} | Chef | 200. Aktiverar eller inaktiverar kontot. 404 om teknikern hör till en annan återförsäljare |
+| POST | /api/technicians | Chef | 201 med ett tillfälligt lösenord som visas en gång. Kontot kopplas till chefens återförsäljare. 400 om namn saknas eller e-posten är ogiltig eller redan används |
+| PATCH | /api/technicians/{id} | Chef | 200. Aktiverar eller inaktiverar kontot. Vid inaktivering går pågående råd tillbaka till inkorgen. 404 om teknikern hör till en annan återförsäljare |
 
 ## Behörighetsmatris
 

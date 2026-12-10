@@ -108,10 +108,10 @@ def main():
     login("roktest@exempel.se", created["temporaryPassword"])
     third = new_advice("Röktest inaktivera")
     call("PUT", f"/api/advice/{third}/assignment", jonas, {"technicianId": tech_id})
-    call("PUT", f"/api/technicians/{tech_id}/status", jonas, {"active": False})
+    call("PATCH", f"/api/technicians/{tech_id}", jonas, {"active": False})
     back = call("GET", f"/api/advice/{third}", jonas)
     assert back["status"] == "Skickat", "rådet gick inte tillbaka till inkorgen"
-    call("PUT", f"/api/technicians/{tech_id}/status", jonas, {"active": True})
+    call("PATCH", f"/api/technicians/{tech_id}", jonas, {"active": True})
 
     # Roller och andras data.
     call("GET", "/api/stats", jonas, expect=403)

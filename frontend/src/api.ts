@@ -296,7 +296,7 @@ export const api = {
       body: JSON.stringify({ name, email }),
     }),
   setTechnicianActive: (id: number, active: boolean) =>
-    request<Technician>(`/api/technicians/${id}/status`, { method: 'PUT', body: JSON.stringify({ active }) }),
+    request<Technician>(`/api/technicians/${id}`, { method: 'PATCH', body: JSON.stringify({ active }) }),
   assign: (id: number, technicianId: number) =>
     request<Advice>(`/api/advice/${id}/assignment`, { method: 'PUT', body: JSON.stringify({ technicianId }) }),
   report: (id: number, report: NewReport) =>
