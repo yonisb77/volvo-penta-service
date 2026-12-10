@@ -66,7 +66,7 @@ public static class Seeder
 
     /// <summary>
     /// Påhittade råd, samma som i prototypen. Datumen räknas från i dag så att det alltid
-    /// finns ett försenat råd att visa. Återrapporter läggs till med US-3.1.
+    /// finns ett försenat råd att visa, och ett råd med återrapport som analytikern kan bedöma.
     /// </summary>
     private static async Task SeedAdviceAsync(AppDbContext db)
     {

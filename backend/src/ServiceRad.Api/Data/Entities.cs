@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Identity;
 namespace ServiceRad.Api.Data;
 
 // Domänmodellen i docs/06-teknisk-plan.md. Grunddatan är återförsäljare,
-// användare och motorer. Råden kommer från US-1.1. Tilldelningar och
-// återrapporter läggs till med sina stories.
+// användare och motorer. Ett råd har tilldelningar, händelser och avvisningar,
+// och högst en återrapport och en bedömning.
 
 public static class Roles
 {
