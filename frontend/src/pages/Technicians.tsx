@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, api, type Technician } from '../api'
-import { useAuth } from '../auth'
+import { useAuth } from '../authContext'
 import { useLoad } from '../hooks/useLoad'
 
 const byName = (a: Technician, b: Technician) => a.name.localeCompare(b.name, 'sv')

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
-import { startPage, useAuth } from '../auth'
+import { startPage, useAuth } from '../authContext'
 
 // Påhittade testkonton från backendens testdata. Visas i utvecklingsläge och i demomiljön
 // (VITE_SHOW_DEMO=true i Dockerfile). Samma konton står i README.
