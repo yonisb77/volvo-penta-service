@@ -7,6 +7,7 @@ import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { PageSkeleton } from '../components/Skeleton'
 import { formatDate } from '../format'
+import { useToast } from '../toastContext'
 
 function AssignForm({ advice, technicians, onAssigned }: {
   advice: Advice
@@ -78,7 +79,7 @@ export function AssignAdvice() {
   const id = Number(useParams().id)
   const [load, retry] = useLoad(() => Promise.all([api.adviceById(id), api.technicians()]), String(id))
   const [updated, setUpdated] = useState<Advice | null>(null)
-  const [saved, setSaved] = useState<string | null>(null)
+  const toast = useToast()
   usePageTitle(load.state === 'done' ? load.data[0].title : 'Råd')
 
   if (load.state === 'loading') return <PageSkeleton />
@@ -113,11 +114,6 @@ export function AssignAdvice() {
       <p className="sub">
         Råd {advice.id} från {advice.analystName}, Volvo Penta · {formatDate(advice.createdAt)}
       </p>
-      {saved && (
-        <div className="note ok" role="status">
-          {saved}
-        </div>
-      )}
       <div className="row cols">
         <div className="col stack">
           <div className="panel">
@@ -139,7 +135,7 @@ export function AssignAdvice() {
                 technicians={technicians}
                 onAssigned={(a) => {
                   setUpdated(a)
-                  setSaved(`Rådet är tilldelat till ${a.technician?.name}.`)
+                  toast(`Rådet är tilldelat till ${a.technician?.name}.`)
                 }}
               />
             ) : (
@@ -153,7 +149,7 @@ export function AssignAdvice() {
                 advice={advice}
                 onRejected={(a) => {
                   setUpdated(a)
-                  setSaved('Rådet är avvisat och skickat tillbaka till analytikern.')
+                  toast('Rådet är avvisat och skickat tillbaka till analytikern.')
                 }}
               />
             </div>

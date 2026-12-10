@@ -4,6 +4,8 @@ import { useAuth } from '../authContext'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { Skeleton } from '../components/Skeleton'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { useToast } from '../toastContext'
 
 const byName = (a: Technician, b: Technician) => a.name.localeCompare(b.name, 'sv')
 
@@ -73,7 +75,10 @@ export function Technicians() {
   const [load, retry] = useLoad(() => api.technicians(), 'technicians')
   usePageTitle('Tekniker')
   const [changed, setChanged] = useState<Technician[] | null>(null)
-  const [message, setMessage] = useState<{ text: string; password?: string } | null>(null)
+  // Det tillfälliga lösenordet visas tills chefen stänger rutan, eftersom det bara visas en gång.
+  const [created, setCreated] = useState<{ name: string; password: string } | null>(null)
+  const [confirming, setConfirming] = useState<Technician | null>(null)
+  const toast = useToast()
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
 
@@ -84,20 +89,13 @@ export function Technicians() {
   }
 
   async function toggle(technician: Technician) {
-    if (technician.active) {
-      // UC-6 3b: pågående råd går tillbaka till inkorgen.
-      const back =
-        technician.ongoingCount === 0
-          ? ''
-          : ` ${technician.ongoingCount === 1 ? '1 pågående råd går' : `${technician.ongoingCount} pågående råd går`} tillbaka till inkorgen.`
-      if (!window.confirm(`Inaktivera ${technician.name}?${back}`)) return
-    }
+    setConfirming(null)
     setError(null)
     setBusyId(technician.id)
     try {
       const updated = await api.setTechnicianActive(technician.id, !technician.active)
       replace(updated)
-      setMessage({ text: `${updated.name} är ${updated.active ? 'aktiverad' : 'inaktiverad'}.` })
+      toast(`${updated.name} är ${updated.active ? 'aktiverad' : 'inaktiverad'}.`)
     } catch {
       setError(`Kunde inte ändra kontot för ${technician.name}. Försök igen.`)
     } finally {
@@ -110,17 +108,50 @@ export function Technicians() {
       <h1>Tekniker</h1>
       <p className="sub">Konton för teknikerna hos {user?.dealer?.name ?? 'er återförsäljare'}.</p>
 
-      {message && (
-        <div className="note ok" role="status">
-          {message.text}
-          {message.password && (
-            <>
-              {' '}
-              Tillfälligt lösenord: <code>{message.password}</code>. Det visas bara nu.
-            </>
-          )}
+      {created && (
+        <div className="note ok credential" role="status">
+          <div>
+            <b>{created.name} är tillagd.</b> Lämna det tillfälliga lösenordet till teknikern. Det visas bara nu.
+          </div>
+          <div className="credential-row">
+            <code>{created.password}</code>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                void navigator.clipboard?.writeText(created.password)
+                toast('Lösenordet är kopierat.')
+              }}
+            >
+              Kopiera
+            </button>
+            <button type="button" className="btn" onClick={() => setCreated(null)}>
+              Klar
+            </button>
+          </div>
         </div>
       )}
+
+      {/* UC-6 3b: pågående råd går tillbaka till inkorgen. */}
+      <ConfirmDialog
+        open={confirming !== null}
+        title={`Inaktivera ${confirming?.name ?? ''}?`}
+        confirmLabel="Inaktivera"
+        danger
+        onConfirm={() => confirming && void toggle(confirming)}
+        onCancel={() => setConfirming(null)}
+      >
+        <p>Teknikern kan inte logga in längre och kan inte väljas när ett råd fördelas.</p>
+        {confirming && confirming.ongoingCount > 0 && (
+          <p>
+            <b>
+              {confirming.ongoingCount === 1 ? '1 pågående råd' : `${confirming.ongoingCount} pågående råd`}
+            </b>{' '}
+            går tillbaka till inkorgen som otilldelade.
+          </p>
+        )}
+        <p className="sub">Kontot kan aktiveras igen senare.</p>
+      </ConfirmDialog>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -172,7 +203,7 @@ export function Technicians() {
                           <button
                             className={t.active ? 'btn danger' : 'btn'}
                             disabled={busyId === t.id}
-                            onClick={() => void toggle(t)}
+                            onClick={() => (t.active ? setConfirming(t) : void toggle(t))}
                           >
                             {t.active ? 'Inaktivera' : 'Aktivera'}
                           </button>
@@ -188,7 +219,7 @@ export function Technicians() {
           <NewTechnicianForm
             onCreated={(technician, password) => {
               replace(technician)
-              setMessage({ text: `${technician.name} är tillagd.`, password })
+              setCreated({ name: technician.name, password })
             }}
           />
         </div>

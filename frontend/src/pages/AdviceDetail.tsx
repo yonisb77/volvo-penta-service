@@ -9,6 +9,7 @@ import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { PageSkeleton } from '../components/Skeleton'
 import { formatDate } from '../format'
+import { useToast } from '../toastContext'
 
 /**
  * S-4 Rådsdetalj och bedömning (US-3.2, US-3.3, UC-4). Analytikern läser rådet och bedömer det.
@@ -18,6 +19,7 @@ export function AdviceDetail() {
   const id = Number(useParams().id)
   const [load, retry] = useLoad(() => api.adviceById(id), String(id))
   const [updated, setUpdated] = useState<Advice | null>(null)
+  const toast = useToast()
   usePageTitle(load.state === 'done' ? load.data.title : 'Råd')
 
   if (load.state === 'loading') return <PageSkeleton />
@@ -54,7 +56,13 @@ export function AdviceDetail() {
         <div className="panel spaced-bottom">
           <h2>Avvisat av återförsäljaren</h2>
           <RejectionNote rejection={advice.rejections[0]} />
-          <ResendForm advice={advice} onSent={setUpdated} />
+          <ResendForm
+            advice={advice}
+            onSent={(a) => {
+              setUpdated(a)
+              toast(`Rådet är skickat till ${a.dealer.name}.`)
+            }}
+          />
         </div>
       )}
       <div className="row cols">
@@ -105,7 +113,13 @@ export function AdviceDetail() {
                 </dd>
               </dl>
             ) : advice.report ? (
-              <AssessmentForm advice={advice} onSaved={setUpdated} />
+              <AssessmentForm
+                advice={advice}
+                onSaved={(a) => {
+                  setUpdated(a)
+                  toast('Bedömningen är sparad och rådet är stängt.')
+                }}
+              />
             ) : (
               // US-3.3 K2: utan återrapport går rådet inte att bedöma.
               <p className="empty">Rådet kan bedömas när återrapporten har kommit.</p>
