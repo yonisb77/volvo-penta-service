@@ -41,7 +41,7 @@ public static class TechnicianEndpoints
             return Results.Ok(Array.Empty<TechnicianResponse>());
         }
 
-        var technicians = await Technicians(db, dealerId).OrderBy(u => u.Name).ToListAsync();
+        var technicians = await Technicians(db, dealerId).ToListAsync();
         return Results.Ok(technicians);
     }
 
@@ -99,7 +99,7 @@ public static class TechnicianEndpoints
             });
         }
 
-        var created = await Technicians(db, dealerId).FirstAsync(t => t.Id == technician.Id);
+        var created = await Technicians(db, dealerId, technician.Id).FirstAsync();
         return Results.Created($"/api/technicians/{technician.Id}", new CreatedTechnicianResponse(created, password));
     }
 
@@ -137,7 +137,7 @@ public static class TechnicianEndpoints
             await users.UpdateSecurityStampAsync(technician);
         }
 
-        var response = await Technicians(db, dealerId).FirstAsync(t => t.Id == id);
+        var response = await Technicians(db, dealerId, id).FirstAsync();
         return Results.Ok(response);
     }
 
@@ -169,9 +169,15 @@ public static class TechnicianEndpoints
         }
     }
 
-    private static IQueryable<TechnicianResponse> Technicians(AppDbContext db, int dealerId) =>
+    /// <summary>
+    /// Teknikerna hos återförsäljaren sorterade på namn, eller bara en om id anges. Filter och
+    /// sortering måste ligga före Select, eftersom SQL Server och PostgreSQL inte kan översätta
+    /// villkor på ett record till SQL.
+    /// </summary>
+    private static IQueryable<TechnicianResponse> Technicians(AppDbContext db, int dealerId, int? id = null) =>
         db.Users
-            .Where(u => u.Role == Roles.Tekniker && u.DealerId == dealerId)
+            .Where(u => u.Role == Roles.Tekniker && u.DealerId == dealerId && (id == null || u.Id == id))
+            .OrderBy(u => u.Name)
             .Select(u => new TechnicianResponse(
                 u.Id,
                 u.Name,

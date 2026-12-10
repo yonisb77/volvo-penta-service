@@ -65,15 +65,12 @@ jobs:
             -e Seed__Demo=true \
             servicerad
           for i in $(seq 1 30); do curl -fs http://localhost:8080/api/health && break; sleep 2; done
-      - name: Logga in som analytiker, hämta råden och React-appen
-        run: |
-          token=$(curl -fsS -X POST http://localhost:8080/api/auth/login \
-            -H 'Content-Type: application/json' \
-            -d '{"email":"sara.lindqvist@exempel.se","password":"Demo123!"}' | jq -r .token)
-          count=$(curl -fsS http://localhost:8080/api/advice -H "Authorization: Bearer $token" | jq length)
-          echo "Antal råd: $count"
-          test "$count" -ge 5
-          curl -fsS http://localhost:8080/rad/nytt | grep -q 'id="root"'
+      # Integrationstesterna kör mot en databas i minnet. Röktestet går igenom hela kedjan
+      # med alla roller mot PostgreSQL, så att frågor som inte går att översätta till SQL fångas.
+      - name: Röktest av hela kedjan mot PostgreSQL
+        run: python3 .github/scripts/smoke.py http://localhost:8080
+      - name: Hämta React-appen
+        run: curl -fsS http://localhost:8080/rad/nytt | grep -q 'id="root"'
       - name: Visa loggen om något gick fel
         if: failure()
         run: docker logs app
