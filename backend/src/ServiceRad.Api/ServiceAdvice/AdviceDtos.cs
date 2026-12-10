@@ -95,4 +95,10 @@ public record RejectionResponse(string Reason, string DealerName, string Rejecte
 
 public record RejectRequest(string? Reason);
 
+/// <summary>
+/// Skicka om ett avvisat råd (US-1.5). ConfirmSameDealer krävs om rådet skickas till samma
+/// återförsäljare som avvisade det (UC-5 felflöde 5b).
+/// </summary>
+public record ResendRequest(int? DealerId, bool ConfirmSameDealer = false);
+
 public record AssessmentResponse(Verdict Verdict, string VerdictLabel, string? Comment, string AnalystName, DateTimeOffset AssessedAt);
