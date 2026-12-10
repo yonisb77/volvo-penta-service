@@ -4,6 +4,8 @@ import type { Me, Role } from './api'
 export interface AuthState {
   user: Me | null
   loading: boolean
+  /** Sant när användaren har loggats ut för att inloggningen gått ut. */
+  expired: boolean
   login: (email: string, password: string) => Promise<Me>
   logout: () => void
 }
