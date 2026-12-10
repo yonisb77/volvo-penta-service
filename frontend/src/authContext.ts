@@ -8,6 +8,8 @@ export interface AuthState {
   expired: boolean
   login: (email: string, password: string) => Promise<Me>
   logout: () => void
+  /** Anropas när det tillfälliga lösenordet är bytt. */
+  passwordChanged: () => void
 }
 
 export const AuthContext = createContext<AuthState | null>(null)
@@ -18,6 +20,9 @@ export const startPage: Record<Role, string> = {
   Chef: '/inkorg',
   Tekniker: '/uppdrag',
 }
+
+/** Sidan där en ny tekniker byter det tillfälliga lösenordet. */
+export const PASSWORD_PAGE = '/byt-losenord'
 
 export function useAuth() {
   const context = useContext(AuthContext)

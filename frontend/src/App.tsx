@@ -2,11 +2,12 @@ import type { ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { Role } from './api'
 import { AuthProvider } from './auth'
-import { startPage, useAuth } from './authContext'
+import { PASSWORD_PAGE, startPage, useAuth } from './authContext'
 import { BootScreen } from './components/BootScreen'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { LogoMark } from './components/Logo'
 import { AdviceDetail } from './pages/AdviceDetail'
+import { ChangePassword } from './pages/ChangePassword'
 import { AdviceList } from './pages/AdviceList'
 import { AssignAdvice } from './pages/AssignAdvice'
 import { Inbox } from './pages/Inbox'
@@ -25,6 +26,7 @@ function RequireRole({ role }: { role: Role }) {
 
   if (loading) return <BootScreen />
   if (!user) return <Navigate to="/logga-in" replace state={{ from: location.pathname }} />
+  if (user.mustChangePassword) return <Navigate to={PASSWORD_PAGE} replace />
   if (user.role !== role) return <Navigate to={startPage[user.role]} replace />
   return <Outlet />
 }
@@ -104,6 +106,7 @@ function Layout() {
 function Home() {
   const { user, loading } = useAuth()
   if (loading) return <BootScreen />
+  if (user?.mustChangePassword) return <Navigate to={PASSWORD_PAGE} replace />
   return <Navigate to={user ? startPage[user.role] : '/logga-in'} replace />
 }
 
@@ -112,6 +115,7 @@ function CatchAll() {
   const { user, loading } = useAuth()
   if (loading) return <BootScreen />
   if (!user) return <Navigate to="/logga-in" replace />
+  if (user.mustChangePassword) return <Navigate to={PASSWORD_PAGE} replace />
   return (
     <Shell>
       <NotFound />
@@ -126,6 +130,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/logga-in" element={<Login />} />
+            <Route path={PASSWORD_PAGE} element={<ChangePassword />} />
             <Route element={<RequireRole role="Analytiker" />}>
               <Route element={<Layout />}>
                 <Route path="/rad" element={<AdviceList />} />

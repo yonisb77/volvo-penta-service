@@ -38,6 +38,9 @@ public class AppUser : IdentityUser<int>
     public Dealer? Dealer { get; set; }
 
     public bool Active { get; set; } = true;
+
+    /// <summary>Sant när kontot har ett tillfälligt lösenord som chefen har skapat.</summary>
+    public bool MustChangePassword { get; set; }
 }
 
 public enum EngineUse

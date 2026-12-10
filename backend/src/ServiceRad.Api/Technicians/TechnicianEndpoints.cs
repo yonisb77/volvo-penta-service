@@ -88,6 +88,7 @@ public static class TechnicianEndpoints
             Role = Roles.Tekniker,
             DealerId = dealerId,
             Active = true,
+            MustChangePassword = true,
         };
         var password = TemporaryPassword();
         var result = await users.CreateAsync(technician, password);

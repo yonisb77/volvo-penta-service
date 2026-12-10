@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
-import { startPage, useAuth } from '../authContext'
+import { PASSWORD_PAGE, startPage, useAuth } from '../authContext'
 import { Logo } from '../components/Logo'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useServerWake } from '../hooks/useServerWake'
@@ -57,7 +57,7 @@ export function Login() {
   const [busy, setBusy] = useState(false)
   usePageTitle('Logga in')
 
-  if (user) return <Navigate to={startPage[user.role]} replace />
+  if (user) return <Navigate to={user.mustChangePassword ? PASSWORD_PAGE : startPage[user.role]} replace />
 
   async function signIn(address: string, secret: string) {
     setError(null)
@@ -65,7 +65,7 @@ export function Login() {
     try {
       const me = await login(address, secret)
       const from = (location.state as { from?: string } | null)?.from
-      navigate(from ?? startPage[me.role], { replace: true })
+      navigate(me.mustChangePassword ? PASSWORD_PAGE : (from ?? startPage[me.role]), { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Kunde inte nå servern. Försök igen.')
     } finally {
