@@ -121,8 +121,38 @@ public static class Seeder
             At = assignedAt,
         });
 
+        // Ett äldre råd med återrapport, så att analytikern har en rapport att läsa (US-3.2).
+        // Peter Holm gjorde kontrollen innan kontot inaktiverades.
+        var peter = await db.Users.FirstAsync(u => u.Email == "peter.holm@exempel.se");
+        var lowCoolant = Create("TAD1385-55102", AdviceType.Kylsystem, "Låg kylvätskenivå",
+            "Nivågivaren har larmat för låg kylvätskenivå två gånger.",
+            "Kontrollera nivå och leta efter läckage.", Urgency.Hog, 40, -38);
+        var reportAssigned = now.AddDays(-40);
+        var reportSent = now.AddDays(-39);
+        lowCoolant.Status = AdviceStatus.Rapporterat;
+        lowCoolant.Assignments.Add(new Assignment { TechnicianId = peter.Id, AssignedById = chef.Id, AssignedAt = reportAssigned });
+        lowCoolant.Report = new Report
+        {
+            TechnicianId = peter.Id,
+            Outcome = Outcome.FelBekraftat,
+            Action = "Läckande slangklämma vid kylaren, nivån var 2 liter under min. Bytte slangklämma och fyllde på kylvätska.",
+            Hours = 1.5m,
+            SentAt = reportSent,
+        };
+        lowCoolant.Events.Add(new AdviceEvent
+        {
+            UserId = chef.Id, FromStatus = AdviceStatus.Skickat, ToStatus = AdviceStatus.Tilldelat,
+            Text = "Tilldelat till Peter Holm", At = reportAssigned,
+        });
+        lowCoolant.Events.Add(new AdviceEvent
+        {
+            UserId = peter.Id, FromStatus = AdviceStatus.Tilldelat, ToStatus = AdviceStatus.Rapporterat,
+            Text = "Rapporterat: Fel bekräftat", At = reportSent,
+        });
+
         db.Advice.AddRange(
             chargeAir,
+            lowCoolant,
             Create("TAD1385-55102", AdviceType.Kylsystem, "Stigande kylvätsketemperatur under last",
                 "Kylvätsketemperaturen har legat 6–8 °C högre än normalt vid hög last de senaste tre veckorna.",
                 "Kontrollera kylvätskenivå, termostat och att kylaren inte är igensatt.", Urgency.Hog, 7, -5),
