@@ -16,6 +16,7 @@ import { TaskView } from './pages/TaskView'
 import { NewAdvice } from './pages/NewAdvice'
 import { NotFound } from './pages/NotFound'
 import { Technicians } from './pages/Technicians'
+import { Toaster } from './components/Toaster'
 
 /** Skickar den som inte är inloggad till inloggningen (US-4.1 K3) och fel roll till sin egen startsida. */
 function RequireRole({ role }: { role: Role }) {
@@ -121,33 +122,35 @@ function CatchAll() {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/logga-in" element={<Login />} />
-          <Route element={<RequireRole role="Analytiker" />}>
-            <Route element={<Layout />}>
-              <Route path="/rad" element={<AdviceList />} />
-              <Route path="/rad/:id" element={<AdviceDetail />} />
-              <Route path="/rad/nytt" element={<NewAdvice />} />
+      <Toaster>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/logga-in" element={<Login />} />
+            <Route element={<RequireRole role="Analytiker" />}>
+              <Route element={<Layout />}>
+                <Route path="/rad" element={<AdviceList />} />
+                <Route path="/rad/:id" element={<AdviceDetail />} />
+                <Route path="/rad/nytt" element={<NewAdvice />} />
+              </Route>
             </Route>
-          </Route>
-          <Route element={<RequireRole role="Chef" />}>
-            <Route element={<Layout />}>
-              <Route path="/inkorg" element={<Inbox />} />
-              <Route path="/inkorg/:id" element={<AssignAdvice />} />
-              <Route path="/tekniker" element={<Technicians />} />
+            <Route element={<RequireRole role="Chef" />}>
+              <Route element={<Layout />}>
+                <Route path="/inkorg" element={<Inbox />} />
+                <Route path="/inkorg/:id" element={<AssignAdvice />} />
+                <Route path="/tekniker" element={<Technicians />} />
+              </Route>
             </Route>
-          </Route>
-          <Route element={<RequireRole role="Tekniker" />}>
-            <Route element={<Layout />}>
-              <Route path="/uppdrag" element={<MyTasks />} />
-              <Route path="/uppdrag/:id" element={<TaskView />} />
+            <Route element={<RequireRole role="Tekniker" />}>
+              <Route element={<Layout />}>
+                <Route path="/uppdrag" element={<MyTasks />} />
+                <Route path="/uppdrag/:id" element={<TaskView />} />
+              </Route>
             </Route>
-          </Route>
-          <Route path="/" element={<Home />} />
-          <Route path="*" element={<CatchAll />} />
-        </Routes>
-      </BrowserRouter>
+            <Route path="/" element={<Home />} />
+            <Route path="*" element={<CatchAll />} />
+          </Routes>
+        </BrowserRouter>
+      </Toaster>
     </AuthProvider>
   )
 }
