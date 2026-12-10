@@ -4,9 +4,13 @@ import { api, type Advice } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails, RejectionNote, ReportView } from '../components/AdviceParts'
 import { AssessmentForm } from '../components/AssessmentForm'
 import { EngineHistory } from '../components/EngineHistory'
+import { ResendForm } from '../components/ResendForm'
 import { useLoad } from '../hooks/useLoad'
 
-/** S-4 Rådsdetalj och bedömning (US-3.2, US-3.3, UC-4). Analytikern läser rådet och bedömer det. */
+/**
+ * S-4 Rådsdetalj och bedömning (US-3.2, US-3.3, UC-4). Analytikern läser rådet och bedömer det.
+ * Ett avvisat råd visar orsaken och kan skickas om (US-1.5, UC-5).
+ */
 export function AdviceDetail() {
   const id = Number(useParams().id)
   const [load, retry] = useLoad(() => api.adviceById(id), String(id))
@@ -46,6 +50,7 @@ export function AdviceDetail() {
         <div className="panel spaced-bottom">
           <h2>Avvisat av återförsäljaren</h2>
           <RejectionNote rejection={advice.rejections[0]} />
+          <ResendForm advice={advice} onSent={setUpdated} />
         </div>
       )}
       <div className="row cols">

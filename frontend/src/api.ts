@@ -283,6 +283,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ verdict: verdict || null, comment }),
     }),
+  resend: (id: number, dealerId: number, confirmSameDealer: boolean) =>
+    request<Advice>(`/api/advice/${id}/resend`, {
+      method: 'POST',
+      body: JSON.stringify({ dealerId, confirmSameDealer }),
+    }),
   reject: (id: number, reason: string) =>
     request<Advice>(`/api/advice/${id}/rejection`, { method: 'POST', body: JSON.stringify({ reason }) }),
   createAdvice: (advice: NewAdvice) =>

@@ -27,6 +27,9 @@ public static class AdviceEndpoints
         // Chefen avvisar ett råd som hamnat fel, bara hos sin egen återförsäljare (US-2.3).
         group.MapPost("/{id:int}/rejection", RejectAsync).RequireAuthorization(Policies.Chef);
 
+        // Analytikern skickar om ett avvisat råd (US-1.5).
+        group.MapPost("/{id:int}/resend", ResendAsync).RequireAuthorization(Policies.Analytiker);
+
         // Bara analytikern skapar råd. Andra roller får 403 (behörighetsmatrisen i docs/06).
         group.MapPost("/", CreateAsync).RequireAuthorization(Policies.Analytiker);
     }
@@ -87,6 +90,9 @@ public static class AdviceEndpoints
 
     private static async Task<IResult> RejectAsync(int id, RejectRequest request, ClaimsPrincipal user, AdviceService service) =>
         await ChangeResponse(await service.RejectAsync(user, id, request), id, user, service, created: false);
+
+    private static async Task<IResult> ResendAsync(int id, ResendRequest request, ClaimsPrincipal user, AdviceService service) =>
+        await ChangeResponse(await service.ResendAsync(user, id, request), id, user, service, created: false);
 
     private static async Task<IResult> ChangeResponse(ChangeResult result, int id, ClaimsPrincipal user, AdviceService service, bool created) =>
         result.Outcome switch

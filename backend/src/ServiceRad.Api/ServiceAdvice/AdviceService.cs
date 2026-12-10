@@ -569,6 +569,55 @@ public class AdviceService(AppDbContext db, TimeProvider clock)
         return new ChangeResult(ChangeOutcome.Ok);
     }
 
+    /// <summary>
+    /// UC-5 steg 5–6: analytikern skickar om ett avvisat råd till en annan återförsäljare (US-1.5).
+    /// Rådet får status Skickat hos den nya, och den första ser det inte längre (K2).
+    /// </summary>
+    public async Task<ChangeResult> ResendAsync(ClaimsPrincipal analyst, int adviceId, ResendRequest request)
+    {
+        var advice = await Visible(analyst)
+            .Include(a => a.Rejections)
+            .FirstOrDefaultAsync(a => a.Id == adviceId);
+        if (advice is null)
+        {
+            return new ChangeResult(ChangeOutcome.NotFound);
+        }
+
+        if (advice.Status != AdviceStatus.Avvisat)
+        {
+            return new ChangeResult(ChangeOutcome.Conflict, Message: "Bara avvisade råd kan skickas om.");
+        }
+
+        var dealer = request.DealerId is int id ? await db.Dealers.FirstOrDefaultAsync(d => d.Id == id) : null;
+        if (dealer is null)
+        {
+            return new ChangeResult(ChangeOutcome.Invalid,
+                new Dictionary<string, string[]> { ["dealerId"] = ["Välj en återförsäljare."] });
+        }
+
+        var lastRejection = advice.Rejections.OrderByDescending(r => r.RejectedAt).FirstOrDefault();
+        if (lastRejection?.DealerId == dealer.Id && !request.ConfirmSameDealer)
+        {
+            return new ChangeResult(ChangeOutcome.Conflict,
+                Message: $"{dealer.Name} avvisade rådet. Bekräfta om det ändå ska skickas dit igen.");
+        }
+
+        var now = clock.GetUtcNow();
+        db.AdviceEvents.Add(new AdviceEvent
+        {
+            AdviceId = advice.Id,
+            UserId = analyst.UserId(),
+            FromStatus = advice.Status,
+            ToStatus = AdviceStatus.Skickat,
+            Text = $"Skickat om till {dealer.Name}",
+            At = now,
+        });
+        advice.DealerId = dealer.Id;
+        advice.Status = AdviceStatus.Skickat;
+        await db.SaveChangesAsync();
+        return new ChangeResult(ChangeOutcome.Ok);
+    }
+
     private AdviceResponse ToResponse(Data.Advice advice)
     {
         var technician = advice.Assignments.Where(x => x.Active).Select(x => x.Technician).FirstOrDefault();
