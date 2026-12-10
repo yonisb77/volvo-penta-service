@@ -14,6 +14,8 @@ import {
   type Urgency,
 } from '../api'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { StatusChip } from '../components/Chips'
+import { formatDate } from '../format'
 
 type Search =
   | { state: 'idle' }
@@ -133,10 +135,10 @@ export function NewAdvice() {
             <dt>Brådska</dt>
             <dd>{sent.urgencyLabel}</dd>
             <dt>Svarsdatum</dt>
-            <dd>{sent.dueDate}</dd>
+            <dd>{formatDate(sent.dueDate)}</dd>
             <dt>Status</dt>
             <dd>
-              <span className="chip">{sent.status}</span>
+              <StatusChip status={sent.status} overdue={false} />
             </dd>
           </dl>
           <div className="actions">

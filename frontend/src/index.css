@@ -748,6 +748,33 @@ tr.late td:first-child {
   box-shadow: inset 3px 0 0 var(--danger);
 }
 
+/* Inkorgens tre tabeller har samma kolumner, så att de linjerar under varandra. */
+@media (min-width: 601px) {
+  table.inbox {
+    table-layout: fixed;
+  }
+
+  table.inbox th:nth-child(1) {
+    width: 36%;
+  }
+
+  table.inbox th:nth-child(2) {
+    width: 15%;
+  }
+
+  table.inbox th:nth-child(3) {
+    width: 11%;
+  }
+
+  table.inbox th:nth-child(4) {
+    width: 14%;
+  }
+
+  table.inbox th:nth-child(5) {
+    width: 11%;
+  }
+}
+
 /* ==========================================================================
    Beskrivningslistor, nyckeltal och listor
    ========================================================================== */
@@ -960,6 +987,131 @@ dd {
   color: var(--muted);
   text-align: center;
   padding: 28px 16px;
+}
+
+/* Tomt läge i en panel: en ljus ruta med streckad kant */
+.panel > p.empty {
+  margin: 0;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.text-late {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Svarsdatum med hur långt det är dit */
+.due small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.due small.late {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Laddningsskelett */
+.skeleton {
+  display: grid;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.skeleton span {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #edf0f4 25%, #f6f8fa 50%, #edf0f4 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+.skeleton.title {
+  margin: 8px 0 24px;
+}
+
+.skeleton.title span {
+  width: 40%;
+  height: 26px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span,
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* Händelser som tidslinje, senaste först */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 18px 26px;
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+}
+
+.timeline li::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 20px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--line);
+}
+
+.timeline li:last-child::after {
+  display: none;
+}
+
+.timeline li.now::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.timeline b {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.timeline small {
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 /* Laddning */

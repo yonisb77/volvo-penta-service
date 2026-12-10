@@ -3,6 +3,7 @@ import { ApiError, api, type Technician } from '../api'
 import { useAuth } from '../authContext'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { Skeleton } from '../components/Skeleton'
 
 const byName = (a: Technician, b: Technician) => a.name.localeCompare(b.name, 'sv')
 
@@ -129,7 +130,7 @@ export function Technicians() {
       <div className="row cols">
         <div className="col">
           <div className="panel">
-            {load.state === 'loading' && !changed && <p className="empty">Laddar teknikerna…</p>}
+            {load.state === 'loading' && !changed && <Skeleton lines={3} label="Laddar teknikerna" />}
             {load.state === 'error' && !changed && (
               <div className="empty" role="alert">
                 <p className="error">Kunde inte hämta teknikerna.</p>

@@ -1,5 +1,7 @@
 import type { Advice, Engine, Rejection, Report } from '../api'
 import { StatusChip, UrgencyChip } from './Chips'
+import { formatDate, formatDateTime } from '../format'
+import { Due } from './Due'
 
 /** Motorns uppgifter (F-2). Används i S-3, S-4, S-6 och S-8. */
 export function EngineDetails({ engine }: { engine: Engine }) {
@@ -36,7 +38,9 @@ export function AdviceText({ advice }: { advice: Advice }) {
         <UrgencyChip urgency={advice.urgency} label={advice.urgencyLabel} />
       </dd>
       <dt>Svarsdatum</dt>
-      <dd>{advice.dueDate}</dd>
+      <dd>
+        <Due date={advice.dueDate} status={advice.status} overdue={advice.overdue} />
+      </dd>
       <dt>Status</dt>
       <dd>
         <StatusChip status={advice.status} overdue={advice.overdue} />
@@ -63,7 +67,7 @@ export function ReportView({ report }: { report: Report }) {
       <dd>{report.hours.toLocaleString('sv-SE')} timmar</dd>
       <dt>Skickad av</dt>
       <dd>
-        {report.technicianName}, {new Date(report.sentAt).toLocaleDateString('sv-SE')}
+        {report.technicianName}, {formatDate(report.sentAt)}
       </dd>
     </dl>
   )
@@ -76,7 +80,7 @@ export function RejectionNote({ rejection }: { rejection: Rejection }) {
       <b>Orsak:</b> <span className="pre">{rejection.reason}</span>
       <small className="block">
         {rejection.rejectedByName}, {rejection.dealerName} ·{' '}
-        {new Date(rejection.rejectedAt).toLocaleDateString('sv-SE')}
+        {formatDate(rejection.rejectedAt)}
       </small>
     </div>
   )
@@ -85,18 +89,18 @@ export function RejectionNote({ rejection }: { rejection: Rejection }) {
 /** Vad som har hänt med rådet, med vem och när. */
 export function AdviceEvents({ advice }: { advice: Advice }) {
   if (advice.events.length === 0) return <p className="empty">Inga händelser</p>
+  // Senaste händelsen först, som en tidslinje.
+  const events = [...advice.events].reverse()
   return (
-    <ul className="history">
-      {advice.events.map((e, i) => (
-        <li key={i}>
-          <div>
-            {e.text}
-            <small>
-              {e.userName}, {new Date(e.at).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })}
-            </small>
-          </div>
+    <ol className="timeline">
+      {events.map((e, i) => (
+        <li key={i} className={i === 0 ? 'now' : undefined}>
+          <b>{e.text}</b>
+          <small>
+            {e.userName} · <time dateTime={e.at}>{formatDateTime(e.at)}</time>
+          </small>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }

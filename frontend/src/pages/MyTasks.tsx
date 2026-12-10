@@ -4,6 +4,8 @@ import { useAuth } from '../authContext'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { Skeleton } from '../components/Skeleton'
+import { formatDate, relativeDays } from '../format'
 
 function TaskCard({ task }: { task: AdviceListItem }) {
   return (
@@ -16,7 +18,8 @@ function TaskCard({ task }: { task: AdviceListItem }) {
       <div className="m">
         {task.engineModel} · {task.engineSerialNumber}
         <br />
-        Svar senast {task.dueDate}
+        Svar senast {formatDate(task.dueDate)}
+        {task.status === 'Tilldelat' && <span className={task.overdue ? 'text-late' : undefined}> · {relativeDays(task.dueDate)}</span>}
       </div>
     </Link>
   )
@@ -40,7 +43,7 @@ export function MyTasks() {
       <h1>Mina uppdrag</h1>
       <p className="sub">Råd som {user?.name} har fått av sin chef</p>
 
-      {load.state === 'loading' && <p className="empty">Laddar uppdrag…</p>}
+      {load.state === 'loading' && <Skeleton lines={4} label="Laddar uppdrag" />}
       {load.state === 'error' && (
         <div className="panel empty" role="alert">
           <p className="error">Kunde inte hämta uppdragen.</p>

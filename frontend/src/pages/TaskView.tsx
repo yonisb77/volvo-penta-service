@@ -6,6 +6,8 @@ import { StatusChip, UrgencyChip } from '../components/Chips'
 import { EngineHistory } from '../components/EngineHistory'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { Skeleton } from '../components/Skeleton'
+import { formatDate, relativeDays } from '../format'
 
 type ReportErrors = Partial<Record<'outcome' | 'action' | 'hours', string>>
 
@@ -126,7 +128,13 @@ export function TaskView() {
   const [updated, setUpdated] = useState<Advice | null>(null)
   usePageTitle(load.state === 'done' ? load.data.title : 'Uppdrag')
 
-  if (load.state === 'loading') return <p className="empty">Laddar uppdraget…</p>
+  if (load.state === 'loading') {
+    return (
+      <div className="narrow panel">
+        <Skeleton lines={6} label="Laddar uppdraget" />
+      </div>
+    )
+  }
   if (load.state === 'error') {
     return (
       <div className="narrow panel empty" role="alert">
@@ -157,7 +165,10 @@ export function TaskView() {
         <p className="sub row">
           <StatusChip status={advice.status} overdue={advice.overdue} />
           <UrgencyChip urgency={advice.urgency} label={advice.urgencyLabel} />
-          <span>Svar senast {advice.dueDate}</span>
+          <span>
+            Svar senast {formatDate(advice.dueDate)}
+            {advice.status === 'Tilldelat' && ` · ${relativeDays(advice.dueDate)}`}
+          </span>
         </p>
       </div>
       <div className="panel">
