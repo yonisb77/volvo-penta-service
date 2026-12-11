@@ -18,6 +18,7 @@
 * 🤖 **[Läs AI-loggen](docs/ai-logg.md)**
 * 📊 **[Mätvärden MV-1 och MV-2](#-mätvärden-mv-1-och-mv-2)**
 * 🔐 **[Säkerhet och curl-genomgång](docs/07-sakerhet.md)**
+* 💭 **[Läs reflektionen](docs/reflektion.md)**
 
 ---
 
