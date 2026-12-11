@@ -79,7 +79,7 @@ flowchart LR
 | **`EP-x`** | Epic | `EP-1` — Övergripande funktionsområde i GitHub Project |
 | **`US-x.y`** | User Story | `US-1.2` — Acceptanskriterier numreras **`K1`**, **`K2`** osv. inne i storyn |
 | **`MB-x`** | Missbruksberättelse | `MB-1` — Säkerhetskrav och behörighetsnekande (`401`/`403`/`404`) |
-| **`S-x`** | Skärm / Vy | `S-1` — Visas i hörnet av varje vy i wireframes och prototypen |
+| **`S-x`** | Skärm / Vy | `S-1` — Visas i hörnet av varje vy i wireframes och prototypen. I appen syns id:t efter `?skarm` i adressen |
 | **`MV-x`** | Mätvärde | `MV-1` — KPI som mäter om lösningen skapar värde för kunden |
 
 ---

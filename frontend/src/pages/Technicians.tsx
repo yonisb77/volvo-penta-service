@@ -181,7 +181,7 @@ export function Technicians() {
                       <th className="hide-m">E-post</th>
                       <th>Pågående</th>
                       <th className="hide-m">Konto</th>
-                      <th></th>
+                      <th><span className="sr-only">Åtgärd</span></th>
                     </tr>
                   </thead>
                   <tbody>

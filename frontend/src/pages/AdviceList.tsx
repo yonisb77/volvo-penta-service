@@ -171,7 +171,7 @@ export function AdviceList() {
                     <br />
                     <small>{a.engineModel}</small>
                   </td>
-                  <td className="hide-m">{a.dealer.name}</td>
+                  <td className="hide-m nowrap">{a.dealer.name}</td>
                   <td className="hide-m">
                     <UrgencyChip urgency={a.urgency} label={a.urgencyLabel} />
                   </td>
