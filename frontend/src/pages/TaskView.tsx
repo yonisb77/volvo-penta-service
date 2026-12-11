@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, api, outcomes, type Advice, type NewReport } from '../api'
 import { EngineDetails, ReportView } from '../components/AdviceParts'
+import { AdviceProgress } from '../components/AdviceProgress'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { JumpBar } from '../components/JumpBar'
 import { EngineHistory } from '../components/EngineHistory'
@@ -172,6 +173,7 @@ export function TaskView() {
           </span>
         </p>
       </div>
+      <AdviceProgress advice={advice} />
       <div className="panel">
         <h2>Motor</h2>
         <EngineDetails engine={advice.engine} />
