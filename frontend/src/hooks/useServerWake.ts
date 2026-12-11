@@ -15,6 +15,8 @@ export function useServerWake(): boolean {
       for (let attempt = 0; attempt < 30 && !done; attempt++) {
         try {
           const response = await fetch('/api/health', { cache: 'no-store' })
+          // Läs svaret, så att anslutningen frigörs.
+          await response.text()
           if (response.ok) break
         } catch {
           // Servern svarar inte än. Försök igen.
