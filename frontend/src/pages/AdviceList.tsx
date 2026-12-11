@@ -7,6 +7,15 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { Due } from '../components/Due'
 import { Skeleton } from '../components/Skeleton'
 import { formatDate } from '../format'
+import { Icon, type IconName } from '../components/Icon'
+
+function TileIcon({ name }: { name: IconName }) {
+  return (
+    <span className="tile-ico">
+      <Icon name={name} />
+    </span>
+  )
+}
 
 /** "Forsenat" är ingen status utan råd som passerat svarsdatum utan svar. */
 type StatusFilter = '' | 'Forsenat' | AdviceStatus
@@ -69,11 +78,13 @@ export function AdviceList() {
       {load.state === 'done' && dealerId === '' && (
         <div className="tiles">
           <div className="tile">
+            <TileIcon name="folder" />
             <div className="l">Öppna råd</div>
             <div className="v">{open}</div>
             <div className="s">av {all.length} råd totalt</div>
           </div>
-          <div className={overdue > 0 ? 'tile alert' : 'tile'}>
+          <div className={overdue > 0 ? 'tile alert' : 'tile good'}>
+            <TileIcon name={overdue > 0 ? 'alert' : 'checkCircle'} />
             <div className="l">Försenade</div>
             <div className="v">{overdue}</div>
             <div className="s">{overdue > 0 ? 'har passerat svarsdatum utan svar' : 'Inga råd är försenade'}</div>
@@ -81,6 +92,7 @@ export function AdviceList() {
           {stats.state === 'done' && (
             <>
               <div className="tile">
+                <TileIcon name="reply" />
                 <div className="l">Svar inom svarsdatum · MV-1</div>
                 <div className="v">{stats.data.responseRate === null ? '–' : `${stats.data.responseRate} %`}</div>
                 <div className="meter" aria-hidden="true">
@@ -93,6 +105,7 @@ export function AdviceList() {
                 </div>
               </div>
               <div className="tile">
+                <TileIcon name="target" />
                 <div className="l">Träffsäkerhet per typ · MV-2</div>
                 {stats.data.accuracy.length === 0 ? (
                   <div className="s">Inga rapporterade råd än</div>
@@ -181,7 +194,7 @@ export function AdviceList() {
                   </td>
                   <td className="hide-m">{a.typeLabel}</td>
                   <td className="hide-m nowrap">
-                    {a.engineSerialNumber}
+                    <span className="serial">{a.engineSerialNumber}</span>
                     <br />
                     <small>{a.engineModel}</small>
                   </td>

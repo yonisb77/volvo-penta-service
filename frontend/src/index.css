@@ -38,9 +38,12 @@
   --shadow-l: 0 12px 32px -8px rgba(16, 24, 40, 0.18), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
 
   font-family:
-    ui-sans-serif, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial,
-    sans-serif;
-  font-size: 15px;
+    'Inter Variable', ui-sans-serif, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system,
+    'Helvetica Neue', Arial, sans-serif;
+  font-feature-settings: 'cv11' 1;
+  font-optical-sizing: auto;
+  font-size: 14.5px;
+  letter-spacing: -0.006em;
   color: var(--text);
   background: var(--bg);
   line-height: 1.5;
@@ -111,6 +114,19 @@ small.block {
 
 .nowrap {
   white-space: nowrap;
+}
+
+/* Siffror i samma bredd, så att datum, timmar och serienummer står i linje */
+.due,
+.timeline small,
+.tile .v,
+td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Serienummer: nollan med streck så att den inte blandas ihop med O */
+.serial {
+  font-feature-settings: 'cv11' 1, 'zero' 1, 'tnum' 0;
 }
 
 /* Text bara för skärmläsare */
@@ -247,7 +263,7 @@ td.num {
 }
 
 .page {
-  max-width: 1160px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 32px 28px 56px;
 }
@@ -258,7 +274,7 @@ td.num {
 }
 
 .foot {
-  max-width: 1160px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 28px 28px;
   color: var(--subtle);
@@ -968,6 +984,7 @@ dd {
 }
 
 .tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1000,6 +1017,33 @@ dd {
 
 .tile.alert .v {
   color: var(--danger);
+}
+
+.tile-ico {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tile.alert .tile-ico {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.tile.good .tile-ico {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.tile .l {
+  padding-right: 44px;
 }
 
 /* Stapel för andelar i nyckeltalen */

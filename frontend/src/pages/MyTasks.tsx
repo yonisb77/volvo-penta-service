@@ -16,7 +16,7 @@ function TaskCard({ task }: { task: AdviceListItem }) {
       </div>
       <div className="t">{task.title}</div>
       <div className="m">
-        {task.engineModel} · {task.engineSerialNumber}
+        {task.engineModel} · <span className="serial">{task.engineSerialNumber}</span>
         <br />
         Svar senast {formatDate(task.dueDate)}
         {task.status === 'Tilldelat' && <span className={task.overdue ? 'text-late' : undefined}> · {relativeDays(task.dueDate)}</span>}

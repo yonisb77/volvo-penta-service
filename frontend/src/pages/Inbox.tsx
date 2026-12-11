@@ -44,7 +44,7 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
             <td className="hide-m">
               {a.engineModel}
               <br />
-              <small>{a.engineSerialNumber}</small>
+              <small className="serial">{a.engineSerialNumber}</small>
             </td>
             <td className="hide-m">
               <UrgencyChip urgency={a.urgency} label={a.urgencyLabel} />
