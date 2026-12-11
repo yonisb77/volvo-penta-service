@@ -54,9 +54,13 @@ export function MyTasks() {
       )}
       {load.state === 'done' && (
         <>
-          <h2>Att göra ({todo.length})</h2>
+          <h2 className="sec sec-work">
+            Att göra <span className="count">{todo.length}</span>
+          </h2>
           {todo.length ? todo.map((t) => <TaskCard key={t.id} task={t} />) : <p className="empty">Inga uppdrag just nu</p>}
-          <h2 className="spaced">Rapporterade ({reported.length})</h2>
+          <h2 className="sec sec-done spaced">
+            Rapporterade <span className="count">{reported.length}</span>
+          </h2>
           {reported.length ? (
             reported.map((t) => <TaskCard key={t.id} task={t} />)
           ) : (

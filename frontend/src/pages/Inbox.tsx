@@ -112,15 +112,21 @@ export function Inbox() {
       {load.state === 'done' && (
         <div className="stack">
           <div className="panel">
-            <h2>Nya råd att fördela ({unassigned.length})</h2>
+            <h2 className="sec sec-new">
+              Nya råd att fördela <span className="count">{unassigned.length}</span>
+            </h2>
             <AdviceTable rows={unassigned} empty="Inga nya råd" />
           </div>
           <div className="panel">
-            <h2>Hos tekniker ({withTechnician.length})</h2>
+            <h2 className="sec sec-work">
+              Hos tekniker <span className="count">{withTechnician.length}</span>
+            </h2>
             <AdviceTable rows={withTechnician} empty="Inga råd hos tekniker" />
           </div>
           <div className="panel">
-            <h2>Rapporterade ({reported.length})</h2>
+            <h2 className="sec sec-done">
+              Rapporterade <span className="count">{reported.length}</span>
+            </h2>
             <AdviceTable rows={reported} empty="Inga rapporterade råd" />
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ApiError, api, outcomes, type Advice, type NewReport } from '../api'
+import { ApiError, api, outcomes, type Advice, type NewReport, type Outcome } from '../api'
 import { EngineDetails, ReportView } from '../components/AdviceParts'
 import { AdviceProgress } from '../components/AdviceProgress'
 import { StatusChip, UrgencyChip } from '../components/Chips'
@@ -9,7 +9,16 @@ import { EngineHistory } from '../components/EngineHistory'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { Skeleton } from '../components/Skeleton'
+import { Icon, type IconName } from '../components/Icon'
 import { formatDate, relativeDays } from '../format'
+
+/** Utfallen som kort: ikon och en kort förklaring av vad varje utfall betyder (F-5). */
+const outcomeIcons: Record<Outcome, IconName> = { FelBekraftat: 'checkCircle', IngetFel: 'search', KundeInteUtfora: 'ban' }
+const outcomeHints: Record<Outcome, string> = {
+  FelBekraftat: 'Felet fanns. Rådet träffade.',
+  IngetFel: 'Motorn var i ordning.',
+  KundeInteUtfora: 'Kontrollen gick inte att göra.',
+}
 
 type ReportErrors = Partial<Record<'outcome' | 'action' | 'hours', string>>
 
@@ -66,9 +75,9 @@ function ReportForm({ advice, onSent }: { advice: Advice; onSent: (advice: Advic
       <h2>Återrapport</h2>
       <fieldset className={errors.outcome ? 'f err' : 'f'}>
         <legend>Utfall</legend>
-        <div className="seg wrap">
+        <div className="choices">
           {outcomes.map((o) => (
-            <label key={o.value}>
+            <label key={o.value} className={`choice out-${o.value}`}>
               <input
                 type="radio"
                 name="outcome"
@@ -76,7 +85,13 @@ function ReportForm({ advice, onSent }: { advice: Advice; onSent: (advice: Advic
                 checked={report.outcome === o.value}
                 onChange={() => setReport({ ...report, outcome: o.value })}
               />
-              {o.label}
+              <span className="choice-ico">
+                <Icon name={outcomeIcons[o.value]} />
+              </span>
+              <span className="choice-txt">
+                <b>{o.label}</b>
+                <small>{outcomeHints[o.value]}</small>
+              </span>
             </label>
           ))}
         </div>
