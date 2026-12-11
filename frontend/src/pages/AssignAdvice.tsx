@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, api, type Advice, type Technician } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails } from '../components/AdviceParts'
+import { AdviceProgress } from '../components/AdviceProgress'
 import { StatusChip, UrgencyChip } from '../components/Chips'
 import { RejectForm } from '../components/RejectForm'
 import { JumpBar } from '../components/JumpBar'
@@ -120,6 +121,7 @@ export function AssignAdvice() {
           Råd {advice.id} från {advice.analystName}, Volvo Penta · {formatDate(advice.createdAt)}
         </span>
       </p>
+      <AdviceProgress advice={advice} />
       <div className="row cols">
         <div className="col stack">
           <div className="panel">

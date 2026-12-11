@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AdviceProgress } from '../components/AdviceProgress'
 import { Link, useParams } from 'react-router-dom'
 import { api, type Advice } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails, RejectionNote, ReportView } from '../components/AdviceParts'
@@ -57,6 +58,7 @@ export function AdviceDetail() {
         {advice.technician && ` · tekniker ${advice.technician.name}`}
         </span>
       </p>
+      <AdviceProgress advice={advice} />
       {advice.status === 'Avvisat' && advice.rejections[0] && (
         <div className="panel spaced-bottom">
           <h2>Avvisat av återförsäljaren</h2>
