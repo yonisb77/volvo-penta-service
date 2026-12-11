@@ -12,3 +12,12 @@ En skärmdump av varje vy vid varje inlämning. Projektet: https://github.com/us
 | Roadmap | Iterationer och milestones över tid | [del-a-roadmap.png](del-a-roadmap.png) |
 
 ## Del B
+
+Board och Roadmap är filtrerade på milstolpen *Del B – Bygg och leverera*.
+
+| Vy | Vad den visar | Skärmdump |
+|---|---|---|
+| Board | Del B per status. Bara US-3.5 (Won't) ligger kvar i Backlog | [del-b-board.png](del-b-board.png) |
+| Per epic | Stories och missbruksberättelser per epic, med andel klara | [del-b-per-epic.png](del-b-per-epic.png) |
+| Must | Allt med prioritet Must, klart | [del-b-must.png](del-b-must.png) |
+| Roadmap | Del B:s epics och stories i iterationen för Del B | [del-b-roadmap.png](del-b-roadmap.png) |
