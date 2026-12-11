@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -102,6 +103,12 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+// Render tar emot HTTPS och skickar vidare som HTTP med X-Forwarded-Proto. Utan den här raden
+// tror appen att anropet är HTTP och skickar ingen HSTS-header. Bara protokollet läses, inte IP.
+var forwarded = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedProto };
+forwarded.KnownIPNetworks.Clear();
+forwarded.KnownProxies.Clear();
+app.UseForwardedHeaders(forwarded);
 app.UseSecurityHeaders();
 if (!app.Environment.IsDevelopment())
 {
