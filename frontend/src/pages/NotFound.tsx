@@ -8,7 +8,7 @@ export function NotFound() {
   usePageTitle('Sidan finns inte')
   return (
     <div className="lost">
-      <div className="code">404</div>
+      <div className="code" aria-hidden="true">404</div>
       <h1>Sidan finns inte</h1>
       <p className="sub">Adressen kan vara fel, eller så har sidan flyttats.</p>
       <Link className="btn primary" to={user ? startPage[user.role] : '/logga-in'}>
