@@ -1,5 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, api, verdicts, type Advice, type Verdict } from '../api'
+import { Icon, type IconName } from './Icon'
+
+/** Bedömningen som kort: ikon, vad valet betyder och om kommentar krävs (UC-4 5a). */
+const verdictIcons: Record<Verdict, IconName> = { Ratt: 'checkCircle', Delvis: 'target', Fel: 'ban' }
+const verdictHints: Record<Verdict, string> = {
+  Ratt: 'Analysen träffade. Kommentar valfri.',
+  Delvis: 'Delvis träffat. Kommentar krävs.',
+  Fel: 'Analysen missade. Kommentar krävs.',
+}
 
 type Errors = Partial<Record<'verdict' | 'comment', string>>
 
@@ -40,9 +49,9 @@ export function AssessmentForm({ advice, onSaved }: { advice: Advice; onSaved: (
     <form onSubmit={handleSubmit} noValidate>
       <fieldset className={errors.verdict ? 'f err' : 'f'}>
         <legend>Var rådet rätt?</legend>
-        <div className="seg">
+        <div className="choices">
           {verdicts.map((v) => (
-            <label key={v.value}>
+            <label key={v.value} className={`choice ver-${v.value}`}>
               <input
                 type="radio"
                 name="verdict"
@@ -50,7 +59,13 @@ export function AssessmentForm({ advice, onSaved }: { advice: Advice; onSaved: (
                 checked={verdict === v.value}
                 onChange={() => setVerdict(v.value)}
               />
-              {v.label}
+              <span className="choice-ico">
+                <Icon name={verdictIcons[v.value]} />
+              </span>
+              <span className="choice-txt">
+                <b>{v.label}</b>
+                <small>{verdictHints[v.value]}</small>
+              </span>
             </label>
           ))}
         </div>
