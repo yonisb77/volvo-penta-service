@@ -1472,6 +1472,26 @@ dd {
   background: var(--warn);
 }
 
+.choice.ver-Ratt:has(input:checked) .choice-ico {
+  color: #fff;
+  background: var(--ok);
+}
+
+.choice.ver-Delvis:has(input:checked) .choice-ico {
+  color: #fff;
+  background: var(--warn);
+}
+
+.choice.ver-Fel:has(input:checked) .choice-ico {
+  color: #fff;
+  background: var(--danger);
+}
+
+/* Smal kolumn (S-4): korten under varandra */
+.col .choices {
+  grid-template-columns: 1fr;
+}
+
 .err .choice {
   border-color: var(--danger);
 }
