@@ -34,11 +34,12 @@ function AdviceTable({ rows, empty }: { rows: AdviceListItem[]; empty: string })
               <Link to={`/inkorg/${a.id}`}>
                 <b>{a.title}</b>
               </Link>
-              <small className="block">{a.typeLabel}</small>
-              {/* På mobil visas brådska och svarsdatum här i stället för i egna kolumner. */}
-              <small className="show-m">
-                Brådska {a.urgencyLabel.toLowerCase()} · svar senast <span className="nowrap">{formatDate(a.dueDate)}</span>
+              <small className="block">
+                {a.typeLabel}
+                {/* På mobil visas brådska och svarsdatum här i stället för i egna kolumner. */}
+                <span className="show-m-inline"> · brådska {a.urgencyLabel.toLowerCase()}</span>
               </small>
+              <small className="show-m">Svar senast {formatDate(a.dueDate)}</small>
             </td>
             <td className="hide-m">
               {a.engineModel}

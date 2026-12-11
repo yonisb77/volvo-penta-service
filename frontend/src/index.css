@@ -123,7 +123,8 @@ small.block {
   white-space: nowrap;
 }
 
-.show-m {
+.show-m,
+.show-m-inline {
   display: none;
 }
 
@@ -192,6 +193,32 @@ small.block {
   color: rgba(255, 255, 255, 0.6);
   font-weight: 400;
   font-size: 0.75rem;
+}
+
+.avatar.sm {
+  width: 30px;
+  height: 30px;
+  font-size: 0.6875rem;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+tr.muted .person,
+tr.muted td.num {
+  color: var(--muted);
+}
+
+tr.muted .avatar {
+  background: var(--subtle);
+}
+
+th.num,
+td.num {
+  text-align: center;
 }
 
 .avatar {
@@ -426,6 +453,11 @@ h2.spaced {
   background: #912018;
 }
 
+.btn.sm {
+  padding: 6px 12px;
+  font-size: 0.8125rem;
+}
+
 .btn.block {
   width: 100%;
   padding: 11px 16px;
@@ -495,13 +527,13 @@ textarea {
 fieldset {
   border: 0;
   padding: 0;
-  margin: 0;
+  margin: 16px 0 0;
 }
 
 legend {
   font-weight: 600;
   font-size: 0.875rem;
-  margin: 16px 0 6px;
+  margin: 0 0 6px;
   padding: 0;
 }
 
@@ -597,6 +629,28 @@ legend {
 
 .hint {
   margin: 16px 0 0;
+  font-size: 0.8125rem;
+}
+
+/* Exempel att klicka på under sökfältet */
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.examples small {
+  width: 100%;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.examples .pill {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-weight: 500;
+  padding-right: 12px;
 }
 
 .filters {
@@ -752,6 +806,21 @@ legend {
 .chip.late {
   background: var(--danger);
   color: #fff;
+}
+
+.chip.out-FelBekraftat {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.chip.out-IngetFel {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.chip.out-KundeInteUtfora {
+  background: var(--warn-soft);
+  color: var(--warn);
 }
 
 .chip.urg-Hog {
@@ -1033,6 +1102,28 @@ dd {
   box-shadow: inset 4px 0 0 var(--danger);
 }
 
+.card {
+  position: relative;
+  padding-right: 44px;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--subtle);
+  border-right: 2px solid var(--subtle);
+  transform: translateY(-50%) rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.card:hover::after {
+  transform: translate(3px, -50%) rotate(45deg);
+}
+
 .card .row {
   gap: 6px;
 }
@@ -1085,6 +1176,7 @@ dd {
 }
 
 /* Tomt läge i en panel: en ljus ruta med streckad kant */
+.narrow > p.empty,
 .panel > p.empty {
   margin: 0;
   border: 1px dashed var(--line-strong);
@@ -1707,6 +1799,16 @@ tbody,
 
   .show-m {
     display: block;
+  }
+
+  .show-m-inline {
+    display: inline;
+  }
+
+  /* Listor med bara rubrik och status behöver ingen kolumnrubrik på mobilen. */
+  table.inbox thead,
+  table.advice thead {
+    display: none;
   }
 
   /* På mobil skulle skärmens id täcka text. */

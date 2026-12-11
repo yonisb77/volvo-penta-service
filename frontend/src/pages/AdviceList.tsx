@@ -154,7 +154,7 @@ export function AdviceList() {
           </div>
         )}
         {load.state === 'done' && (
-          <table>
+          <table className="advice">
             <thead>
               <tr>
                 <th>Råd</th>

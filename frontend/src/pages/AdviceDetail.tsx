@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, type Advice } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails, RejectionNote, ReportView } from '../components/AdviceParts'
+import { StatusChip, UrgencyChip } from '../components/Chips'
 import { AssessmentForm } from '../components/AssessmentForm'
 import { EngineHistory } from '../components/EngineHistory'
 import { ResendForm } from '../components/ResendForm'
@@ -48,9 +49,13 @@ export function AdviceDetail() {
     <>
       <Link className="back" to="/rad">← Rådslista</Link>
       <h1 className="spaced">{advice.title}</h1>
-      <p className="sub">
+      <p className="sub row">
+        <StatusChip status={advice.status} overdue={advice.overdue} />
+        <UrgencyChip urgency={advice.urgency} label={advice.urgencyLabel} />
+        <span>
         Råd {advice.id} · skickat {formatDate(advice.createdAt)} till {advice.dealer.name}
         {advice.technician && ` · tekniker ${advice.technician.name}`}
+        </span>
       </p>
       {advice.status === 'Avvisat' && advice.rejections[0] && (
         <div className="panel spaced-bottom">

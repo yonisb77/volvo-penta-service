@@ -32,3 +32,13 @@ export function relativeDays(value: string, today = new Date()): string {
   if (days === -1) return 'i går'
   return days > 0 ? `om ${days} dagar` : `${-days} dagar sedan`
 }
+
+/** Initialer för en avatar, till exempel "SL" för Sara Lindqvist. */
+export function initials(name: string) {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('')
+}

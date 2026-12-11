@@ -18,6 +18,7 @@ import { NewAdvice } from './pages/NewAdvice'
 import { NotFound } from './pages/NotFound'
 import { Technicians } from './pages/Technicians'
 import { Toaster } from './components/Toaster'
+import { initials } from './format'
 
 /** Skickar den som inte är inloggad till inloggningen (US-4.1 K3) och fel roll till sin egen startsida. */
 function RequireRole({ role }: { role: Role }) {
@@ -41,16 +42,6 @@ const navLinks: Record<Role, { to: string; label: string }[]> = {
     { to: '/tekniker', label: 'Tekniker' },
   ],
   Tekniker: [{ to: '/uppdrag', label: 'Mina uppdrag' }],
-}
-
-/** Initialer för avataren, till exempel "SL" för Sara Lindqvist. */
-function initials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('')
 }
 
 /** Sidhuvud, innehåll och sidfot för den som är inloggad. */
