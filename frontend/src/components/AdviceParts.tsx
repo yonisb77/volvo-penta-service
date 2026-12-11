@@ -8,7 +8,7 @@ export function EngineDetails({ engine }: { engine: Engine }) {
   return (
     <dl>
       <dt>Serienummer</dt>
-      <dd>{engine.serialNumber}</dd>
+      <dd className="serial">{engine.serialNumber}</dd>
       <dt>Modell</dt>
       <dd>{engine.model}</dd>
       <dt>Användning</dt>
