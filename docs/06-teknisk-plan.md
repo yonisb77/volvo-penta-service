@@ -147,6 +147,9 @@ flowchart LR
 - Chefens och teknikerns återförsäljare hämtas alltid från token, aldrig från parametrar i anropet.
 - Alla statusändringar loggas i Handelse med vem och när.
 - All trafik går över HTTPS.
+- Alla svar har säkerhetsheaders: Content-Security-Policy som bara tillåter egna skript, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` och HSTS utanför utvecklingsläget.
+- Svar från API:t har `Cache-Control: no-store`, så att inga uppgifter sparas i webbläsarens cache.
+- En ny tekniker måste byta det tillfälliga lösenordet innan kontot går att använda.
 
 ## API-endpoints
 
