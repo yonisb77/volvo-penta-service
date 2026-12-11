@@ -78,8 +78,12 @@ AI skrev ett utkast till [07. Säkerhet](07-sakerhet.md) utifrån koden och test
 ## 🧪 Demomiljön (#115)
 Jag bestämde att demon inte ska visa något försenat råd, och att kylvätskerådet i stället ska ha en återrapport. AI upptäckte samtidigt att datumen i demodatan blev inaktuella med tiden, och lade till att demomiljön återställs varje gång servern startar. Testerna för försenade råd skapar nu sitt eget råd.
 
+## 💭 Reflektionen
+Jag skrev reflektionen själv. AI kontrollerade att påståendena stämmer med koden och med docs/02, och föreslog fyra meningar med motiveringar (mobilvyn, Docker, sessionStorage och ordningen i nästa version) som jag valde att lägga till.
+
 ## 🙋 Det jag gjorde själv i Del B
 - Bestämde arbetssätt, ordning på storyn och vad som var med eller utanför scope.
 - Valde och satte upp tjänsterna för driftsättning och hemligheterna.
 - Gick igenom appen och bestämde vad som skulle ändras, till exempel det försenade rådet i demon.
+- Skrev reflektionen.
 
