@@ -16,6 +16,8 @@
 * 📋 **[Öppna GitHub Project (Planering & Board)](https://github.com/users/yonisb77/projects/3)**
 * 📸 **[Se skärmdumpar av projektvyer](docs/board/README.md)**
 * 🤖 **[Läs AI-loggen](docs/ai-logg.md)**
+* 📊 **[Mätvärden MV-1 och MV-2](#-mätvärden-mv-1-och-mv-2)**
+* 🔐 **[Säkerhet och curl-genomgång](docs/07-sakerhet.md)**
 
 ---
 
@@ -102,6 +104,19 @@ flowchart LR
 | **`MB-x`** | Missbruksberättelse | `MB-1` — Säkerhetskrav och behörighetsnekande (`401`/`403`/`404`) |
 | **`S-x`** | Skärm / Vy | `S-1` — Visas i hörnet av varje vy i wireframes och prototypen. I appen syns id:t efter `?skarm` i adressen |
 | **`MV-x`** | Mätvärde | `MV-1` — KPI som mäter om lösningen skapar värde för kunden |
+
+---
+
+## 📊 Mätvärden (MV-1 och MV-2)
+
+Båda mätvärdena från [06. Teknisk plan](docs/06-teknisk-plan.md) mäts i den driftsatta appen. `GET /api/stats` räknar dem från råden och återrapporterna i databasen, för de senaste 90 dagarna. Analytikern ser dem som nyckeltal överst i rådslistan (S-2, US-3.4), och `StatsTests` bevisar beräkningen.
+
+| Id | Mätvärde | Nuläge hos kunden (F-9) | Mål | Uppmätt i demon 11 dec 2026 |
+| :--- | :--- | :--- | :--- | :--- |
+| **MV-1** | Svarsgrad: andel råd med återrapport senast på svarsdatumet | Ungefär 33 % | Minst 80 % efter sex månader | **100 %**: 2 av 2 råd vars svarsdatum har passerat fick en återrapport i tid |
+| **MV-2** | Träffsäkerhet: andel rapporterade råd med Fel bekräftat, per typ | Okänt | Siffran finns för varje typ med minst tio rapporterade råd | **Kylsystem 100 %**: 2 av 2 rapporterade råd hade Fel bekräftat. Övriga typer har inga rapporterade råd än |
+
+Demodatan är påhittad, så siffrorna visar att mätningen fungerar, inte vilken effekt lösningen har hos kunden. Med riktiga råd skulle MV-1 visa om andelen svar går från vart tredje råd mot målet, och MV-2 skulle ge kunden den siffra per typ som saknas i dag.
 
 ---
 
