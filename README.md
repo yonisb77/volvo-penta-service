@@ -146,7 +146,7 @@ Koden ligger i [`backend/`](backend) (ASP.NET Core Web API, .NET 10, SQL Server)
 ### Kvalitet
 
 * **Tester:** integrationstester för varje byggd user story och alla fyra missbruksberättelser, plus ett röktest mot PostgreSQL i containern (se Driftsättning).
-* **Säkerhet:** lösenord som hash, spärr efter fem felaktiga försök, tillfälligt lösenord som byts vid första inloggningen, behörighet kontrollerad i varje anrop och säkerhetsheaders (CSP, HSTS med flera). Se [07. Säkerhet](docs/07-sakerhet.md).
+* **Säkerhet:** lösenord som hash, spärr efter fem felaktiga försök, tillfälligt lösenord som byts vid första inloggningen, behörighet kontrollerad i varje anrop och säkerhetsheaders (CSP, HSTS med flera). Den driftsatta appen är granskad med curl. Se [07. Säkerhet](docs/07-sakerhet.md), med vad som hittades och lagades.
 * **Tillgänglighet:** alla skärmar kontrollerade med axe-core mot WCAG 2.1 AA, på dator och mobil.
 
 ### Kör med Docker

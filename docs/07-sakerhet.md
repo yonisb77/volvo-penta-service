@@ -90,6 +90,53 @@ Render tar emot HTTPS och skickar vidare anropet till appen. Appen läser protok
 - **Lokalt:** `.env` checkas aldrig in, och `.env.example` visar bara vilka variabler som behövs.
 - **CI och deploy:** GitHub Actions kör alla tester och ett röktest mot PostgreSQL för varje pull request. Deploy sker bara när allt är grönt på `main`.
 
+## Genomgång av den driftsatta appen med curl
+
+Den driftsatta appen på https://servicerad.onrender.com granskades med curl den 11 december 2026, med samma metod som i vecka 3: skicka anrop utan token, med fel roll och med fel återförsäljare, och läs statuskod, headers och felsvar. Anrop som skulle ha ändrat demodata gjordes bara när de skulle nekas.
+
+```sh
+B=https://servicerad.onrender.com
+curl -sI $B/                                   # headers på sidan
+curl -s -o /dev/null -w "%{http_code}" $B/api/advice                      # utan token
+TOKEN=$(curl -s -X POST $B/api/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"maria.sund@exempel.se","password":"Demo123!"}' | jq -r .token)
+curl -s -o /dev/null -w "%{http_code}" $B/api/advice/79 -H "Authorization: Bearer $TOKEN"   # annan återförsäljares råd
+```
+
+### Resultat
+
+| Kontroll | Anrop | Förväntat | Svar |
+| :--- | :--- | :--- | :--- |
+| HTTP till HTTPS | `GET http://…/` | Omdirigering | 301 till `https://` |
+| Säkerhetsheaders | `HEAD /` | CSP, HSTS, `nosniff`, `DENY` | Alla finns |
+| Cache för API | `HEAD /api/health` | `no-store` | `no-store` |
+| Utan token | `GET /api/advice` | 401 | 401 |
+| Falsk token | `GET /api/advice` med `Bearer abc.def.ghi` | 401 | 401 |
+| MB-1 | Amir hämtar Linas uppdrag | 404 | 404 |
+| MB-2 | Maria (Norrkust) hämtar ett råd till Västkust | 404 | 404 |
+| MB-2 | Maria tilldelar ett råd till Västkust | 404 | 404 |
+| MB-3 | Lina ändrar rådet | 403 | 403 |
+| MB-3 | Lina bedömer rådet | 403 | 403 |
+| Fel roll | Lina hämtar statistiken eller teknikerlistan | 403 | 403 |
+| Fel roll | Jonas skapar ett råd | 403 | 403 |
+| Indata | Råd med titel på 300 tecken | 400 | 400, inget sparas |
+| SQL-injektion | Serienummer `x'` och `D13-2041187'--` | 404 | 404, *Ingen motor hittades* |
+| Felsvar | Trasig JSON till inloggningen | 400 utan detaljer | 400, ingen stacktrace |
+| Vilka konton som finns | Fel lösenord, okänd e-post och inaktivt konto (Peter) | Samma svar | Samma svar: *Fel e-post eller lösenord* |
+| CORS | Anrop med `Origin: https://evil.example` | Ingen CORS-header | Ingen `Access-Control-*` |
+
+MB-4 (ändra en återrapport i efterhand) prövades inte live, eftersom det enda kontot som har skickat återrapporter är inaktivt och ett nytt försök skulle ändra demodatan. MB-4 bevisas av `ReportTests`.
+
+Försök som liknar SQL-injektion med `OR 1=1` eller `DROP TABLE` stoppas redan av Cloudflare framför Render, med 403. Appen skyddar sig ändå själv, eftersom Entity Framework skickar värdena som parametrar.
+
+### Det som hittades och lagades
+
+| Fynd | Risk | Lagat |
+| :--- | :--- | :--- |
+| Svaren saknade säkerhetsheaders (CSP, `X-Frame-Options`, `nosniff`), och API-svar kunde sparas i webbläsarens cache. | Clickjacking, skript från andra källor och data kvar i cachen efter utloggning. | `SecurityHeaders.cs` sätter headers och cache på alla svar (#107). |
+| HSTS skickades inte live, fast det fungerade lokalt. Render avslutar HTTPS i sin proxy, så appen trodde att anropen kom över HTTP. | Webbläsaren kunde göra första anropet över okrypterad HTTP. | `UseForwardedHeaders` läser `X-Forwarded-Proto` från proxyn (#109). |
+| En ny tekniker kunde fortsätta använda det tillfälliga lösenordet som chefen hade sett. | Chefen kunde logga in som teknikern. | Det tillfälliga lösenordet måste bytas innan något annat anrop tillåts (#101). |
+
 ## Begränsningar
 
 - **Testkontona är publika.** Lösenordet `Demo123!` står i README, eftersom det är en demo. Demomiljön återställs vid varje start, så ändringar från besökare försvinner. I en riktig drift skulle varje användare ha ett eget lösenord och testkontona tas bort.
