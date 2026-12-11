@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError, api, outcomes, type Advice, type NewReport } from '../api'
 import { EngineDetails, ReportView } from '../components/AdviceParts'
 import { StatusChip, UrgencyChip } from '../components/Chips'
+import { JumpBar } from '../components/JumpBar'
 import { EngineHistory } from '../components/EngineHistory'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -60,7 +61,7 @@ function ReportForm({ advice, onSent }: { advice: Advice; onSent: (advice: Advic
   }
 
   return (
-    <form className="panel" onSubmit={handleSubmit} noValidate>
+    <form id="aterrapport" className="panel" onSubmit={handleSubmit} noValidate>
       <h2>Återrapport</h2>
       <fieldset className={errors.outcome ? 'f err' : 'f'}>
         <legend>Utfall</legend>
@@ -197,7 +198,10 @@ export function TaskView() {
           <ReportView report={advice.report} />
         </div>
       ) : advice.status === 'Tilldelat' ? (
-        <ReportForm advice={advice} onSent={setUpdated} />
+        <>
+          <ReportForm advice={advice} onSent={setUpdated} />
+          <JumpBar target="aterrapport" label="Skriv återrapport" />
+        </>
       ) : null}
       <div className="panel">
         <h2>Tidigare råd för motorn</h2>
