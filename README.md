@@ -74,6 +74,7 @@ flowchart LR
 | **[04. User stories](docs/04-user-stories.md)** | Kravspecifikation & säkerhet | Epics, 18 prioriterade user stories (MoSCoW) med Givet/När/Så samt 4 missbruksberättelser |
 | **[05. Design](docs/05-design/README.md)** | UX, wireframes & prototyp | Skisser, wireframes i gråskala för 9 vyer samt länk till klickbar HTML-prototyp |
 | **[06. Teknisk plan](docs/06-teknisk-plan.md)** | Arkitektur & datamodell | Domänmodell, systemarkitektur, API-endpoints, behörighetsmatris och mätvärden |
+| **[07. Säkerhet](docs/07-sakerhet.md)** | Skydd & begränsningar | Inloggning, behörighet, indata, headers, hemligheter och kända begränsningar, kopplat till MB-1–MB-4 och testerna |
 | **[AI-logg](docs/ai-logg.md)** | Transparens kring AI-stöd | Redovisning av vad AI använts till och vad jag själv skrivit, granskat och ändrat |
 
 ---
@@ -145,7 +146,7 @@ Koden ligger i [`backend/`](backend) (ASP.NET Core Web API, .NET 10, SQL Server)
 ### Kvalitet
 
 * **Tester:** integrationstester för varje byggd user story och alla fyra missbruksberättelser, plus ett röktest mot PostgreSQL i containern (se Driftsättning).
-* **Säkerhet:** lösenord som hash, spärr efter fem felaktiga försök, tillfälligt lösenord som byts vid första inloggningen, behörighet kontrollerad i varje anrop och säkerhetsheaders (CSP, HSTS med flera). Se avsnittet Säkerhet i [06. Teknisk plan](docs/06-teknisk-plan.md).
+* **Säkerhet:** lösenord som hash, spärr efter fem felaktiga försök, tillfälligt lösenord som byts vid första inloggningen, behörighet kontrollerad i varje anrop och säkerhetsheaders (CSP, HSTS med flera). Se [07. Säkerhet](docs/07-sakerhet.md).
 * **Tillgänglighet:** alla skärmar kontrollerade med axe-core mot WCAG 2.1 AA, på dator och mobil.
 
 ### Kör med Docker
