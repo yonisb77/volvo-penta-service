@@ -51,3 +51,35 @@ Del B kräver .NET 10. AI uppgraderade backend, tester och GitHub Actions från 
 
 ## 📝 US-1.1 Skapa ett råd för en motor (#23)
 AI byggde sökningen på serienummer, endpoint för att skapa ett råd, databastabellen med migrering, skärmen S-3 och tester för alla fyra acceptanskriterier och för att bara analytikern får skapa råd. Jag testade flödet i webbläsaren och kontrollerade det mot kriterierna i issue #23 innan jag mergade.
+
+## 🧩 Resten av user stories (#64–#81)
+Jag bestämde arbetssättet: en issue, en branch och en pull request per user story, och att varje pull request mergas när GitHub Actions är grönt.
+
+AI byggde US-1.2 till US-1.5, US-2.1 till US-2.6, US-3.1 till US-3.4 och US-4.2. För varje story ingick endpoints, regler för validering och status, databasmigreringar, skärmen i frontend och integrationstester för acceptanskriterierna och missbruksberättelserna MB-1 till MB-4. AI kopplade varje pull request till sin issue och flyttade kortet på tavlan.
+
+## 🚀 Driftsättning (#74, #75)
+Läraren krävde att appen ska gå att nå på en publik adress och att README säger att den är driftsatt. Jag valde gratistjänster: Render för appen och Neon för PostgreSQL. Jag skapade databasen och lade in adressen till den och deploy hooken själv på Render och i GitHub, så att inga hemligheter passerade AI:n eller repot.
+
+AI skrev Dockerfile, `docker-compose.yml`, `render.yaml`, stödet för både SQL Server och PostgreSQL med egna migreringar, steget i GitHub Actions som startar deploy när `main` är grön, och avsnittet om driftsättning och testkonton i README.
+
+## 🐞 Fel som hittades efter driftsättningen (#85, #88, #89, #91, #93)
+Teknikerlistan gav 500 i produktionen men inte i testerna, eftersom testerna kör mot en databas i minnet som inte översätter frågorna till SQL. AI hittade orsaken, lagade frågan och lade till ett röktest som startar containern mot PostgreSQL i GitHub Actions, så att samma typ av fel stoppas före deploy. AI lagade också demodatan, tabellerna på mobil och färgen för statusen Stängt, och tog bort överflödiga filer och varningar.
+
+## 🎨 Utseende och användbarhet (#95–#113)
+Jag bestämde att appen skulle se ut och kännas som en färdig produkt, utan Volvo Pentas logotyp eller färger och med texten om att projektet är fiktivt kvar. Jag valde vilka förbättringar som skulle göras och vilka som skulle hoppas över eftersom de inte behövdes för uppgiften.
+
+AI tog fram ett designsystem och byggde om appskalet, inloggningen, datum på svenska, laddningsskelett, tidslinjen för händelser, bekräftelsedialog, meddelanden efter åtgärder, filterknappar och mobilvyn. AI kontrollerade alla skärmar med axe-core mot WCAG 2.1 AA, tog skärmdumpar i webbläsaren på dator och mobil efter varje ändring och lade in skärmdumpar i README.
+
+## 🔐 Säkerhet (#101, #107, #109)
+Jag bestämde att en ny tekniker ska byta det tillfälliga lösenordet vid första inloggningen. AI byggde spärren i servern, sidan för att byta lösenord och testerna. AI lade också till säkerhetsheaders och HSTS. Jag avstod från en spärr per IP-adress, eftersom den bakom Cloudflare och Render kan spärra många användare samtidigt.
+
+AI skrev ett utkast till [07. Säkerhet](07-sakerhet.md) utifrån koden och testerna.
+
+## 🧪 Demomiljön (#115)
+Jag bestämde att demon inte ska visa något försenat råd, och att kylvätskerådet i stället ska ha en återrapport. AI upptäckte samtidigt att datumen i demodatan blev inaktuella med tiden, och lade till att demomiljön återställs varje gång servern startar. Testerna för försenade råd skapar nu sitt eget råd.
+
+## 🙋 Det jag gjorde själv i Del B
+- Bestämde arbetssätt, ordning på storyn och vad som var med eller utanför scope.
+- Valde och satte upp tjänsterna för driftsättning och hemligheterna.
+- Gick igenom appen och bestämde vad som skulle ändras, till exempel det försenade rådet i demon.
+
