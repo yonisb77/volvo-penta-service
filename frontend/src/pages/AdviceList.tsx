@@ -8,14 +8,20 @@ import { Due } from '../components/Due'
 import { Skeleton } from '../components/Skeleton'
 import { formatDate } from '../format'
 
-/** "Forsenat" är inget statusvärde i API:t utan ett eget filter (overdue=true). */
+/** "Forsenat" är ingen status utan råd som passerat svarsdatum utan svar. */
 type StatusFilter = '' | 'Forsenat' | AdviceStatus
 
 const statusOptions: { value: StatusFilter; label: string }[] = [
-  { value: '', label: 'Alla statusar' },
+  { value: '', label: 'Alla' },
   { value: 'Forsenat', label: 'Försenat' },
   ...(Object.keys(statusLabels) as AdviceStatus[]).map((s) => ({ value: s, label: statusLabels[s] })),
 ]
+
+function matches(advice: AdviceListItem, filter: StatusFilter) {
+  if (filter === '') return true
+  if (filter === 'Forsenat') return advice.overdue
+  return advice.status === filter
+}
 
 /** S-2 Rådslista (US-1.4, UC-4) med svarsgrad och träffsäkerhet (US-3.4, MV-1 och MV-2). */
 export function AdviceList() {
@@ -32,20 +38,21 @@ export function AdviceList() {
     api.dealers().then(setDealers, () => setDealers([]))
   }, [])
 
+  // Återförsäljaren filtreras i API:t. Statusen filtreras här, så att knapparna kan visa antal.
   const [load, retry] = useLoad(
-    () =>
-      api.advice({
-        status: status && status !== 'Forsenat' ? status : undefined,
-        overdue: status === 'Forsenat' ? true : undefined,
-        dealerId: dealerId ? Number(dealerId) : undefined,
-      }),
-    `${status}/${dealerId}`,
+    () => api.advice({ dealerId: dealerId ? Number(dealerId) : undefined }),
+    `advice/${dealerId}`,
   )
 
-  const rows: AdviceListItem[] = load.state === 'done' ? load.data : []
+  const all: AdviceListItem[] = load.state === 'done' ? load.data : []
+  const rows = all.filter((a) => matches(a, status))
   const filtered = status !== '' || dealerId !== ''
-  const open = rows.filter((a) => a.status !== 'Stangt' && a.status !== 'Avvisat').length
-  const overdue = rows.filter((a) => a.overdue).length
+  const open = all.filter((a) => a.status !== 'Stangt' && a.status !== 'Avvisat').length
+  const overdue = all.filter((a) => a.overdue).length
+  // Statusar utan råd visas inte, utom den som är vald.
+  const options = statusOptions
+    .map((o) => ({ ...o, count: all.filter((a) => matches(a, o.value)).length }))
+    .filter((o) => o.value === '' || o.count > 0 || o.value === status)
 
   return (
     <>
@@ -59,12 +66,12 @@ export function AdviceList() {
         </Link>
       </div>
 
-      {load.state === 'done' && !filtered && (
+      {load.state === 'done' && dealerId === '' && (
         <div className="tiles">
           <div className="tile">
             <div className="l">Öppna råd</div>
             <div className="v">{open}</div>
-            <div className="s">av {rows.length} råd totalt</div>
+            <div className="s">av {all.length} råd totalt</div>
           </div>
           <div className={overdue > 0 ? 'tile alert' : 'tile'}>
             <div className="l">Försenade</div>
@@ -113,13 +120,20 @@ export function AdviceList() {
 
       <div className="panel">
         <div className="filters">
-          <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
-            {statusOptions.map((o) => (
-              <option key={o.value} value={o.value}>
+          <div className="pills" role="group" aria-label="Status">
+            {options.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                className={o.value === 'Forsenat' ? 'pill late' : 'pill'}
+                aria-pressed={status === o.value}
+                onClick={() => setStatus(o.value)}
+              >
                 {o.label}
-              </option>
+                {load.state === 'done' && <span className="count">{o.count}</span>}
+              </button>
             ))}
-          </select>
+          </div>
           <select aria-label="Återförsäljare" value={dealerId} onChange={(e) => setDealerId(e.target.value)}>
             <option value="">Alla återförsäljare</option>
             {dealers.map((d) => (

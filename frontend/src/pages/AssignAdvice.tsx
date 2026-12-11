@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError, api, type Advice, type Technician } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails } from '../components/AdviceParts'
 import { RejectForm } from '../components/RejectForm'
+import { JumpBar } from '../components/JumpBar'
 import { useLoad } from '../hooks/useLoad'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { PageSkeleton } from '../components/Skeleton'
@@ -126,7 +127,7 @@ export function AssignAdvice() {
           </div>
         </div>
         <div className="col stack">
-          <div className="panel">
+          <div id="tilldela" className="panel">
             <h2>{advice.technician ? `Hos ${advice.technician.name}` : 'Tilldela tekniker'}</h2>
             {canAssign ? (
               <AssignForm
@@ -160,6 +161,7 @@ export function AssignAdvice() {
           </div>
         </div>
       </div>
+      {canAssign && <JumpBar target="tilldela" label={advice.technician ? 'Byt tekniker' : 'Tilldela tekniker'} />}
       <span className="screen-id">S-6 Fördela råd</span>
     </>
   )
