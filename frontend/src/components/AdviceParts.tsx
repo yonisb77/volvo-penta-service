@@ -1,5 +1,5 @@
 import type { Advice, Engine, Rejection, Report } from '../api'
-import { StatusChip, UrgencyChip } from './Chips'
+import { OutcomeChip } from './Chips'
 import { formatDate, formatDateTime } from '../format'
 import { Due } from './Due'
 
@@ -27,23 +27,15 @@ export function EngineDetails({ engine }: { engine: Engine }) {
   )
 }
 
-/** Rådets innehåll: typ, brådska, svarsdatum, status och analytikerns text. */
+/** Rådets innehåll: typ, svarsdatum och analytikerns text. Status och brådska står i sidhuvudet. */
 export function AdviceText({ advice }: { advice: Advice }) {
   return (
     <dl>
       <dt>Typ av råd</dt>
       <dd>{advice.typeLabel}</dd>
-      <dt>Brådska</dt>
-      <dd>
-        <UrgencyChip urgency={advice.urgency} label={advice.urgencyLabel} />
-      </dd>
       <dt>Svarsdatum</dt>
       <dd>
         <Due date={advice.dueDate} status={advice.status} overdue={advice.overdue} />
-      </dd>
-      <dt>Status</dt>
-      <dd>
-        <StatusChip status={advice.status} overdue={advice.overdue} />
       </dd>
       <dt>Vad som setts</dt>
       <dd className="pre">{advice.description}</dd>
@@ -59,7 +51,7 @@ export function ReportView({ report }: { report: Report }) {
     <dl>
       <dt>Utfall</dt>
       <dd>
-        <b>{report.outcomeLabel}</b>
+        <OutcomeChip outcome={report.outcome} label={report.outcomeLabel} />
       </dd>
       <dt>Vad som gjordes</dt>
       <dd className="pre">{report.action}</dd>

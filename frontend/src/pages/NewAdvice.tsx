@@ -17,6 +17,10 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { StatusChip } from '../components/Chips'
 import { formatDate } from '../format'
 
+// Samma påhittade motorer som i backendens testdata. Visas där testkontona visas (Login.tsx).
+const showExamples = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO === 'true'
+const exampleEngines = ['D13-2041187', 'TAD1385-55102', 'D16-1188420']
+
 type Search =
   | { state: 'idle' }
   | { state: 'loading' }
@@ -62,9 +66,12 @@ export function NewAdvice() {
 
   const engine = search.state === 'found' ? search.engine : null
 
-  async function handleSearch(event: FormEvent) {
+  function handleSearch(event: FormEvent) {
     event.preventDefault()
-    const value = serial.trim()
+    void searchFor(serial.trim())
+  }
+
+  async function searchFor(value: string) {
     if (!value) {
       setSearch({ state: 'error', message: 'Skriv ett serienummer.' })
       return
@@ -198,6 +205,24 @@ export function NewAdvice() {
               <p className="errmsg" role="alert">
                 {search.message}
               </p>
+            )}
+            {showExamples && !engine && (
+              <div className="examples">
+                <small>Påhittade motorer att prova:</small>
+                {exampleEngines.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className="pill"
+                    onClick={() => {
+                      setSerial(s)
+                      void searchFor(s)
+                    }}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
             )}
             {engine && (
               <div className="found">

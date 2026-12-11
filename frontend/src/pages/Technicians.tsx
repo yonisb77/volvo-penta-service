@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ApiError, api, type Technician } from '../api'
 import { useAuth } from '../authContext'
 import { useLoad } from '../hooks/useLoad'
+import { initials } from '../format'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { Skeleton } from '../components/Skeleton'
 import { ConfirmDialog } from '../components/ConfirmDialog'
@@ -59,7 +60,7 @@ function NewTechnicianForm({ onCreated }: { onCreated: (technician: Technician, 
           {errors.form}
         </p>
       )}
-      <p className="sub">Teknikern får ett tillfälligt lösenord som du lämnar över. Det byts vid första inloggningen.</p>
+      <p className="sub hint">Teknikern får ett tillfälligt lösenord som du lämnar över. Det byts vid första inloggningen.</p>
       <div className="actions">
         <button className="btn primary" disabled={saving}>
           {saving ? 'Lägger till…' : 'Lägg till'}
@@ -179,21 +180,28 @@ export function Technicians() {
                     <tr>
                       <th>Namn</th>
                       <th className="hide-m">E-post</th>
-                      <th>Pågående</th>
+                      <th className="num">Pågående</th>
                       <th className="hide-m">Konto</th>
                       <th><span className="sr-only">Åtgärd</span></th>
                     </tr>
                   </thead>
                   <tbody>
                     {list.map((t) => (
-                      <tr key={t.id}>
+                      <tr key={t.id} className={t.active ? undefined : 'muted'}>
                         <td>
-                          {t.name}
-                          {/* Kontokolumnen döljs på mobil. Ett inaktivt konto syns då under namnet. */}
-                          {!t.active && <small className="show-m">Inaktivt konto</small>}
+                          <span className="person">
+                            <span className="avatar sm" aria-hidden="true">
+                              {initials(t.name)}
+                            </span>
+                            <span>
+                              {t.name}
+                              {/* Kontokolumnen döljs på mobil. Ett inaktivt konto syns då under namnet. */}
+                              {!t.active && <small className="show-m">Inaktivt konto</small>}
+                            </span>
+                          </span>
                         </td>
                         <td className="hide-m">{t.email}</td>
-                        <td>{t.ongoingCount}</td>
+                        <td className="num">{t.ongoingCount}</td>
                         <td className="hide-m">
                           <span className={t.active ? 'chip st-Rapporterat' : 'chip'}>
                             {t.active ? 'Aktivt' : 'Inaktivt'}
@@ -201,7 +209,7 @@ export function Technicians() {
                         </td>
                         <td>
                           <button
-                            className={t.active ? 'btn danger' : 'btn'}
+                            className={t.active ? 'btn sm danger' : 'btn sm'}
                             disabled={busyId === t.id}
                             onClick={() => (t.active ? setConfirming(t) : void toggle(t))}
                           >

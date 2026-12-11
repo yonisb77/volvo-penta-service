@@ -41,7 +41,7 @@ export function MyTasks() {
   return (
     <div className="narrow">
       <h1>Mina uppdrag</h1>
-      <p className="sub">Råd som {user?.name} har fått av sin chef</p>
+      <p className="sub">Hej {user?.name.split(' ')[0]}! Här är råden som din chef har gett dig.</p>
 
       {load.state === 'loading' && <Skeleton lines={4} label="Laddar uppdrag" />}
       {load.state === 'error' && (

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, api, type Advice, type Technician } from '../api'
 import { AdviceEvents, AdviceText, EngineDetails } from '../components/AdviceParts'
+import { StatusChip, UrgencyChip } from '../components/Chips'
 import { RejectForm } from '../components/RejectForm'
 import { JumpBar } from '../components/JumpBar'
 import { useLoad } from '../hooks/useLoad'
@@ -112,8 +113,12 @@ export function AssignAdvice() {
     <>
       <Link className="back" to="/inkorg">← Inkorg</Link>
       <h1 className="spaced">{advice.title}</h1>
-      <p className="sub">
-        Råd {advice.id} från {advice.analystName}, Volvo Penta · {formatDate(advice.createdAt)}
+      <p className="sub row">
+        <StatusChip status={advice.status} overdue={advice.overdue} />
+        <UrgencyChip urgency={advice.urgency} label={advice.urgencyLabel} />
+        <span>
+          Råd {advice.id} från {advice.analystName}, Volvo Penta · {formatDate(advice.createdAt)}
+        </span>
       </p>
       <div className="row cols">
         <div className="col stack">
