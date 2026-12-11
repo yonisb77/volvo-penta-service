@@ -1,5 +1,8 @@
 # ⚙️ Serviceråd: Från analys till återrapport
 
+[![CI](https://github.com/yonisb77/volvo-penta-service/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yonisb77/volvo-penta-service/actions/workflows/ci.yml)
+[![Driftsatt på Render](https://img.shields.io/badge/demo-servicerad.onrender.com-0b7285)](https://servicerad.onrender.com)
+
 > **Ett system för sluten återkoppling mellan motoranalys och fältservice** — där analytiker skickar serviceråd till återförsäljare, verkstadschefer fördelar uppdrag till tekniker och utfallet av varje kontroll rapporteras tillbaka för att förbättra framtida felprognoser.
 
 > [!IMPORTANT]
@@ -13,6 +16,23 @@
 * 📋 **[Öppna GitHub Project (Planering & Board)](https://github.com/users/yonisb77/projects/3)**
 * 📸 **[Se skärmdumpar av projektvyer](docs/board/README.md)**
 * 🤖 **[Läs AI-loggen](docs/ai-logg.md)**
+
+---
+
+## 🖼️ Så ser det ut
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/skarmdumpar/radslista.png" alt="Rådslistan för analytikern med svarsgrad och träffsäkerhet"><br><sub><b>S-2 Rådslista:</b> analytikern följer alla råd, svarsgrad (MV-1) och träffsäkerhet (MV-2).</sub></td>
+    <td width="50%"><img src="docs/skarmdumpar/inkorg.png" alt="Inkorgen för chefen hos återförsäljaren"><br><sub><b>S-5 Inkorg:</b> chefen ser nya, tilldelade och rapporterade råd. Försenade visas först.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/skarmdumpar/bedomning.png" alt="Ett rapporterat råd med återrapport, bedömning och händelser"><br><sub><b>S-4 Rådsdetalj:</b> återrapporten, analytikerns bedömning och alla händelser.</sub></td>
+    <td width="50%"><img src="docs/skarmdumpar/login.png" alt="Inloggningen med testkonton"><br><sub><b>S-1 Inloggning:</b> ett testkonto per roll.</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/skarmdumpar/uppdrag-mobil.png" width="260" alt="Teknikerns uppdrag på mobilen"><br><sub><b>S-8 Uppdrag på mobilen:</b> teknikern har motordata och återrapporten i telefonen.</sub></p>
 
 ---
 
@@ -119,6 +139,12 @@ Koden ligger i [`backend/`](backend) (ASP.NET Core Web API, .NET 10, SQL Server)
    ```
    Öppna http://localhost:5173. Knapparna under inloggningen fyller i ett testkonto per roll. Lösenordet är `Demo123!`.
 3. **Kör testerna** med `dotnet test` i `backend/`. GitHub Actions kör samma tester och bygger frontend för varje pull request.
+
+### Kvalitet
+
+* **Tester:** integrationstester för varje byggd user story och alla fyra missbruksberättelser, plus ett röktest mot PostgreSQL i containern (se Driftsättning).
+* **Säkerhet:** lösenord som hash, spärr efter fem felaktiga försök, tillfälligt lösenord som byts vid första inloggningen, behörighet kontrollerad i varje anrop och säkerhetsheaders (CSP, HSTS med flera). Se avsnittet Säkerhet i [06. Teknisk plan](docs/06-teknisk-plan.md).
+* **Tillgänglighet:** alla skärmar kontrollerade med axe-core mot WCAG 2.1 AA, på dator och mobil.
 
 ### Kör med Docker
 
