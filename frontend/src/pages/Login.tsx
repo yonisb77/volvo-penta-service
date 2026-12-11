@@ -12,7 +12,7 @@ const showDemo = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO === 'true
 const demoAccounts = [
   { initials: 'SL', name: 'Sara Lindqvist', role: 'Analytiker', place: 'Uptime Center', email: 'sara.lindqvist@exempel.se' },
   { initials: 'JB', name: 'Jonas Berg', role: 'Chef', place: 'Västkust Marin & Industri', email: 'jonas.berg@exempel.se' },
-  { initials: 'AH', name: 'Amir Haddad', role: 'Tekniker', place: 'Västkust Marin & Industri', email: 'amir.haddad@exempel.se' },
+  { initials: 'LE', name: 'Lina Ek', role: 'Tekniker', place: 'Västkust Marin & Industri', email: 'lina.ek@exempel.se' },
 ]
 const DEMO_PASSWORD = 'Demo123!'
 

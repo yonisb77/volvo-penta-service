@@ -141,10 +141,10 @@ app.Map("/api/{**rest}", () => Results.Problem("Adressen finns inte.", statusCod
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
 // Migreringar körs alltid vid start. Påhittad testdata läggs in lokalt, i testerna och i
-// demomiljön på Render (Seed:Demo=true), så att testkontona i README fungerar.
-var seed = app.Environment.IsDevelopment()
-    || app.Environment.IsEnvironment("Testing")
-    || app.Configuration.GetValue<bool>("Seed:Demo");
+// demomiljön på Render (Seed:Demo=true), så att testkontona i README fungerar. Demomiljön
+// återställs vid varje start, så att datumen alltid räknas från i dag.
+var resetDemo = app.Configuration.GetValue<bool>("Seed:Demo");
+var seed = app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing") || resetDemo;
 {
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -159,7 +159,7 @@ var seed = app.Environment.IsDevelopment()
 
     if (seed)
     {
-        await Seeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>());
+        await Seeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>(), resetDemo);
     }
 }
 
