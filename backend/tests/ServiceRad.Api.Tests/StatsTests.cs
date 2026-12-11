@@ -15,11 +15,11 @@ public class StatsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var stats = await analyst.GetFromJsonAsync<StatsResponse>("/api/stats", ApiFactory.Json);
 
-        // Två råd har passerat svarsdatum: det försenade utan svar och kylvätskerådet som fick svar i tid.
+        // Två råd i testdatan har passerat svarsdatum. Båda fick svar i tid.
         Assert.Equal(90, stats!.Days);
         Assert.Equal(2, stats.PastDue);
-        Assert.Equal(1, stats.AnsweredInTime);
-        Assert.Equal(50, stats.ResponseRate);
+        Assert.Equal(2, stats.AnsweredInTime);
+        Assert.Equal(100, stats.ResponseRate);
         var cooling = Assert.Single(stats.Accuracy);
         Assert.Equal((AdviceType.Kylsystem, 100), (cooling.Type, cooling.Percent));
     }

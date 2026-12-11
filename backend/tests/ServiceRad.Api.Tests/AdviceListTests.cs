@@ -68,13 +68,14 @@ public class AdviceListTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task US_1_4_K3_rad_med_passerat_svarsdatum_ar_forsenat_och_visas_forst()
     {
+        await factory.EnsureOverdueAdviceAsync();
         var list = await ListAsync(Analytiker);
         var overdue = await ListAsync(Analytiker, "?overdue=true");
 
         Assert.True(list[0].Overdue);
-        var coolant = Assert.Single(overdue);
-        Assert.Equal("Stigande kylvätsketemperatur under last", coolant.Title);
-        Assert.DoesNotContain(list.Where(a => a.Id != coolant.Id), a => a.Overdue);
+        var late = Assert.Single(overdue);
+        Assert.Equal(ApiFactory.OverdueTitle, late.Title);
+        Assert.DoesNotContain(list.Where(a => a.Id != late.Id), a => a.Overdue);
     }
 
     [Fact]

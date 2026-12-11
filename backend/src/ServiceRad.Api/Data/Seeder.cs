@@ -1,41 +1,90 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ServiceRad.Api.ServiceAdvice;
 
 namespace ServiceRad.Api.Data;
 
 /// <summary>
 /// Påhittad testdata, samma som i prototypen. Inga riktiga personer,
-/// motorer eller kunder. Körs bara i utvecklings- och testmiljö.
+/// motorer eller kunder. Körs lokalt, i testerna och i demomiljön.
 /// </summary>
 public static class Seeder
 {
     public const string DemoPassword = "Demo123!";
 
-    public static async Task SeedAsync(AppDbContext db, UserManager<AppUser> users)
+    private record DemoUser(string Name, string Email, string Role, string? Dealer, bool Active = true);
+
+    private const string Vastkust = "Västkust Marin & Industri";
+    private const string Norrkust = "Norrkust Motor & Båt";
+
+    private static readonly DemoUser[] DemoUsers =
+    [
+        new("Sara Lindqvist", "sara.lindqvist@exempel.se", Roles.Analytiker, null),
+        new("Jonas Berg", "jonas.berg@exempel.se", Roles.Chef, Vastkust),
+        new("Amir Haddad", "amir.haddad@exempel.se", Roles.Tekniker, Vastkust),
+        new("Lina Ek", "lina.ek@exempel.se", Roles.Tekniker, Vastkust),
+        new("Peter Holm", "peter.holm@exempel.se", Roles.Tekniker, Vastkust, Active: false),
+        new("Maria Sund", "maria.sund@exempel.se", Roles.Chef, Norrkust),
+    ];
+
+    /// <param name="resetDemo">
+    /// Sant i demomiljön. Då återställs råden och testkontona vid varje start, så att datumen
+    /// alltid räknas från i dag och det som besökare har ändrat försvinner.
+    /// </param>
+    public static async Task SeedAsync(AppDbContext db, UserManager<AppUser> users, bool resetDemo = false)
     {
         if (!await db.Dealers.AnyAsync())
         {
             await SeedBaseAsync(db, users);
+        }
+        else if (resetDemo)
+        {
+            await ResetDemoAsync(db, users);
         }
 
         if (!await db.Advice.AnyAsync())
         {
             await SeedAdviceAsync(db);
         }
-        else if (!await db.Reports.AnyAsync())
+    }
+
+    /// <summary>
+    /// Tar bort alla råd och konton som besökare har lagt till, och ställer tillbaka testkontona:
+    /// rätt aktiv-status, inget tillfälligt lösenord och ingen spärr efter felaktiga försök.
+    /// </summary>
+    private static async Task ResetDemoAsync(AppDbContext db, UserManager<AppUser> users)
+    {
+        db.Advice.RemoveRange(await db.Advice
+            .Include(a => a.Assignments)
+            .Include(a => a.Events)
+            .Include(a => a.Rejections)
+            .Include(a => a.Report)
+            .Include(a => a.Assessment)
+            .ToListAsync());
+        await db.SaveChangesAsync();
+
+        foreach (var user in await db.Users.ToListAsync())
         {
-            // Demomiljöer som skapades innan återrapporterna fanns får exemplet i efterhand,
-            // så att analytikern har en rapport att läsa och bedöma och statistiken har underlag.
-            db.Advice.Add(await ReportedExampleAsync(db));
-            await db.SaveChangesAsync();
+            var demo = DemoUsers.FirstOrDefault(d => d.Email == user.Email);
+            if (demo is null)
+            {
+                await users.DeleteAsync(user);
+                continue;
+            }
+
+            user.Active = demo.Active;
+            user.MustChangePassword = false;
+            user.AccessFailedCount = 0;
+            user.LockoutEnd = null;
+            await users.UpdateAsync(user);
         }
     }
 
     private static async Task SeedBaseAsync(AppDbContext db, UserManager<AppUser> users)
     {
 
-        var vastkust = new Dealer { Name = "Västkust Marin & Industri", City = "Uddevalla", Country = "Sverige" };
-        var norrkust = new Dealer { Name = "Norrkust Motor & Båt", City = "Sundsvall", Country = "Sverige" };
+        var vastkust = new Dealer { Name = Vastkust, City = "Uddevalla", Country = "Sverige" };
+        var norrkust = new Dealer { Name = Norrkust, City = "Sundsvall", Country = "Sverige" };
         var malardalen = new Dealer { Name = "Mälardalens Industrimotor", City = "Västerås", Country = "Sverige" };
         db.Dealers.AddRange(vastkust, norrkust, malardalen);
         await db.SaveChangesAsync();
@@ -49,19 +98,18 @@ public static class Seeder
             new Engine { SerialNumber = "TAD883-77016", Model = "TAD883VE", Use = EngineUse.Industri, OperatingHours = 4380, Location = "Trollhättan, reservkraft", Customer = "Älvkraft Reserv (påhittad)", DealerId = vastkust.Id });
         await db.SaveChangesAsync();
 
-        AppUser[] demoUsers =
-        [
-            new() { Name = "Sara Lindqvist", Email = "sara.lindqvist@exempel.se", Role = Roles.Analytiker },
-            new() { Name = "Jonas Berg", Email = "jonas.berg@exempel.se", Role = Roles.Chef, DealerId = vastkust.Id },
-            new() { Name = "Amir Haddad", Email = "amir.haddad@exempel.se", Role = Roles.Tekniker, DealerId = vastkust.Id },
-            new() { Name = "Lina Ek", Email = "lina.ek@exempel.se", Role = Roles.Tekniker, DealerId = vastkust.Id },
-            new() { Name = "Peter Holm", Email = "peter.holm@exempel.se", Role = Roles.Tekniker, DealerId = vastkust.Id, Active = false },
-            new() { Name = "Maria Sund", Email = "maria.sund@exempel.se", Role = Roles.Chef, DealerId = norrkust.Id },
-        ];
-
-        foreach (var user in demoUsers)
+        var dealers = new Dictionary<string, Dealer> { [Vastkust] = vastkust, [Norrkust] = norrkust };
+        foreach (var demo in DemoUsers)
         {
-            user.UserName = user.Email;
+            var user = new AppUser
+            {
+                Name = demo.Name,
+                Email = demo.Email,
+                UserName = demo.Email,
+                Role = demo.Role,
+                DealerId = demo.Dealer is null ? null : dealers[demo.Dealer].Id,
+                Active = demo.Active,
+            };
             var result = await users.CreateAsync(user, DemoPassword);
             if (!result.Succeeded)
             {
@@ -72,8 +120,8 @@ public static class Seeder
     }
 
     /// <summary>
-    /// Påhittade råd, samma som i prototypen. Datumen räknas från i dag så att det alltid
-    /// finns ett försenat råd att visa, och ett råd med återrapport som analytikern kan bedöma.
+    /// Påhittade råd, samma som i prototypen. Datumen räknas från i dag. Inget råd är försenat,
+    /// Lina Ek har ett uppdrag och två råd har en återrapport som analytikern kan läsa och bedöma.
     /// </summary>
     private static async Task SeedAdviceAsync(AppDbContext db)
     {
@@ -98,10 +146,20 @@ public static class Seeder
 
         db.Advice.AddRange(
             chargeAir,
-            await ReportedExampleAsync(db),
-            await CreateAsync(db, "TAD1385-55102", AdviceType.Kylsystem, "Stigande kylvätsketemperatur under last",
-                "Kylvätsketemperaturen har legat 6–8 °C högre än normalt vid hög last de senaste tre veckorna.",
-                "Kontrollera kylvätskenivå, termostat och att kylaren inte är igensatt.", Urgency.Hog, 7, -5),
+            await ReportedAsync(db,
+                await CreateAsync(db, "TAD1385-55102", AdviceType.Kylsystem, "Låg kylvätskenivå",
+                    "Nivågivaren har larmat för låg kylvätskenivå två gånger.",
+                    "Kontrollera nivå och leta efter läckage.", Urgency.Hog, 40, -38),
+                "peter.holm@exempel.se", daysAgo: 39, Outcome.FelBekraftat,
+                "Läckande slangklämma vid kylaren, nivån var 2 liter under min. Bytte slangklämma och fyllde på kylvätska.",
+                1.5m),
+            await ReportedAsync(db,
+                await CreateAsync(db, "TAD1385-55102", AdviceType.Kylsystem, "Stigande kylvätsketemperatur under last",
+                    "Kylvätsketemperaturen har legat 6–8 °C högre än normalt vid hög last de senaste tre veckorna.",
+                    "Kontrollera kylvätskenivå, termostat och att kylaren inte är igensatt.", Urgency.Hog, 7, -5),
+                "peter.holm@exempel.se", daysAgo: 6, Outcome.FelBekraftat,
+                "Termostaten öppnade inte helt vid hög last. Bytte termostat och provkörde i 30 minuter, temperaturen låg normalt.",
+                2m),
             await CreateAsync(db, "D13-2041187", AdviceType.Smorjsystem, "Sjunkande oljetryck vid tomgång",
                 "Oljetrycket vid tomgång har sjunkit från 2,1 till 1,6 bar på en månad.",
                 "Kontrollera oljenivå och oljefilter. Mät oljetrycket med manometer.", Urgency.Normal, 5, 5),
@@ -115,40 +173,38 @@ public static class Seeder
     }
 
     /// <summary>
-    /// Ett äldre råd med återrapport, så att analytikern har en rapport att läsa (US-3.2).
-    /// Peter Holm gjorde kontrollen innan kontot inaktiverades.
+    /// Ett råd som chefen gav till en tekniker, som rapporterade dagen efter (US-3.2).
+    /// Peter Holm gjorde kontrollerna innan kontot inaktiverades.
     /// </summary>
-    private static async Task<Advice> ReportedExampleAsync(AppDbContext db)
+    private static async Task<Advice> ReportedAsync(
+        AppDbContext db, Advice advice, string technicianEmail, int daysAgo, Outcome outcome, string action, decimal hours)
     {
-        var lowCoolant = await CreateAsync(db, "TAD1385-55102", AdviceType.Kylsystem, "Låg kylvätskenivå",
-            "Nivågivaren har larmat för låg kylvätskenivå två gånger.",
-            "Kontrollera nivå och leta efter läckage.", Urgency.Hog, 40, -38);
         var chef = await db.Users.FirstAsync(u => u.Email == "jonas.berg@exempel.se");
-        var peter = await db.Users.FirstAsync(u => u.Email == "peter.holm@exempel.se");
+        var technician = await db.Users.FirstAsync(u => u.Email == technicianEmail);
         var now = DateTimeOffset.UtcNow;
-        var assignedAt = now.AddDays(-40);
-        var reportSent = now.AddDays(-39);
-        lowCoolant.Status = AdviceStatus.Rapporterat;
-        lowCoolant.Assignments.Add(new Assignment { TechnicianId = peter.Id, AssignedById = chef.Id, AssignedAt = assignedAt });
-        lowCoolant.Report = new Report
+        var assignedAt = now.AddDays(-daysAgo - 1);
+        var reportSent = now.AddDays(-daysAgo);
+        advice.Status = AdviceStatus.Rapporterat;
+        advice.Assignments.Add(new Assignment { TechnicianId = technician.Id, AssignedById = chef.Id, AssignedAt = assignedAt });
+        advice.Report = new Report
         {
-            TechnicianId = peter.Id,
-            Outcome = Outcome.FelBekraftat,
-            Action = "Läckande slangklämma vid kylaren, nivån var 2 liter under min. Bytte slangklämma och fyllde på kylvätska.",
-            Hours = 1.5m,
+            TechnicianId = technician.Id,
+            Outcome = outcome,
+            Action = action,
+            Hours = hours,
             SentAt = reportSent,
         };
-        lowCoolant.Events.Add(new AdviceEvent
+        advice.Events.Add(new AdviceEvent
         {
             UserId = chef.Id, FromStatus = AdviceStatus.Skickat, ToStatus = AdviceStatus.Tilldelat,
-            Text = "Tilldelat till Peter Holm", At = assignedAt,
+            Text = $"Tilldelat till {technician.Name}", At = assignedAt,
         });
-        lowCoolant.Events.Add(new AdviceEvent
+        advice.Events.Add(new AdviceEvent
         {
-            UserId = peter.Id, FromStatus = AdviceStatus.Tilldelat, ToStatus = AdviceStatus.Rapporterat,
-            Text = "Rapporterat: Fel bekräftat", At = reportSent,
+            UserId = technician.Id, FromStatus = AdviceStatus.Tilldelat, ToStatus = AdviceStatus.Rapporterat,
+            Text = $"Rapporterat: {ReportRules.OutcomeLabels[outcome]}", At = reportSent,
         });
-        return lowCoolant;
+        return advice;
     }
 
     private static async Task<Advice> CreateAsync(

@@ -42,6 +42,40 @@ public class ApiFactory : WebApplicationFactory<Program>
         });
     }
 
+    public const string OverdueTitle = "Läckage vid sjövattenpumpen";
+
+    /// <summary>
+    /// Testdatan har inget försenat råd. Tester för försenade råd lägger till ett här, direkt i
+    /// databasen, eftersom API:t inte tar emot ett svarsdatum som redan har passerat.
+    /// </summary>
+    public async Task EnsureOverdueAdviceAsync()
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (await db.Advice.AnyAsync(a => a.Title == OverdueTitle))
+        {
+            return;
+        }
+
+        var analyst = await db.Users.FirstAsync(u => u.Role == Roles.Analytiker);
+        var engine = await db.Engines.FirstAsync(e => e.SerialNumber == "TAD1385-55102");
+        db.Advice.Add(new Advice
+        {
+            EngineSerialNumber = engine.SerialNumber,
+            DealerId = engine.DealerId,
+            AnalystId = analyst.Id,
+            Type = AdviceType.Kylsystem,
+            Title = OverdueTitle,
+            Description = "Temperaturen på sjövattnet ut har stigit.",
+            RecommendedCheck = "Kontrollera impellern.",
+            Urgency = Urgency.Hog,
+            DueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-5),
+            Status = AdviceStatus.Skickat,
+            CreatedAt = DateTimeOffset.UtcNow.AddDays(-7),
+        });
+        await db.SaveChangesAsync();
+    }
+
     public async Task<HttpClient> LoginAsAsync(string email)
     {
         var client = CreateClient();
