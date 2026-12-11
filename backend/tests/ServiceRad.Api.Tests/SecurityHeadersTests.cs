@@ -22,6 +22,29 @@ public class SecurityHeadersTests(ApiFactory factory) : IClassFixture<ApiFactory
     }
 
     [Fact]
+    public async Task HSTS_skickas_nar_proxyn_tagit_emot_HTTPS()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/health");
+        request.Headers.Host = "servicerad.exempel.se";
+        request.Headers.Add("X-Forwarded-Proto", "https");
+
+        var response = await factory.CreateClient().SendAsync(request);
+
+        Assert.StartsWith("max-age=", response.Headers.GetValues("Strict-Transport-Security").Single());
+    }
+
+    [Fact]
+    public async Task Ingen_HSTS_over_HTTP()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/health");
+        request.Headers.Host = "servicerad.exempel.se";
+
+        var response = await factory.CreateClient().SendAsync(request);
+
+        Assert.False(response.Headers.Contains("Strict-Transport-Security"));
+    }
+
+    [Fact]
     public async Task Inloggningssvaret_sparas_inte_i_cache()
     {
         var response = await factory.CreateClient().PostAsync("/api/auth/login",
