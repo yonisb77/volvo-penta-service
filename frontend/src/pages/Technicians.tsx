@@ -175,7 +175,7 @@ export function Technicians() {
               (list.length === 0 ? (
                 <p className="empty">Inga tekniker än. Lägg till den första.</p>
               ) : (
-                <table>
+                <table className="people">
                   <thead>
                     <tr>
                       <th>Namn</th>

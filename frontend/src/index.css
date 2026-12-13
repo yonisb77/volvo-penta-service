@@ -217,6 +217,10 @@ td.num {
   font-size: 0.6875rem;
 }
 
+.people td {
+  vertical-align: middle;
+}
+
 .person {
   display: flex;
   align-items: center;
@@ -1202,6 +1206,11 @@ dd {
 
 .tile .l {
   padding-right: 44px;
+}
+
+/* Listan i MV-2 börjar under ikonen så att procenten inte hamnar bakom den. */
+.tile:has(.acc) .l {
+  min-height: 34px;
 }
 
 /* Stapel för andelar i nyckeltalen */
