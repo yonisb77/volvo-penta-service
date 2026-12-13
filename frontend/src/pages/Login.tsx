@@ -83,6 +83,7 @@ export function Login() {
       <aside className="login-hero">
         <Logo size={34} />
         <div>
+          <p className="eyebrow">Kundcase · Volvo Penta</p>
           <h1>Från motordata till verifierad åtgärd</h1>
           <p className="lead">
             Serviceråd sluter kretsen mellan motoranalys och fältservice, så att varje råd får ett svar och varje svar
