@@ -285,6 +285,15 @@ td.num {
   font-size: 0.75rem;
 }
 
+/* Sidfoten följer innehållets bredd på smala sidor och 404. */
+.page:has(> .narrow) + .foot {
+  max-width: 656px;
+}
+
+.page:has(> .lost) + .foot {
+  text-align: center;
+}
+
 /* Logotyp */
 .brand {
   display: inline-flex;
@@ -1389,7 +1398,7 @@ dd {
 /* Utfall som kort med ikon och förklaring (S-8) */
 .choices {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 
@@ -1497,18 +1506,8 @@ dd {
 }
 
 /* Smal kolumn (S-4): korten under varandra */
-.col .choices {
-  grid-template-columns: 1fr;
-}
-
 .err .choice {
   border-color: var(--danger);
-}
-
-@media (max-width: 600px) {
-  .choices {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Rubrik för en grupp med färgmarkering och antal som märke (S-5, S-7) */
